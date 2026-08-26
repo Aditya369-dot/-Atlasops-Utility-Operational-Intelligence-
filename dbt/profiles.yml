@@ -1,0 +1,13 @@
+atlasops:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: localhost
+      port: 5432
+      user: atlasops
+      password: ""
+      dbname: postgres
+      schema: staging
+      sslmode: require
+      threads: 4

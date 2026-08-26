@@ -1,0 +1,44 @@
+{
+  "model_type": "LogisticRegression",
+  "training_timestamp": "2026-08-26T01:27:57.752919+00:00",
+  "random_state": 42,
+  "target": "significant_cost_overrun",
+  "feature_names": [
+    "work_type",
+    "priority",
+    "asset_type",
+    "condition",
+    "criticality",
+    "experience_level",
+    "failure_count",
+    "asset_age_years",
+    "maintenance_event_count",
+    "incident_count",
+    "estimated_hours",
+    "estimated_cost",
+    "material_shortage_flag",
+    "shortage_line_count",
+    "material_line_count"
+  ],
+  "train_row_count": 4000,
+  "test_row_count": 1000,
+  "positive_rate": 0.2712,
+  "test_metrics": {
+    "accuracy": 0.691,
+    "precision": 0.452,
+    "recall": 0.6605,
+    "f1": 0.5367,
+    "roc_auc": 0.7446,
+    "confusion_matrix": [
+      [
+        512,
+        217
+      ],
+      [
+        92,
+        179
+      ]
+    ]
+  },
+  "dataset_source": "staging.mart_work_order_investigation"
+}

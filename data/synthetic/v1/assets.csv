@@ -1,0 +1,501 @@
+asset_id,location_id,asset_type,manufacturer,install_date,condition,criticality,failure_count
+AST-000001,LOC-003,pole,Atlas Fabrication,2013-09-07,poor,medium,2
+AST-000002,LOC-004,transformer,Atlas Fabrication,1986-06-05,poor,medium,2
+AST-000003,LOC-010,switch,Atlas Fabrication,2017-02-13,good,high,0
+AST-000004,LOC-006,switch,Northstar Works,1992-02-29,fair,high,2
+AST-000005,LOC-006,pole,Atlas Fabrication,2000-02-06,poor,medium,2
+AST-000006,LOC-007,transformer,Meridian Industrial,2009-01-20,poor,high,3
+AST-000007,LOC-002,transformer,Northstar Works,2012-09-29,good,high,0
+AST-000008,LOC-002,switch,,1988-07-31,fair,medium,3
+AST-000009,LOC-012,substation_equipment,Atlas Fabrication,2001-05-14,poor,medium,2
+AST-000010,LOC-004,transformer,,1992-09-04,fair,medium,3
+AST-000011,LOC-001,transformer,Atlas Fabrication,2013-09-16,good,high,1
+AST-000012,LOC-004,substation_equipment,Meridian Industrial,2002-12-30,poor,low,4
+AST-000013,LOC-005,transformer,Meridian Industrial,2007-05-25,fair,medium,3
+AST-000014,LOC-007,switch,Northstar Works,2004-03-21,good,medium,0
+AST-000015,LOC-003,pole,,1989-01-29,fair,medium,3
+AST-000016,LOC-008,pole,Atlas Fabrication,2002-04-06,fair,medium,1
+AST-000017,LOC-011,switch,Meridian Industrial,1990-02-20,fair,medium,1
+AST-000018,LOC-012,substation_equipment,Meridian Industrial,2005-05-09,poor,high,2
+AST-000019,LOC-005,pole,Northstar Works,2019-03-07,fair,low,3
+AST-000020,LOC-009,substation_equipment,Meridian Industrial,2019-03-16,poor,medium,1
+AST-000021,LOC-005,transformer,Northstar Works,1990-01-07,fair,high,4
+AST-000022,LOC-008,pole,Northstar Works,1988-07-14,poor,low,2
+AST-000023,LOC-010,switch,Northstar Works,2006-04-28,good,high,2
+AST-000024,LOC-004,pole,,2018-11-18,good,high,2
+AST-000025,LOC-004,transformer,Meridian Industrial,2014-02-25,fair,low,2
+AST-000026,LOC-004,transformer,Atlas Fabrication,2009-11-06,poor,low,2
+AST-000027,LOC-011,switch,Northstar Works,1986-05-30,fair,medium,3
+AST-000028,LOC-004,pole,,2010-08-13,fair,low,2
+AST-000029,LOC-012,transformer,Atlas Fabrication,1989-05-08,fair,low,1
+AST-000030,LOC-002,transformer,Northstar Works,2017-09-01,fair,medium,2
+AST-000031,LOC-002,switch,Atlas Fabrication,1991-04-16,poor,low,3
+AST-000032,LOC-002,substation_equipment,Northstar Works,2009-04-01,good,low,2
+AST-000033,LOC-003,switch,,2006-10-14,fair,medium,3
+AST-000034,LOC-005,switch,,2020-03-04,good,low,0
+AST-000035,LOC-001,pole,Atlas Fabrication,1998-04-24,poor,low,5
+AST-000036,LOC-009,transformer,Atlas Fabrication,2006-05-22,fair,high,2
+AST-000037,LOC-002,substation_equipment,Northstar Works,1988-01-28,fair,medium,2
+AST-000038,LOC-007,pole,Meridian Industrial,1986-10-14,fair,high,1
+AST-000039,LOC-003,pole,Meridian Industrial,1994-03-01,fair,medium,2
+AST-000040,LOC-001,switch,Atlas Fabrication,2018-09-23,good,low,1
+AST-000041,LOC-002,substation_equipment,Meridian Industrial,1994-07-25,fair,medium,3
+AST-000042,LOC-012,switch,Atlas Fabrication,2004-08-28,good,medium,2
+AST-000043,LOC-003,switch,Atlas Fabrication,2009-11-17,fair,medium,0
+AST-000044,LOC-010,transformer,Meridian Industrial,1991-12-22,poor,low,1
+AST-000045,LOC-001,transformer,,2013-06-14,good,high,0
+AST-000046,LOC-003,pole,Meridian Industrial,1986-12-24,poor,low,3
+AST-000047,LOC-002,substation_equipment,Northstar Works,2004-10-27,fair,medium,1
+AST-000048,LOC-003,switch,Atlas Fabrication,2001-07-25,fair,medium,2
+AST-000049,LOC-011,transformer,Atlas Fabrication,2020-09-17,good,medium,1
+AST-000050,LOC-007,substation_equipment,Northstar Works,2010-02-12,good,high,1
+AST-000051,LOC-007,transformer,Meridian Industrial,1995-08-15,fair,high,4
+AST-000052,LOC-012,pole,Meridian Industrial,2003-06-21,good,low,1
+AST-000053,LOC-004,transformer,,2016-06-16,poor,medium,4
+AST-000054,LOC-004,transformer,Northstar Works,2021-10-22,good,medium,0
+AST-000055,LOC-011,pole,Meridian Industrial,1997-07-01,good,high,2
+AST-000056,LOC-005,transformer,Meridian Industrial,1990-03-05,fair,low,2
+AST-000057,LOC-010,substation_equipment,Atlas Fabrication,2011-10-06,fair,medium,1
+AST-000058,LOC-001,pole,Atlas Fabrication,2010-11-12,poor,medium,1
+AST-000059,LOC-011,transformer,,2021-03-06,good,low,0
+AST-000060,LOC-010,switch,Atlas Fabrication,2014-10-18,good,medium,0
+AST-000061,LOC-012,switch,Northstar Works,1998-06-22,fair,low,1
+AST-000062,LOC-011,pole,Northstar Works,2014-10-30,good,medium,0
+AST-000063,LOC-004,switch,Meridian Industrial,1998-07-02,poor,medium,3
+AST-000064,LOC-009,switch,Northstar Works,2004-11-01,fair,medium,1
+AST-000065,LOC-004,pole,Northstar Works,1997-09-24,fair,high,1
+AST-000066,LOC-004,substation_equipment,Atlas Fabrication,1991-08-12,poor,medium,2
+AST-000067,LOC-007,transformer,Atlas Fabrication,2013-04-02,good,high,0
+AST-000068,LOC-007,transformer,,2019-07-18,good,low,0
+AST-000069,LOC-008,pole,Meridian Industrial,1996-03-06,good,high,2
+AST-000070,LOC-012,substation_equipment,,2004-11-08,fair,high,2
+AST-000071,LOC-008,switch,Northstar Works,2009-07-30,fair,high,3
+AST-000072,LOC-009,switch,Northstar Works,1997-06-10,fair,medium,4
+AST-000073,LOC-009,transformer,Northstar Works,1988-06-23,fair,low,2
+AST-000074,LOC-004,transformer,,2016-02-17,poor,medium,3
+AST-000075,LOC-010,substation_equipment,Atlas Fabrication,2005-11-25,fair,high,2
+AST-000076,LOC-008,transformer,Meridian Industrial,2019-05-06,good,medium,2
+AST-000077,LOC-012,pole,Northstar Works,2002-06-30,good,medium,2
+AST-000078,LOC-001,switch,,1997-03-30,fair,medium,1
+AST-000079,LOC-007,pole,Atlas Fabrication,2005-12-19,good,low,2
+AST-000080,LOC-008,transformer,Meridian Industrial,2004-03-24,poor,medium,2
+AST-000081,LOC-005,pole,,1994-06-30,poor,medium,2
+AST-000082,LOC-012,pole,Meridian Industrial,1988-09-03,poor,low,5
+AST-000083,LOC-004,transformer,Atlas Fabrication,1988-01-30,fair,medium,1
+AST-000084,LOC-011,transformer,Northstar Works,1995-09-14,poor,medium,1
+AST-000085,LOC-012,pole,Northstar Works,1996-06-30,fair,high,3
+AST-000086,LOC-005,pole,,1989-11-07,fair,medium,4
+AST-000087,LOC-004,transformer,Meridian Industrial,2017-01-27,fair,high,0
+AST-000088,LOC-010,pole,Meridian Industrial,2011-12-08,good,medium,0
+AST-000089,LOC-007,pole,Atlas Fabrication,2014-09-04,fair,medium,0
+AST-000090,LOC-008,pole,,2001-04-01,fair,low,2
+AST-000091,LOC-009,pole,,2008-05-28,good,medium,0
+AST-000092,LOC-006,substation_equipment,Atlas Fabrication,2017-10-17,good,medium,3
+AST-000093,LOC-007,switch,,2005-03-22,poor,high,1
+AST-000094,LOC-006,pole,Meridian Industrial,1993-02-27,fair,medium,2
+AST-000095,LOC-004,transformer,,2011-09-29,good,medium,1
+AST-000096,LOC-008,pole,,2019-01-04,fair,medium,1
+AST-000097,LOC-005,pole,Meridian Industrial,1985-10-10,poor,medium,4
+AST-000098,LOC-012,pole,Meridian Industrial,2008-10-25,fair,medium,3
+AST-000099,LOC-006,transformer,Northstar Works,1997-02-25,poor,low,3
+AST-000100,LOC-012,pole,Meridian Industrial,2018-02-18,good,high,2
+AST-000101,LOC-012,pole,Meridian Industrial,1993-09-16,poor,low,2
+AST-000102,LOC-012,substation_equipment,,1987-06-13,fair,low,3
+AST-000103,LOC-003,substation_equipment,Meridian Industrial,1985-07-20,fair,high,1
+AST-000104,LOC-002,switch,Atlas Fabrication,2006-06-07,poor,medium,3
+AST-000105,LOC-005,transformer,Northstar Works,2015-10-17,poor,low,3
+AST-000106,LOC-010,pole,Northstar Works,2019-04-17,fair,high,2
+AST-000107,LOC-007,switch,Atlas Fabrication,2002-01-24,fair,medium,0
+AST-000108,LOC-004,pole,Meridian Industrial,2018-03-14,poor,medium,3
+AST-000109,LOC-007,switch,,1992-01-18,poor,medium,2
+AST-000110,LOC-005,pole,,1995-05-21,poor,low,3
+AST-000111,LOC-011,pole,Northstar Works,1995-06-22,good,medium,2
+AST-000112,LOC-003,substation_equipment,Northstar Works,2009-06-06,poor,low,1
+AST-000113,LOC-005,switch,,1992-06-11,fair,medium,0
+AST-000114,LOC-005,pole,,2016-05-22,fair,medium,0
+AST-000115,LOC-005,transformer,Northstar Works,2011-10-30,poor,high,1
+AST-000116,LOC-001,substation_equipment,Meridian Industrial,2010-10-21,fair,medium,2
+AST-000117,LOC-005,transformer,,2019-03-26,good,medium,0
+AST-000118,LOC-008,switch,Meridian Industrial,2007-01-22,good,medium,1
+AST-000119,LOC-005,pole,,1989-09-10,fair,high,1
+AST-000120,LOC-002,switch,Meridian Industrial,2009-09-04,poor,low,4
+AST-000121,LOC-011,substation_equipment,,2019-08-28,fair,medium,0
+AST-000122,LOC-010,pole,,1993-06-01,fair,high,2
+AST-000123,LOC-012,switch,Atlas Fabrication,1994-02-18,poor,high,4
+AST-000124,LOC-012,transformer,Atlas Fabrication,2012-04-24,good,medium,1
+AST-000125,LOC-002,pole,Northstar Works,1989-03-08,poor,medium,3
+AST-000126,LOC-012,switch,,2017-02-22,fair,high,1
+AST-000127,LOC-010,pole,Northstar Works,1995-12-08,fair,high,2
+AST-000128,LOC-007,switch,Meridian Industrial,1997-05-24,fair,high,2
+AST-000129,LOC-011,switch,Northstar Works,1997-09-09,fair,medium,3
+AST-000130,LOC-009,pole,,2006-09-23,fair,medium,0
+AST-000131,LOC-007,transformer,,1999-06-09,good,low,2
+AST-000132,LOC-007,switch,Northstar Works,2018-05-29,good,medium,0
+AST-000133,LOC-002,substation_equipment,,1986-08-30,poor,low,4
+AST-000134,LOC-003,switch,Northstar Works,2005-07-01,poor,low,2
+AST-000135,LOC-011,transformer,Meridian Industrial,2020-01-22,good,high,0
+AST-000136,LOC-006,pole,,2008-12-08,fair,high,3
+AST-000137,LOC-005,substation_equipment,Atlas Fabrication,1986-08-12,fair,medium,2
+AST-000138,LOC-012,substation_equipment,,1989-06-01,fair,low,4
+AST-000139,LOC-005,switch,,1998-06-08,good,low,3
+AST-000140,LOC-011,pole,Northstar Works,2008-10-29,fair,low,2
+AST-000141,LOC-010,transformer,,2012-05-04,good,medium,0
+AST-000142,LOC-001,substation_equipment,,2005-08-13,poor,high,2
+AST-000143,LOC-010,switch,,2015-05-25,good,medium,3
+AST-000144,LOC-004,substation_equipment,,2005-06-29,good,low,2
+AST-000145,LOC-005,transformer,,2002-02-09,fair,medium,0
+AST-000146,LOC-012,substation_equipment,,2010-05-22,good,high,0
+AST-000147,LOC-004,pole,Meridian Industrial,1997-11-03,fair,medium,2
+AST-000148,LOC-011,pole,Atlas Fabrication,2017-05-04,good,high,3
+AST-000149,LOC-006,pole,Atlas Fabrication,2013-12-29,poor,high,2
+AST-000150,LOC-003,transformer,Meridian Industrial,1999-08-28,fair,medium,1
+AST-000151,LOC-008,substation_equipment,Meridian Industrial,1997-03-24,fair,medium,2
+AST-000152,LOC-008,substation_equipment,Northstar Works,2000-03-12,good,high,3
+AST-000153,LOC-009,switch,,1995-02-14,fair,low,1
+AST-000154,LOC-006,pole,Meridian Industrial,2009-01-26,poor,medium,0
+AST-000155,LOC-008,transformer,Meridian Industrial,2021-11-22,good,high,0
+AST-000156,LOC-011,pole,Meridian Industrial,1994-12-06,fair,medium,3
+AST-000157,LOC-008,transformer,Northstar Works,1990-03-27,poor,high,4
+AST-000158,LOC-006,pole,,1991-02-01,poor,medium,3
+AST-000159,LOC-008,pole,Meridian Industrial,2017-08-05,poor,low,2
+AST-000160,LOC-008,substation_equipment,Meridian Industrial,2001-08-15,poor,low,3
+AST-000161,LOC-001,switch,Northstar Works,2015-10-05,fair,high,3
+AST-000162,LOC-011,transformer,Atlas Fabrication,2021-12-21,good,low,0
+AST-000163,LOC-002,pole,Northstar Works,1999-12-18,poor,medium,4
+AST-000164,LOC-006,pole,Atlas Fabrication,2021-06-22,good,medium,1
+AST-000165,LOC-002,pole,Atlas Fabrication,1991-06-29,good,low,0
+AST-000166,LOC-004,pole,Atlas Fabrication,2001-01-26,good,low,0
+AST-000167,LOC-002,switch,Meridian Industrial,1987-05-09,poor,medium,3
+AST-000168,LOC-004,substation_equipment,Atlas Fabrication,1989-11-22,poor,medium,3
+AST-000169,LOC-001,substation_equipment,,2014-07-23,fair,medium,0
+AST-000170,LOC-008,transformer,Atlas Fabrication,1989-11-04,fair,medium,3
+AST-000171,LOC-009,pole,,1991-08-28,poor,high,3
+AST-000172,LOC-009,pole,Atlas Fabrication,2008-10-19,fair,high,3
+AST-000173,LOC-012,substation_equipment,,1990-02-18,fair,medium,1
+AST-000174,LOC-008,switch,Atlas Fabrication,1995-04-02,poor,medium,1
+AST-000175,LOC-008,transformer,Atlas Fabrication,1999-01-08,fair,low,1
+AST-000176,LOC-006,pole,Atlas Fabrication,1989-05-02,fair,medium,3
+AST-000177,LOC-011,substation_equipment,,2010-03-12,fair,high,1
+AST-000178,LOC-005,pole,Meridian Industrial,2017-05-06,poor,low,1
+AST-000179,LOC-002,switch,Meridian Industrial,2007-10-06,poor,low,2
+AST-000180,LOC-007,pole,Atlas Fabrication,1997-07-01,fair,medium,1
+AST-000181,LOC-012,pole,Meridian Industrial,2014-07-05,good,medium,0
+AST-000182,LOC-010,pole,Atlas Fabrication,1993-02-20,fair,low,3
+AST-000183,LOC-007,switch,Meridian Industrial,2013-05-27,good,low,2
+AST-000184,LOC-010,pole,Atlas Fabrication,1998-12-24,fair,low,3
+AST-000185,LOC-011,switch,,2018-11-04,good,medium,0
+AST-000186,LOC-002,switch,Atlas Fabrication,1994-09-02,fair,medium,1
+AST-000187,LOC-004,switch,Atlas Fabrication,2015-06-09,good,low,0
+AST-000188,LOC-003,pole,Meridian Industrial,1998-07-10,good,medium,1
+AST-000189,LOC-009,pole,Meridian Industrial,1985-05-07,fair,low,2
+AST-000190,LOC-001,switch,Atlas Fabrication,2018-04-15,poor,high,2
+AST-000191,LOC-005,transformer,Atlas Fabrication,2010-10-30,fair,high,0
+AST-000192,LOC-010,switch,Meridian Industrial,1992-09-16,fair,low,3
+AST-000193,LOC-007,substation_equipment,Meridian Industrial,1989-10-01,poor,low,2
+AST-000194,LOC-009,pole,Northstar Works,2019-12-14,fair,high,0
+AST-000195,LOC-003,transformer,Northstar Works,2000-09-03,poor,medium,4
+AST-000196,LOC-011,transformer,,1992-10-13,fair,medium,2
+AST-000197,LOC-010,pole,Meridian Industrial,2010-04-16,good,high,0
+AST-000198,LOC-008,transformer,,2013-02-19,fair,medium,2
+AST-000199,LOC-005,switch,Atlas Fabrication,2020-09-21,fair,low,2
+AST-000200,LOC-002,pole,,1997-11-17,poor,medium,3
+AST-000201,LOC-010,pole,Meridian Industrial,2009-11-12,good,medium,1
+AST-000202,LOC-001,switch,Meridian Industrial,2007-06-29,poor,high,2
+AST-000203,LOC-008,substation_equipment,Northstar Works,1988-10-13,fair,medium,3
+AST-000204,LOC-006,pole,Atlas Fabrication,1997-09-09,poor,high,4
+AST-000205,LOC-007,switch,Northstar Works,2014-01-14,fair,medium,1
+AST-000206,LOC-006,switch,,2011-02-21,good,low,2
+AST-000207,LOC-006,pole,Atlas Fabrication,2016-10-18,good,medium,0
+AST-000208,LOC-001,switch,Northstar Works,2003-12-30,fair,high,3
+AST-000209,LOC-003,transformer,Meridian Industrial,2000-04-30,good,high,0
+AST-000210,LOC-009,pole,Atlas Fabrication,1989-07-16,fair,medium,2
+AST-000211,LOC-003,pole,Northstar Works,2019-05-18,good,medium,0
+AST-000212,LOC-011,pole,,1986-12-17,poor,medium,3
+AST-000213,LOC-005,substation_equipment,,2018-10-02,good,high,0
+AST-000214,LOC-010,substation_equipment,,1993-09-14,poor,high,3
+AST-000215,LOC-004,pole,Northstar Works,2019-11-27,fair,high,0
+AST-000216,LOC-006,pole,Atlas Fabrication,1987-05-05,fair,medium,2
+AST-000217,LOC-005,switch,Northstar Works,2008-02-22,good,high,0
+AST-000218,LOC-004,pole,Meridian Industrial,1989-02-11,fair,high,4
+AST-000219,LOC-002,switch,Atlas Fabrication,2003-08-12,poor,medium,2
+AST-000220,LOC-011,switch,Northstar Works,1989-06-12,fair,low,2
+AST-000221,LOC-012,switch,Atlas Fabrication,1997-11-14,good,high,0
+AST-000222,LOC-003,pole,,1985-11-08,poor,low,4
+AST-000223,LOC-011,pole,,1997-12-04,poor,low,3
+AST-000224,LOC-001,pole,Northstar Works,2007-06-04,fair,medium,2
+AST-000225,LOC-007,transformer,Atlas Fabrication,1998-01-25,fair,medium,1
+AST-000226,LOC-009,pole,Atlas Fabrication,2001-03-06,poor,medium,2
+AST-000227,LOC-012,transformer,Atlas Fabrication,2006-02-02,poor,medium,2
+AST-000228,LOC-002,pole,Meridian Industrial,2017-11-17,good,low,1
+AST-000229,LOC-011,switch,,2000-10-21,fair,medium,2
+AST-000230,LOC-012,pole,,2021-05-27,poor,low,1
+AST-000231,LOC-005,pole,,1994-01-16,poor,medium,3
+AST-000232,LOC-005,switch,Atlas Fabrication,2018-10-16,good,high,1
+AST-000233,LOC-007,pole,,1999-11-22,poor,medium,3
+AST-000234,LOC-008,switch,Meridian Industrial,1993-05-19,fair,high,1
+AST-000235,LOC-003,pole,Meridian Industrial,2017-08-13,fair,low,0
+AST-000236,LOC-005,switch,,1999-09-17,fair,low,3
+AST-000237,LOC-006,pole,,2004-11-29,fair,medium,4
+AST-000238,LOC-002,pole,,2020-07-03,good,medium,1
+AST-000239,LOC-010,pole,,2020-12-08,good,low,0
+AST-000240,LOC-011,switch,,1988-01-07,poor,high,3
+AST-000241,LOC-006,switch,Atlas Fabrication,1986-06-15,fair,medium,1
+AST-000242,LOC-006,pole,Northstar Works,2008-10-01,fair,high,0
+AST-000243,LOC-009,transformer,Meridian Industrial,1986-03-01,fair,medium,1
+AST-000244,LOC-005,pole,,1994-08-17,good,low,1
+AST-000245,LOC-008,substation_equipment,Meridian Industrial,1991-02-02,fair,medium,0
+AST-000246,LOC-009,switch,Meridian Industrial,2016-10-30,poor,high,3
+AST-000247,LOC-006,pole,Atlas Fabrication,2016-12-06,good,high,0
+AST-000248,LOC-008,transformer,Meridian Industrial,2020-07-13,poor,medium,1
+AST-000249,LOC-007,substation_equipment,,2009-09-30,poor,medium,3
+AST-000250,LOC-010,transformer,Meridian Industrial,2019-07-03,fair,medium,1
+AST-000251,LOC-009,pole,Northstar Works,2005-03-09,fair,high,1
+AST-000252,LOC-001,pole,Northstar Works,1990-10-16,poor,medium,3
+AST-000253,LOC-009,substation_equipment,Atlas Fabrication,1992-04-07,poor,medium,3
+AST-000254,LOC-005,transformer,Meridian Industrial,2013-06-27,good,medium,0
+AST-000255,LOC-003,transformer,Meridian Industrial,1989-03-11,fair,high,4
+AST-000256,LOC-001,transformer,Meridian Industrial,2010-04-14,poor,medium,5
+AST-000257,LOC-011,pole,Meridian Industrial,2019-05-28,good,medium,0
+AST-000258,LOC-007,switch,Atlas Fabrication,2021-02-05,good,medium,0
+AST-000259,LOC-010,transformer,Meridian Industrial,1992-02-03,poor,medium,2
+AST-000260,LOC-003,pole,Atlas Fabrication,2000-06-29,good,medium,1
+AST-000261,LOC-001,switch,,2005-12-04,poor,high,2
+AST-000262,LOC-003,pole,Meridian Industrial,2003-10-04,poor,low,3
+AST-000263,LOC-005,switch,Atlas Fabrication,1992-02-24,fair,high,1
+AST-000264,LOC-004,transformer,Meridian Industrial,2007-09-04,fair,low,1
+AST-000265,LOC-008,switch,Atlas Fabrication,1997-08-15,fair,high,3
+AST-000266,LOC-005,pole,,2004-05-01,poor,medium,1
+AST-000267,LOC-005,transformer,,2002-12-21,poor,high,2
+AST-000268,LOC-010,pole,Atlas Fabrication,1997-07-19,fair,low,1
+AST-000269,LOC-006,pole,Northstar Works,1989-05-04,poor,medium,3
+AST-000270,LOC-001,transformer,Meridian Industrial,2003-01-03,fair,high,1
+AST-000271,LOC-006,substation_equipment,Meridian Industrial,2008-04-18,fair,low,0
+AST-000272,LOC-005,pole,,2012-08-27,good,medium,0
+AST-000273,LOC-002,substation_equipment,Meridian Industrial,1998-06-13,fair,high,3
+AST-000274,LOC-011,transformer,,2017-07-15,good,medium,1
+AST-000275,LOC-012,transformer,,2014-05-30,good,low,1
+AST-000276,LOC-007,transformer,Northstar Works,2013-03-20,good,low,0
+AST-000277,LOC-003,switch,Northstar Works,2016-06-04,poor,medium,3
+AST-000278,LOC-008,substation_equipment,Atlas Fabrication,2019-10-07,good,medium,0
+AST-000279,LOC-009,switch,Northstar Works,2008-04-08,poor,medium,2
+AST-000280,LOC-006,pole,Meridian Industrial,2008-11-30,fair,medium,3
+AST-000281,LOC-005,pole,Northstar Works,1993-08-17,good,medium,1
+AST-000282,LOC-006,pole,Meridian Industrial,2006-12-08,fair,medium,3
+AST-000283,LOC-006,substation_equipment,Northstar Works,2010-09-22,good,medium,0
+AST-000284,LOC-002,switch,,1997-11-26,good,medium,3
+AST-000285,LOC-009,pole,Northstar Works,2018-07-11,good,low,1
+AST-000286,LOC-004,transformer,Northstar Works,2018-03-27,good,medium,2
+AST-000287,LOC-011,pole,Atlas Fabrication,1987-05-11,poor,high,3
+AST-000288,LOC-008,switch,Northstar Works,1992-02-01,poor,high,4
+AST-000289,LOC-002,pole,Northstar Works,1997-11-20,poor,medium,1
+AST-000290,LOC-001,substation_equipment,Northstar Works,2017-06-09,good,medium,0
+AST-000291,LOC-008,transformer,Meridian Industrial,1992-11-20,good,high,4
+AST-000292,LOC-010,transformer,Meridian Industrial,1985-06-01,poor,medium,4
+AST-000293,LOC-009,switch,Northstar Works,2013-10-08,fair,high,0
+AST-000294,LOC-008,pole,Northstar Works,1999-11-01,poor,low,3
+AST-000295,LOC-003,pole,,2000-02-15,fair,high,0
+AST-000296,LOC-007,pole,Northstar Works,2008-02-12,fair,high,1
+AST-000297,LOC-004,switch,Meridian Industrial,2006-06-02,fair,high,2
+AST-000298,LOC-010,transformer,Meridian Industrial,1998-07-19,fair,medium,3
+AST-000299,LOC-011,pole,Meridian Industrial,1987-10-15,fair,medium,1
+AST-000300,LOC-005,switch,Northstar Works,2013-08-26,good,low,1
+AST-000301,LOC-006,switch,,1990-12-29,poor,high,0
+AST-000302,LOC-004,pole,Atlas Fabrication,2020-12-22,good,medium,1
+AST-000303,LOC-001,pole,Northstar Works,2008-09-10,good,medium,2
+AST-000304,LOC-009,switch,Northstar Works,1991-09-22,poor,medium,4
+AST-000305,LOC-008,transformer,,2006-12-05,poor,medium,0
+AST-000306,LOC-011,pole,Atlas Fabrication,1987-08-04,fair,medium,2
+AST-000307,LOC-007,switch,Atlas Fabrication,2021-08-16,poor,medium,2
+AST-000308,LOC-002,substation_equipment,,1987-09-15,fair,low,3
+AST-000309,LOC-012,pole,,2003-05-05,poor,medium,4
+AST-000310,LOC-007,switch,Northstar Works,2002-02-27,fair,medium,3
+AST-000311,LOC-003,pole,Northstar Works,2000-08-07,poor,high,4
+AST-000312,LOC-005,switch,,2018-12-03,poor,medium,2
+AST-000313,LOC-004,substation_equipment,Atlas Fabrication,2021-12-07,fair,low,0
+AST-000314,LOC-001,transformer,Atlas Fabrication,2014-08-13,fair,low,1
+AST-000315,LOC-004,pole,,1986-07-05,poor,medium,2
+AST-000316,LOC-001,transformer,Meridian Industrial,2009-03-19,poor,low,0
+AST-000317,LOC-006,transformer,Northstar Works,2017-10-25,good,high,0
+AST-000318,LOC-005,switch,Northstar Works,2008-05-20,poor,medium,2
+AST-000319,LOC-011,pole,Meridian Industrial,2004-03-01,fair,medium,3
+AST-000320,LOC-007,transformer,,2003-04-25,poor,low,3
+AST-000321,LOC-001,pole,,1995-02-10,poor,medium,2
+AST-000322,LOC-005,transformer,Atlas Fabrication,1991-01-06,poor,high,1
+AST-000323,LOC-005,switch,Atlas Fabrication,2001-08-24,poor,high,3
+AST-000324,LOC-010,pole,Northstar Works,1993-06-10,fair,medium,1
+AST-000325,LOC-004,substation_equipment,Atlas Fabrication,1999-12-09,poor,medium,3
+AST-000326,LOC-004,pole,Northstar Works,2018-11-02,good,medium,0
+AST-000327,LOC-009,pole,Meridian Industrial,1995-09-27,fair,medium,2
+AST-000328,LOC-008,transformer,,2008-01-02,good,high,0
+AST-000329,LOC-010,substation_equipment,Northstar Works,1999-05-14,good,low,0
+AST-000330,LOC-010,pole,Meridian Industrial,2009-10-27,good,low,2
+AST-000331,LOC-009,pole,Meridian Industrial,1999-10-19,poor,medium,2
+AST-000332,LOC-012,pole,,2021-11-08,good,medium,0
+AST-000333,LOC-008,transformer,Atlas Fabrication,2017-11-14,good,medium,1
+AST-000334,LOC-011,transformer,Atlas Fabrication,1988-05-02,fair,medium,4
+AST-000335,LOC-009,switch,Atlas Fabrication,2013-04-17,poor,medium,2
+AST-000336,LOC-008,pole,Atlas Fabrication,2014-11-29,good,low,0
+AST-000337,LOC-009,substation_equipment,Atlas Fabrication,2009-09-30,fair,medium,3
+AST-000338,LOC-003,transformer,Atlas Fabrication,2016-04-21,good,medium,1
+AST-000339,LOC-005,pole,Atlas Fabrication,1995-10-24,poor,medium,1
+AST-000340,LOC-004,substation_equipment,Northstar Works,2003-03-20,fair,medium,1
+AST-000341,LOC-002,switch,,1988-08-13,fair,medium,3
+AST-000342,LOC-012,transformer,,1987-07-09,fair,high,1
+AST-000343,LOC-002,substation_equipment,Atlas Fabrication,2013-12-06,good,low,0
+AST-000344,LOC-008,switch,Atlas Fabrication,2016-01-21,good,medium,0
+AST-000345,LOC-006,transformer,Northstar Works,1997-07-30,good,medium,1
+AST-000346,LOC-007,substation_equipment,Meridian Industrial,2018-09-29,good,low,0
+AST-000347,LOC-009,switch,Northstar Works,1995-10-15,fair,high,3
+AST-000348,LOC-009,pole,Meridian Industrial,2015-12-03,good,low,0
+AST-000349,LOC-010,substation_equipment,,2004-08-10,poor,high,4
+AST-000350,LOC-005,pole,,1999-08-23,poor,medium,4
+AST-000351,LOC-010,pole,Atlas Fabrication,2000-12-17,fair,high,1
+AST-000352,LOC-012,transformer,Meridian Industrial,1998-04-02,fair,low,2
+AST-000353,LOC-006,transformer,Atlas Fabrication,2016-12-04,good,high,1
+AST-000354,LOC-005,transformer,Atlas Fabrication,2004-12-13,fair,low,3
+AST-000355,LOC-002,switch,Atlas Fabrication,2005-02-18,fair,medium,1
+AST-000356,LOC-007,transformer,,2020-03-10,fair,medium,1
+AST-000357,LOC-004,pole,Northstar Works,1988-10-19,fair,medium,0
+AST-000358,LOC-005,switch,Northstar Works,1992-08-09,poor,low,2
+AST-000359,LOC-006,switch,Northstar Works,2004-07-01,poor,medium,2
+AST-000360,LOC-004,switch,Northstar Works,2007-03-30,fair,medium,4
+AST-000361,LOC-006,switch,,2002-10-02,poor,high,1
+AST-000362,LOC-003,switch,Northstar Works,2014-03-16,good,medium,0
+AST-000363,LOC-012,pole,Northstar Works,1992-12-20,good,medium,2
+AST-000364,LOC-007,switch,Northstar Works,1997-07-29,fair,medium,2
+AST-000365,LOC-012,switch,Northstar Works,2009-06-23,poor,medium,2
+AST-000366,LOC-002,pole,,1998-01-26,fair,medium,2
+AST-000367,LOC-012,switch,,1991-03-31,fair,low,2
+AST-000368,LOC-007,pole,,2011-10-28,fair,medium,3
+AST-000369,LOC-010,pole,Atlas Fabrication,2020-06-21,good,low,0
+AST-000370,LOC-006,transformer,Atlas Fabrication,1996-02-20,fair,medium,0
+AST-000371,LOC-007,transformer,Atlas Fabrication,2013-12-08,good,medium,0
+AST-000372,LOC-009,pole,Northstar Works,2007-11-28,good,medium,2
+AST-000373,LOC-003,switch,Atlas Fabrication,2002-07-19,fair,medium,1
+AST-000374,LOC-002,transformer,Northstar Works,1998-04-03,fair,medium,0
+AST-000375,LOC-008,transformer,,2000-05-22,fair,medium,2
+AST-000376,LOC-012,transformer,Meridian Industrial,1998-06-21,poor,medium,4
+AST-000377,LOC-009,transformer,Northstar Works,2015-05-18,good,medium,2
+AST-000378,LOC-004,pole,Northstar Works,2004-02-16,good,low,0
+AST-000379,LOC-004,switch,,2014-06-27,fair,medium,3
+AST-000380,LOC-005,pole,Atlas Fabrication,2016-08-12,fair,medium,1
+AST-000381,LOC-008,transformer,,2020-11-12,good,medium,1
+AST-000382,LOC-007,pole,Atlas Fabrication,2013-09-02,fair,medium,2
+AST-000383,LOC-005,substation_equipment,Atlas Fabrication,2005-07-16,fair,medium,2
+AST-000384,LOC-005,transformer,Meridian Industrial,1999-01-19,poor,medium,1
+AST-000385,LOC-007,transformer,Northstar Works,2007-12-01,fair,medium,0
+AST-000386,LOC-003,switch,,2006-12-19,poor,medium,2
+AST-000387,LOC-007,substation_equipment,,2001-02-08,good,medium,0
+AST-000388,LOC-008,switch,Atlas Fabrication,2007-01-22,fair,medium,2
+AST-000389,LOC-009,switch,,2020-09-13,good,medium,0
+AST-000390,LOC-009,pole,Atlas Fabrication,2019-08-28,good,medium,1
+AST-000391,LOC-001,pole,,2009-05-13,good,medium,0
+AST-000392,LOC-011,pole,Meridian Industrial,2004-01-27,poor,high,4
+AST-000393,LOC-008,substation_equipment,Atlas Fabrication,1986-06-13,poor,high,2
+AST-000394,LOC-012,pole,Meridian Industrial,1995-08-19,poor,high,5
+AST-000395,LOC-004,pole,Atlas Fabrication,2012-05-17,good,medium,1
+AST-000396,LOC-009,transformer,Meridian Industrial,2008-11-16,poor,medium,3
+AST-000397,LOC-002,transformer,,1996-12-29,good,high,0
+AST-000398,LOC-003,pole,Northstar Works,1997-06-10,good,low,1
+AST-000399,LOC-007,switch,Meridian Industrial,2016-11-29,fair,medium,1
+AST-000400,LOC-011,pole,Atlas Fabrication,2001-10-30,fair,medium,4
+AST-000401,LOC-008,switch,Atlas Fabrication,2018-08-20,fair,high,2
+AST-000402,LOC-008,pole,Meridian Industrial,2017-11-13,poor,high,2
+AST-000403,LOC-004,switch,Meridian Industrial,2020-09-10,good,high,1
+AST-000404,LOC-003,pole,,2000-02-25,fair,high,3
+AST-000405,LOC-008,transformer,Northstar Works,2015-08-14,good,medium,2
+AST-000406,LOC-007,transformer,Northstar Works,1985-01-12,good,high,2
+AST-000407,LOC-011,switch,Atlas Fabrication,1998-07-17,poor,medium,4
+AST-000408,LOC-007,pole,Northstar Works,2014-02-09,poor,medium,2
+AST-000409,LOC-003,pole,,1989-02-03,fair,low,4
+AST-000410,LOC-002,substation_equipment,,2016-03-15,fair,medium,1
+AST-000411,LOC-002,transformer,Meridian Industrial,2006-06-06,poor,high,1
+AST-000412,LOC-003,pole,Northstar Works,1991-02-25,poor,low,4
+AST-000413,LOC-012,transformer,Northstar Works,2010-04-08,poor,high,2
+AST-000414,LOC-004,transformer,Atlas Fabrication,2012-08-20,good,low,0
+AST-000415,LOC-006,pole,Northstar Works,1990-07-11,fair,medium,0
+AST-000416,LOC-010,pole,Meridian Industrial,1988-10-12,poor,high,5
+AST-000417,LOC-004,pole,Northstar Works,2015-12-22,poor,medium,4
+AST-000418,LOC-004,switch,Atlas Fabrication,1998-04-05,fair,low,0
+AST-000419,LOC-006,substation_equipment,Northstar Works,2013-08-16,good,medium,0
+AST-000420,LOC-009,pole,,2010-07-01,fair,high,1
+AST-000421,LOC-004,transformer,Atlas Fabrication,2019-07-23,poor,high,2
+AST-000422,LOC-011,pole,,2002-11-08,fair,medium,2
+AST-000423,LOC-005,transformer,Atlas Fabrication,2003-01-17,poor,medium,1
+AST-000424,LOC-003,pole,,1994-02-12,good,medium,1
+AST-000425,LOC-012,switch,Northstar Works,2019-03-28,good,low,0
+AST-000426,LOC-002,switch,Atlas Fabrication,1988-11-13,fair,medium,2
+AST-000427,LOC-003,pole,Northstar Works,2018-04-09,good,medium,1
+AST-000428,LOC-012,switch,Meridian Industrial,2000-07-21,fair,low,2
+AST-000429,LOC-001,switch,,2020-01-15,good,medium,0
+AST-000430,LOC-010,pole,,1987-11-13,poor,medium,3
+AST-000431,LOC-003,switch,Atlas Fabrication,2001-02-26,poor,high,3
+AST-000432,LOC-004,pole,Atlas Fabrication,2015-03-29,good,low,0
+AST-000433,LOC-003,transformer,Atlas Fabrication,1985-07-21,poor,medium,2
+AST-000434,LOC-007,transformer,Northstar Works,2017-01-11,good,medium,1
+AST-000435,LOC-002,pole,Atlas Fabrication,2017-04-24,fair,low,2
+AST-000436,LOC-001,substation_equipment,Atlas Fabrication,2021-01-30,good,high,0
+AST-000437,LOC-008,transformer,Northstar Works,1997-08-31,fair,medium,2
+AST-000438,LOC-010,transformer,Meridian Industrial,2020-03-11,fair,medium,2
+AST-000439,LOC-009,pole,Northstar Works,2007-02-18,good,low,1
+AST-000440,LOC-009,switch,Atlas Fabrication,2003-05-25,poor,high,1
+AST-000441,LOC-005,transformer,Northstar Works,1985-01-24,fair,medium,1
+AST-000442,LOC-003,pole,Atlas Fabrication,1987-09-09,good,low,3
+AST-000443,LOC-006,switch,Atlas Fabrication,1995-05-21,good,medium,0
+AST-000444,LOC-007,transformer,Atlas Fabrication,2007-09-03,poor,medium,2
+AST-000445,LOC-007,pole,Meridian Industrial,1990-11-12,poor,medium,3
+AST-000446,LOC-004,transformer,Atlas Fabrication,1997-03-14,poor,low,4
+AST-000447,LOC-006,substation_equipment,Northstar Works,1992-05-17,poor,medium,3
+AST-000448,LOC-002,transformer,Meridian Industrial,2005-10-14,poor,high,3
+AST-000449,LOC-003,transformer,Northstar Works,2016-04-05,good,high,1
+AST-000450,LOC-011,switch,Northstar Works,2002-10-11,fair,low,4
+AST-000451,LOC-002,switch,Northstar Works,2003-02-21,good,low,0
+AST-000452,LOC-004,transformer,,1987-10-08,fair,medium,2
+AST-000453,LOC-002,transformer,Atlas Fabrication,2013-04-10,good,low,2
+AST-000454,LOC-003,transformer,Meridian Industrial,2013-12-23,fair,low,2
+AST-000455,LOC-012,switch,Atlas Fabrication,2005-09-05,poor,medium,4
+AST-000456,LOC-004,substation_equipment,Meridian Industrial,2004-02-21,poor,medium,2
+AST-000457,LOC-005,switch,,1991-09-02,poor,low,2
+AST-000458,LOC-007,transformer,Northstar Works,1997-07-20,poor,medium,2
+AST-000459,LOC-012,switch,,2020-12-25,good,medium,1
+AST-000460,LOC-007,switch,Atlas Fabrication,2010-05-17,fair,medium,2
+AST-000461,LOC-008,pole,Northstar Works,1994-10-29,poor,high,3
+AST-000462,LOC-004,switch,Atlas Fabrication,1989-06-29,poor,high,2
+AST-000463,LOC-003,transformer,Meridian Industrial,1994-11-04,fair,high,3
+AST-000464,LOC-010,transformer,Meridian Industrial,2016-04-17,fair,high,1
+AST-000465,LOC-008,pole,Northstar Works,2010-04-14,poor,medium,5
+AST-000466,LOC-010,transformer,,1989-01-18,poor,low,2
+AST-000467,LOC-006,transformer,Northstar Works,2012-07-19,poor,medium,4
+AST-000468,LOC-009,substation_equipment,Atlas Fabrication,1991-05-10,fair,medium,3
+AST-000469,LOC-003,substation_equipment,,2014-09-14,fair,high,2
+AST-000470,LOC-003,pole,Meridian Industrial,2006-11-09,fair,low,2
+AST-000471,LOC-005,transformer,Atlas Fabrication,2011-06-03,good,high,0
+AST-000472,LOC-010,transformer,Meridian Industrial,2010-09-12,fair,high,3
+AST-000473,LOC-003,switch,Atlas Fabrication,2012-06-04,poor,low,0
+AST-000474,LOC-002,pole,Meridian Industrial,1999-05-02,poor,medium,2
+AST-000475,LOC-002,pole,Atlas Fabrication,1996-11-24,poor,medium,2
+AST-000476,LOC-003,substation_equipment,,2017-11-11,fair,high,0
+AST-000477,LOC-010,pole,Northstar Works,2000-10-03,fair,low,3
+AST-000478,LOC-001,switch,Meridian Industrial,1988-04-22,fair,medium,3
+AST-000479,LOC-012,transformer,Atlas Fabrication,1989-09-12,poor,medium,4
+AST-000480,LOC-012,transformer,Northstar Works,2012-07-11,good,medium,2
+AST-000481,LOC-004,switch,Meridian Industrial,2004-06-23,poor,medium,3
+AST-000482,LOC-001,switch,,1998-05-05,poor,low,3
+AST-000483,LOC-011,pole,Northstar Works,2001-03-09,poor,low,5
+AST-000484,LOC-005,substation_equipment,,1994-04-14,poor,high,4
+AST-000485,LOC-005,transformer,,1998-11-01,fair,low,0
+AST-000486,LOC-008,transformer,,2002-02-10,fair,medium,2
+AST-000487,LOC-012,pole,Atlas Fabrication,1995-02-24,fair,medium,1
+AST-000488,LOC-010,transformer,Atlas Fabrication,2021-04-03,good,high,0
+AST-000489,LOC-008,pole,Northstar Works,2021-09-17,good,medium,2
+AST-000490,LOC-012,transformer,Northstar Works,1988-07-17,poor,low,3
+AST-000491,LOC-004,pole,Northstar Works,2018-12-19,fair,low,2
+AST-000492,LOC-007,transformer,Northstar Works,1988-07-07,good,high,1
+AST-000493,LOC-002,switch,,1996-07-27,poor,medium,3
+AST-000494,LOC-001,pole,,1997-05-23,fair,low,0
+AST-000495,LOC-002,substation_equipment,Atlas Fabrication,1991-09-18,poor,high,1
+AST-000496,LOC-007,switch,,2009-01-10,good,medium,0
+AST-000497,LOC-010,pole,,2006-03-22,poor,low,2
+AST-000498,LOC-001,pole,Meridian Industrial,1999-11-15,fair,high,2
+AST-000499,LOC-008,substation_equipment,Atlas Fabrication,1985-11-28,poor,high,4
+AST-000500,LOC-012,switch,Meridian Industrial,1995-03-24,poor,medium,2

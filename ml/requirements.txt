@@ -1,0 +1,6 @@
+joblib
+pandas
+psycopg[binary]
+python-dotenv
+scikit-learn
+SQLAlchemy

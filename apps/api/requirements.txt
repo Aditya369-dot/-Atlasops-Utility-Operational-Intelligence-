@@ -1,0 +1,11 @@
+fastapi
+httpx
+joblib
+openai
+pandas
+psycopg[binary]
+pytest
+python-dotenv
+scikit-learn
+sqlalchemy
+uvicorn

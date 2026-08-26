@@ -1,0 +1,13 @@
+location_id,region,area_code,location_type,active
+LOC-001,north,ATLAS-AREA-01,operations_area,true
+LOC-002,central,ATLAS-AREA-02,service_yard,true
+LOC-003,south,ATLAS-AREA-03,facility,true
+LOC-004,coastal,ATLAS-AREA-04,operations_area,true
+LOC-005,north,ATLAS-AREA-05,service_yard,true
+LOC-006,central,ATLAS-AREA-06,facility,true
+LOC-007,south,ATLAS-AREA-07,operations_area,true
+LOC-008,coastal,ATLAS-AREA-08,service_yard,true
+LOC-009,north,ATLAS-AREA-09,facility,true
+LOC-010,central,ATLAS-AREA-10,operations_area,true
+LOC-011,south,ATLAS-AREA-11,service_yard,true
+LOC-012,coastal,ATLAS-AREA-12,facility,false

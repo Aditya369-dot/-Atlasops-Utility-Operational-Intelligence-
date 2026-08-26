@@ -1,0 +1,214 @@
+# AtlasOps V1 Data Model
+
+This model supports the synthetic V1 use case: investigating work orders at risk of significant cost overrun. All names, values, relationships, and rules are fictional and vendor-neutral.
+
+## 1. Entity Definitions
+
+### WorkOrder
+
+**Purpose:** Represents a planned, active, or completed unit of operational work.  
+**Primary key:** `work_order_id`
+
+| Field | Type | Required | Constraints |
+|---|---|---:|---|
+| `work_order_id` | identifier | Yes | Unique and immutable |
+| `asset_id` | identifier | Yes | References an existing `Asset` |
+| `crew_id` | identifier | No | References an existing `Crew` when assigned |
+| `location_id` | identifier | Yes | References an existing `Location` |
+| `work_type` | controlled text | Yes | `inspection`, `preventive`, `corrective`, or `emergency` |
+| `priority` | controlled text | Yes | `low`, `normal`, `high`, or `urgent` |
+| `status` | controlled text | Yes | `planned`, `scheduled`, `in_progress`, `completed`, or `cancelled` |
+| `created_at` | timestamp | Yes | Not after `completed_at` |
+| `scheduled_start` | timestamp | No | May be absent before scheduling |
+| `completed_at` | timestamp | No | Required when status is `completed` |
+| `estimated_hours` | decimal | Yes | Greater than or equal to zero |
+| `actual_hours` | decimal | Yes | Greater than or equal to zero; defaults to zero |
+| `estimated_cost` | decimal currency | Yes | Greater than zero |
+| `committed_cost` | decimal currency | Yes | Greater than or equal to zero |
+| `actual_cost` | decimal currency | Yes | Greater than or equal to zero |
+| `description` | text | Yes | Synthetic operational summary |
+
+`committed_cost` is the synthetic amount already obligated for approved labor, materials, or services but not necessarily fully paid. A work order belongs to one asset and location, may be assigned to one crew, has many cost records and incidents, and relates to materials through `WorkOrderMaterial`.
+
+### Asset
+
+**Purpose:** Represents a generic synthetic operational asset.  
+**Primary key:** `asset_id`
+
+| Field | Type | Required | Constraints |
+|---|---|---:|---|
+| `asset_id` | identifier | Yes | Unique and immutable |
+| `location_id` | identifier | Yes | References an existing `Location` |
+| `asset_type` | controlled text | Yes | `transformer`, `switch`, `pole`, or `substation_equipment` |
+| `manufacturer` | text | No | Fictional manufacturer only |
+| `install_date` | date | No | Not in the future |
+| `condition` | controlled text | Yes | `good`, `fair`, or `poor` |
+| `criticality` | controlled text | Yes | `low`, `medium`, or `high` |
+| `failure_count` | integer | Yes | Greater than or equal to zero |
+
+An asset belongs to one location and has many work orders, maintenance events, and incidents.
+
+### Crew
+
+**Purpose:** Represents a synthetic work team without individual employee identities.  
+**Primary key:** `crew_id`
+
+| Field | Type | Required | Constraints |
+|---|---|---:|---|
+| `crew_id` | identifier | Yes | Unique and immutable |
+| `crew_name` | text | Yes | Unique fictional team name |
+| `region` | controlled text | Yes | Fictional operating region |
+| `experience_level` | controlled text | Yes | `developing`, `experienced`, or `expert` |
+| `active` | boolean | Yes | Indicates availability for assignment |
+
+A crew may be assigned to many work orders; each work order has at most one assigned crew in V1.
+
+### CostRecord
+
+**Purpose:** Represents detailed synthetic cost activity for a work order.  
+**Primary key:** `cost_record_id`
+
+| Field | Type | Required | Constraints |
+|---|---|---:|---|
+| `cost_record_id` | identifier | Yes | Unique and immutable |
+| `work_order_id` | identifier | Yes | References an existing `WorkOrder` |
+| `cost_type` | controlled text | Yes | `labor`, `material`, `contractor`, `equipment`, or `other` |
+| `amount` | decimal currency | Yes | Greater than or equal to zero |
+| `recorded_at` | timestamp | Yes | Valid synthetic event time |
+| `description` | text | No | Synthetic explanation of the activity |
+
+A cost record belongs to exactly one work order. Cost records provide investigation detail; `WorkOrder.actual_cost` remains the authoritative V1 total.
+
+### Material
+
+**Purpose:** Represents a generic synthetic inventory item.  
+**Primary key:** `material_id`
+
+| Field | Type | Required | Constraints |
+|---|---|---:|---|
+| `material_id` | identifier | Yes | Unique and immutable |
+| `material_name` | text | Yes | Fictional generic name |
+| `material_category` | controlled text | Yes | `component`, `hardware`, `conductor`, or `consumable` |
+| `unit_of_measure` | controlled text | Yes | `each`, `meter`, or `kit` |
+| `active` | boolean | Yes | Indicates availability for new requirements |
+
+A material may relate to many work orders through `WorkOrderMaterial`.
+
+### WorkOrderMaterial
+
+**Purpose:** Associates a material requirement and usage snapshot with a work order.  
+**Primary key:** Composite of `work_order_id` and `material_id`
+
+| Field | Type | Required | Constraints |
+|---|---|---:|---|
+| `work_order_id` | identifier | Yes | References an existing `WorkOrder` |
+| `material_id` | identifier | Yes | References an existing `Material` |
+| `quantity_required` | decimal | Yes | Greater than zero |
+| `quantity_available_at_assignment` | decimal | Yes | Greater than or equal to zero |
+| `quantity_used` | decimal | Yes | Greater than or equal to zero |
+| `unit_cost` | decimal currency | Yes | Greater than or equal to zero; synthetic assignment-time cost |
+
+Each work-order/material pair is unique. This entity resolves the many-to-many relationship between work orders and materials.
+
+### MaintenanceEvent
+
+**Purpose:** Represents prior synthetic maintenance activity for an asset.  
+**Primary key:** `maintenance_event_id`
+
+| Field | Type | Required | Constraints |
+|---|---|---:|---|
+| `maintenance_event_id` | identifier | Yes | Unique and immutable |
+| `asset_id` | identifier | Yes | References an existing `Asset` |
+| `event_type` | controlled text | Yes | `inspection`, `service`, or `repair` |
+| `occurred_at` | timestamp | Yes | Not in the future |
+| `duration_hours` | decimal | No | Greater than or equal to zero |
+| `description` | text | Yes | Synthetic maintenance summary |
+
+A maintenance event belongs to exactly one asset. V1 does not model maintenance tasks or parts separately.
+
+### Incident
+
+**Purpose:** Represents a non-sensitive synthetic operational incident related to an asset and optionally a work order.  
+**Primary key:** `incident_id`
+
+| Field | Type | Required | Constraints |
+|---|---|---:|---|
+| `incident_id` | identifier | Yes | Unique and immutable |
+| `asset_id` | identifier | Yes | References an existing `Asset` |
+| `work_order_id` | identifier | No | References an existing `WorkOrder` when related |
+| `incident_type` | controlled text | Yes | `equipment_issue`, `service_interruption`, or `work_delay` |
+| `severity` | controlled text | Yes | `low`, `medium`, or `high` |
+| `occurred_at` | timestamp | Yes | Valid synthetic event time |
+| `resolved_at` | timestamp | No | Not before `occurred_at` |
+| `description` | text | Yes | Fictional, non-sensitive summary |
+
+An incident belongs to one asset and may relate to one work order. An asset and a work order may each have many incidents.
+
+### Location
+
+**Purpose:** Represents a fictional operating area or facility identifier without real addresses, coordinates, facilities, or customer locations.  
+**Primary key:** `location_id`
+
+| Field | Type | Required | Constraints |
+|---|---|---:|---|
+| `location_id` | identifier | Yes | Unique and immutable |
+| `region` | controlled text | Yes | `north`, `central`, `south`, or `coastal` |
+| `area_code` | text | Yes | Unique fictional area identifier |
+| `location_type` | controlled text | Yes | `operations_area`, `service_yard`, or `facility` |
+| `active` | boolean | Yes | Indicates current fictional use |
+
+A location has many assets and work orders.
+
+## 2. Relationship Diagram
+
+```text
+Location 1 --------< Asset 1 --------< MaintenanceEvent
+   |                   |
+   |                   +-------------< Incident >-------- 0..1 WorkOrder
+   |                   |
+   +--------< WorkOrder >------------- 0..1 Crew
+                 |
+                 +--------< CostRecord
+                 |
+                 +--------< WorkOrderMaterial >-------- Material
+```
+
+- `Location` 1 to many `Asset`; `Location` 1 to many `WorkOrder`.
+- `Asset` 1 to many `WorkOrder`, `MaintenanceEvent`, and `Incident`.
+- `Crew` 1 to many `WorkOrder`; assignment is optional on the work-order side.
+- `WorkOrder` 1 to many `CostRecord` and zero to many `Incident`.
+- `WorkOrder` many to many `Material` through `WorkOrderMaterial`.
+
+## 3. Business Rules
+
+- Work-order cost variance: `actual_cost - estimated_cost`.
+- Cost variance percentage: `(actual_cost - estimated_cost) / estimated_cost`.
+- A work order is significantly over budget when `actual_cost > estimated_cost * 1.25`.
+- `estimated_cost` must be greater than zero so the variance percentage is defined.
+- `committed_cost` is the synthetic amount already obligated for approved labor, materials, or services but not necessarily fully paid.
+- These are fictional AtlasOps rules and do not represent employer, customer, or industry-specific logic.
+
+## 4. Derived Values
+
+These values are not authoritative stored columns in V1. Backend services should calculate them deterministically from source fields.
+
+| Value | Definition |
+|---|---|
+| `cost_variance` | `actual_cost - estimated_cost` |
+| `cost_variance_pct` | `(actual_cost - estimated_cost) / estimated_cost` |
+| `labor_variance_hours` | `actual_hours - estimated_hours` |
+| `labor_variance_pct` | `(actual_hours - estimated_hours) / estimated_hours`; return unavailable when `estimated_hours` is zero |
+| `significant_cost_overrun` | `actual_cost > estimated_cost * 1.25` |
+
+## 5. Synthetic Data Generation Principles
+
+- Generate reproducible, explicitly fictional records with no real facilities, people, customers, addresses, coordinates, or identifiers.
+- Create meaningful probabilistic patterns rather than independent randomness: older assets may have more maintenance events, and poor-condition assets may have higher failure counts.
+- Allow material shortages to correlate with overruns and inexperienced crews to have modestly higher labor variance.
+- Allow emergency work to have higher contractor or equipment costs.
+- Include noise, counterexamples, missing optional values, and overlapping causes so no risk outcome has one deterministic explanation.
+- Document generation assumptions and preserve the seed and dataset version for repeatable evaluation.
+
+## 6. V1 Exclusions
+
+V1 does not model employees, customers, billing, purchasing systems, suppliers, inventory transactions, scheduling optimization, SCADA, GIS geometries, authentication, tenant or customer organizations, Palantir-specific fields, or AI embeddings. It includes no real or employer/proprietary data, schemas, code, screenshots, internal workflows, or business logic.

@@ -1,0 +1,102 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: locations
+        columns:
+          - name: location_id
+            data_tests: [not_null, unique]
+      - name: assets
+        columns:
+          - name: asset_id
+            data_tests: [not_null, unique]
+          - name: location_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'locations')
+                    field: location_id
+      - name: crews
+        columns:
+          - name: crew_id
+            data_tests: [not_null, unique]
+      - name: work_orders
+        columns:
+          - name: work_order_id
+            data_tests: [not_null, unique]
+          - name: asset_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'assets')
+                    field: asset_id
+          - name: crew_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'crews')
+                    field: crew_id
+          - name: location_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'locations')
+                    field: location_id
+      - name: cost_records
+        columns:
+          - name: cost_record_id
+            data_tests: [not_null, unique]
+          - name: work_order_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'work_orders')
+                    field: work_order_id
+      - name: materials
+        columns:
+          - name: material_id
+            data_tests: [not_null, unique]
+      - name: work_order_materials
+        columns:
+          - name: work_order_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'work_orders')
+                    field: work_order_id
+          - name: material_id
+            data_tests:
+              - not_null
+              - relationships:
+                  arguments:
+                    to: source('raw', 'materials')
+                    field: material_id
+      - name: maintenance_events
+        columns:
+          - name: maintenance_event_id
+            data_tests: [not_null, unique]
+          - name: asset_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'assets')
+                    field: asset_id
+      - name: incidents
+        columns:
+          - name: incident_id
+            data_tests: [not_null, unique]
+          - name: asset_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'assets')
+                    field: asset_id
+          - name: work_order_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'work_orders')
+                    field: work_order_id

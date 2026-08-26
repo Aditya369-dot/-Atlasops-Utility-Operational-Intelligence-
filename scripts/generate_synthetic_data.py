@@ -1,0 +1,477 @@
+"""Generate the reproducible, entirely fictional AtlasOps V1 source dataset."""
+
+from __future__ import annotations
+
+import csv
+import random
+from collections import defaultdict
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from statistics import mean
+
+
+DATASET_VERSION = "v1"
+RANDOM_SEED = 42
+OUTPUT_DIR = Path(__file__).resolve().parents[1] / "data" / "synthetic" / DATASET_VERSION
+REFERENCE_DATE = datetime(2026, 1, 1, 12, 0, 0)
+
+COUNTS = {"locations": 12, "assets": 500, "crews": 40, "work_orders": 5_000, "materials": 100}
+REGIONS = ("north", "central", "south", "coastal")
+
+
+def weighted_choice(rng: random.Random, choices: tuple[str, ...], weights: tuple[float, ...]) -> str:
+    return rng.choices(choices, weights=weights, k=1)[0]
+
+
+def random_datetime(rng: random.Random, start: datetime, end: datetime) -> datetime:
+    seconds = max(0, int((end - start).total_seconds()))
+    return start + timedelta(seconds=rng.randint(0, seconds))
+
+
+def iso(value: datetime | date | None) -> str:
+    if value is None:
+        return ""
+    return value.isoformat(timespec="seconds") if isinstance(value, datetime) else value.isoformat()
+
+
+def money(value: float) -> str:
+    return f"{max(0.0, value):.2f}"
+
+
+def generate_locations() -> list[dict[str, object]]:
+    location_types = ("operations_area", "service_yard", "facility")
+    return [
+        {
+            "location_id": f"LOC-{index:03d}",
+            "region": REGIONS[(index - 1) % len(REGIONS)],
+            "area_code": f"ATLAS-AREA-{index:02d}",
+            "location_type": location_types[(index - 1) % len(location_types)],
+            "active": "true" if index != 12 else "false",
+        }
+        for index in range(1, COUNTS["locations"] + 1)
+    ]
+
+
+def generate_assets(rng: random.Random, locations: list[dict[str, object]]) -> list[dict[str, object]]:
+    assets = []
+    for index in range(1, COUNTS["assets"] + 1):
+        install_date = date(1985, 1, 1) + timedelta(days=rng.randint(0, 37 * 365))
+        age = (REFERENCE_DATE.date() - install_date).days / 365.25
+        poor_probability = min(0.08 + age * 0.012, 0.48)
+        fair_probability = min(0.25 + age * 0.006, 0.48)
+        roll = rng.random()
+        condition = "poor" if roll < poor_probability else "fair" if roll < poor_probability + fair_probability else "good"
+        failure_rate = 0.15 + age * 0.035 + {"good": 0.0, "fair": 0.7, "poor": 1.7}[condition]
+        failure_count = max(0, round(rng.gauss(failure_rate, 1.2)))
+        assets.append(
+            {
+                "asset_id": f"AST-{index:06d}",
+                "location_id": rng.choice(locations)["location_id"],
+                "asset_type": weighted_choice(
+                    rng,
+                    ("transformer", "switch", "pole", "substation_equipment"),
+                    (25, 25, 35, 15),
+                ),
+                "manufacturer": rng.choice(("Atlas Fabrication", "Northstar Works", "Meridian Industrial", "")),
+                "install_date": iso(install_date),
+                "condition": condition,
+                "criticality": weighted_choice(rng, ("low", "medium", "high"), (25, 50, 25)),
+                "failure_count": failure_count,
+            }
+        )
+    return assets
+
+
+def generate_crews() -> list[dict[str, object]]:
+    levels = ("developing", "experienced", "expert")
+    return [
+        {
+            "crew_id": f"CRW-{index:03d}",
+            "crew_name": f"Atlas Team {index:02d}",
+            "region": REGIONS[(index - 1) % len(REGIONS)],
+            "experience_level": levels[(index - 1) % len(levels)],
+            "active": "false" if index in (39, 40) else "true",
+        }
+        for index in range(1, COUNTS["crews"] + 1)
+    ]
+
+
+def generate_materials(rng: random.Random) -> list[dict[str, object]]:
+    categories = ("component", "hardware", "conductor", "consumable")
+    units = {"component": "each", "hardware": "kit", "conductor": "meter", "consumable": "each"}
+    materials = []
+    for index in range(1, COUNTS["materials"] + 1):
+        category = categories[(index - 1) % len(categories)]
+        materials.append(
+            {
+                "material_id": f"MAT-{index:03d}",
+                "material_name": f"Synthetic {category.title()} {index:03d}",
+                "material_category": category,
+                "unit_of_measure": units[category],
+                "active": "false" if index > 96 else "true",
+                "_base_cost": round(rng.uniform(8, 950), 2),
+            }
+        )
+    return materials
+
+
+def cost_records_for_work_order(
+    rng: random.Random,
+    work_order_id: str,
+    actual_cost: float,
+    work_type: str,
+    created_at: datetime,
+    end_at: datetime,
+    next_id: int,
+) -> tuple[list[dict[str, object]], int]:
+    if actual_cost == 0:
+        return [], next_id
+
+    categories = ["labor", "material", "other"]
+    if work_type in ("corrective", "emergency") or rng.random() < 0.20:
+        categories.append("contractor")
+    if work_type == "emergency" or rng.random() < 0.16:
+        categories.append("equipment")
+
+    base_weights = {"labor": 0.42, "material": 0.30, "contractor": 0.13, "equipment": 0.10, "other": 0.05}
+    if work_type == "emergency":
+        base_weights.update({"labor": 0.31, "material": 0.22, "contractor": 0.25, "equipment": 0.17})
+    weights = [max(0.01, base_weights[category] * rng.uniform(0.7, 1.3)) for category in categories]
+    total_weight = sum(weights)
+    amounts = [round(actual_cost * value / total_weight, 2) for value in weights[:-1]]
+    amounts.append(round(actual_cost - sum(amounts), 2))
+
+    records = []
+    for category, amount in zip(categories, amounts):
+        records.append(
+            {
+                "cost_record_id": f"CST-{next_id:06d}",
+                "work_order_id": work_order_id,
+                "cost_type": category,
+                "amount": money(amount),
+                "recorded_at": iso(random_datetime(rng, created_at, end_at)),
+                "description": f"Synthetic {category} cost activity",
+            }
+        )
+        next_id += 1
+    return records, next_id
+
+
+def generate_work_orders(
+    rng: random.Random,
+    assets: list[dict[str, object]],
+    crews: list[dict[str, object]],
+    materials: list[dict[str, object]],
+) -> tuple[list[dict[str, object]], list[dict[str, object]], list[dict[str, object]]]:
+    work_orders = []
+    cost_records = []
+    work_order_materials = []
+    next_cost_id = 1
+    work_type_cost = {"inspection": 0.65, "preventive": 0.9, "corrective": 1.25, "emergency": 1.75}
+    hour_base = {"inspection": 10, "preventive": 22, "corrective": 38, "emergency": 52}
+
+    for index in range(1, COUNTS["work_orders"] + 1):
+        work_order_id = f"WO-{index:06d}"
+        asset = rng.choice(assets)
+        crew = rng.choice(crews)
+        work_type = weighted_choice(rng, ("inspection", "preventive", "corrective", "emergency"), (24, 31, 35, 10))
+        status = weighted_choice(rng, ("planned", "scheduled", "in_progress", "completed", "cancelled"), (6, 7, 10, 72, 5))
+        priority = weighted_choice(rng, ("low", "normal", "high", "urgent"), (12, 50, 28, 10))
+        created_at = random_datetime(rng, datetime(2023, 1, 1), datetime(2025, 10, 15))
+        scheduled_start = None if status == "planned" and rng.random() < 0.70 else created_at + timedelta(days=rng.randint(1, 45))
+        completed_at = None
+        if status == "completed":
+            completed_at = (scheduled_start or created_at) + timedelta(hours=rng.randint(3, 240))
+
+        estimated_hours = max(1.0, rng.gauss(hour_base[work_type], hour_base[work_type] * 0.28))
+        labor_factor = 1.0
+        labor_factor += {"developing": 0.10, "experienced": 0.02, "expert": -0.04}[crew["experience_level"]]
+        labor_factor += {"good": -0.02, "fair": 0.05, "poor": 0.13}[asset["condition"]]
+        labor_factor += {"inspection": -0.02, "preventive": 0.0, "corrective": 0.08, "emergency": 0.17}[work_type]
+        labor_factor += rng.gauss(0, 0.18)
+        full_actual_hours = max(0.5, estimated_hours * labor_factor)
+        progress = {"planned": 0.0, "scheduled": rng.uniform(0.0, 0.12), "in_progress": rng.uniform(0.25, 0.8), "completed": 1.0, "cancelled": rng.uniform(0.0, 0.18)}[status]
+        actual_hours = full_actual_hours * progress
+
+        selected_materials = rng.sample(materials[:96], k=rng.randint(1, 4))
+        material_estimate = 0.0
+        shortage = False
+        for material in selected_materials:
+            required = rng.randint(1, 12) if material["unit_of_measure"] != "meter" else rng.randint(10, 150)
+            has_shortage = rng.random() < (0.24 if work_type == "emergency" else 0.14)
+            available = rng.randint(0, required - 1) if has_shortage else rng.randint(required, max(required, round(required * 1.5)))
+            shortage = shortage or has_shortage
+            used = round(required * (progress if status != "completed" else rng.uniform(0.85, 1.15)), 2)
+            unit_cost = float(material["_base_cost"]) * rng.uniform(0.92, 1.08)
+            material_estimate += required * unit_cost
+            work_order_materials.append(
+                {
+                    "work_order_id": work_order_id,
+                    "material_id": material["material_id"],
+                    "quantity_required": f"{required:.2f}",
+                    "quantity_available_at_assignment": f"{available:.2f}",
+                    "quantity_used": f"{max(0, used):.2f}",
+                    "unit_cost": money(unit_cost),
+                }
+            )
+
+        criticality_factor = {"low": 0.85, "medium": 1.0, "high": 1.28}[asset["criticality"]]
+        estimated_cost = max(250.0, (estimated_hours * rng.uniform(75, 125) + material_estimate) * work_type_cost[work_type] * criticality_factor)
+        cost_factor = 1.0
+        cost_factor += {"inspection": -0.06, "preventive": 0.0, "corrective": 0.12, "emergency": 0.28}[work_type]
+        cost_factor += {"developing": 0.07, "experienced": 0.01, "expert": -0.03}[crew["experience_level"]]
+        cost_factor += {"good": -0.02, "fair": 0.04, "poor": 0.11}[asset["condition"]]
+        cost_factor += 0.13 if shortage else 0.0
+        cost_factor += rng.gauss(0, 0.22)
+        full_actual_cost = max(0.45 * estimated_cost, estimated_cost * cost_factor)
+        actual_cost = round(full_actual_cost * progress, 2)
+        committed_cost = round(max(actual_cost, estimated_cost * min(1.1, progress + rng.uniform(0.05, 0.35))), 2)
+        if status == "planned":
+            committed_cost = round(estimated_cost * rng.uniform(0.0, 0.2), 2)
+
+        end_at = completed_at or min(REFERENCE_DATE, (scheduled_start or created_at) + timedelta(days=60))
+        records, next_cost_id = cost_records_for_work_order(
+            rng, work_order_id, actual_cost, work_type, created_at, max(created_at, end_at), next_cost_id
+        )
+        cost_records.extend(records)
+        work_orders.append(
+            {
+                "work_order_id": work_order_id,
+                "asset_id": asset["asset_id"],
+                "crew_id": crew["crew_id"],
+                "location_id": asset["location_id"],
+                "work_type": work_type,
+                "priority": priority,
+                "status": status,
+                "created_at": iso(created_at),
+                "scheduled_start": iso(scheduled_start),
+                "completed_at": iso(completed_at),
+                "estimated_hours": f"{estimated_hours:.2f}",
+                "actual_hours": f"{actual_hours:.2f}",
+                "estimated_cost": money(estimated_cost),
+                "committed_cost": money(committed_cost),
+                "actual_cost": money(actual_cost),
+                "description": f"Synthetic {work_type} work on {asset['asset_type']}",
+            }
+        )
+    return work_orders, cost_records, work_order_materials
+
+
+def generate_maintenance_events(rng: random.Random, assets: list[dict[str, object]]) -> list[dict[str, object]]:
+    records = []
+    for asset in assets:
+        base = {"good": 1.2, "fair": 2.5, "poor": 4.2}[asset["condition"]]
+        count = max(0, round(rng.gauss(base + int(asset["failure_count"]) * 0.25, 1.2)))
+        start = datetime.fromisoformat(str(asset["install_date"]))
+        for _ in range(count):
+            occurred_at = random_datetime(rng, start, REFERENCE_DATE)
+            records.append(
+                {
+                    "maintenance_event_id": f"MNT-{len(records) + 1:06d}",
+                    "asset_id": asset["asset_id"],
+                    "event_type": weighted_choice(rng, ("inspection", "service", "repair"), (35, 35, 30)),
+                    "occurred_at": iso(occurred_at),
+                    "duration_hours": f"{max(0.5, rng.gauss(7, 4)):.2f}",
+                    "description": "Synthetic prior maintenance activity",
+                }
+            )
+    return records
+
+
+def generate_incidents(
+    rng: random.Random, assets: list[dict[str, object]], work_orders: list[dict[str, object]]
+) -> list[dict[str, object]]:
+    work_orders_by_asset: dict[str, list[dict[str, object]]] = defaultdict(list)
+    for work_order in work_orders:
+        work_orders_by_asset[str(work_order["asset_id"])].append(work_order)
+
+    records = []
+    for asset in assets:
+        probability = {"good": 0.18, "fair": 0.36, "poor": 0.62}[asset["condition"]]
+        count = rng.randint(1, 3) if rng.random() < probability else 0
+        for _ in range(count):
+            related = rng.choice(work_orders_by_asset[str(asset["asset_id"])]) if rng.random() < 0.60 else None
+            start = datetime.fromisoformat(str(asset["install_date"]))
+            end = REFERENCE_DATE
+            if related:
+                start = datetime.fromisoformat(str(related["created_at"]))
+                end = datetime.fromisoformat(str(related["completed_at"])) if related["completed_at"] else REFERENCE_DATE
+            occurred_at = random_datetime(rng, start, end)
+            resolved_at = None if rng.random() < 0.12 else min(REFERENCE_DATE, occurred_at + timedelta(hours=rng.randint(2, 240)))
+            records.append(
+                {
+                    "incident_id": f"INC-{len(records) + 1:06d}",
+                    "asset_id": asset["asset_id"],
+                    "work_order_id": related["work_order_id"] if related else "",
+                    "incident_type": weighted_choice(
+                        rng, ("equipment_issue", "service_interruption", "work_delay"), (45, 20, 35)
+                    ),
+                    "severity": weighted_choice(rng, ("low", "medium", "high"), (50, 38, 12)),
+                    "occurred_at": iso(occurred_at),
+                    "resolved_at": iso(resolved_at),
+                    "description": "Fictional non-sensitive operational incident",
+                }
+            )
+    return records
+
+
+def validate(data: dict[str, list[dict[str, object]]]) -> None:
+    errors: list[str] = []
+
+    def keys(name: str, field: str) -> set[str]:
+        values = [str(row[field]) for row in data[name]]
+        if len(values) != len(set(values)):
+            errors.append(f"{name}.{field} contains duplicate primary keys")
+        return set(values)
+
+    location_ids = keys("locations", "location_id")
+    asset_ids = keys("assets", "asset_id")
+    crew_ids = keys("crews", "crew_id")
+    work_order_ids = keys("work_orders", "work_order_id")
+    material_ids = keys("materials", "material_id")
+    keys("cost_records", "cost_record_id")
+    keys("maintenance_events", "maintenance_event_id")
+    keys("incidents", "incident_id")
+
+    pairs = [(str(row["work_order_id"]), str(row["material_id"])) for row in data["work_order_materials"]]
+    if len(pairs) != len(set(pairs)):
+        errors.append("work_order_materials contains duplicate composite keys")
+
+    asset_install = {str(row["asset_id"]): datetime.fromisoformat(str(row["install_date"])) for row in data["assets"]}
+    work_order_map = {str(row["work_order_id"]): row for row in data["work_orders"]}
+    costs_by_work_order: dict[str, float] = defaultdict(float)
+
+    for asset in data["assets"]:
+        if str(asset["location_id"]) not in location_ids:
+            errors.append(f"Asset {asset['asset_id']} has an invalid location")
+    for work_order in data["work_orders"]:
+        work_order_id = str(work_order["work_order_id"])
+        if str(work_order["asset_id"]) not in asset_ids or str(work_order["crew_id"]) not in crew_ids:
+            errors.append(f"Work order {work_order_id} has an invalid asset or crew")
+        if str(work_order["location_id"]) not in location_ids:
+            errors.append(f"Work order {work_order_id} has an invalid location")
+        estimated_cost = float(work_order["estimated_cost"])
+        numeric_values = (estimated_cost, float(work_order["actual_cost"]), float(work_order["committed_cost"]), float(work_order["estimated_hours"]), float(work_order["actual_hours"]))
+        if estimated_cost <= 0 or any(value < 0 for value in numeric_values):
+            errors.append(f"Work order {work_order_id} has invalid cost or hour values")
+        created_at = datetime.fromisoformat(str(work_order["created_at"]))
+        if work_order["scheduled_start"] and datetime.fromisoformat(str(work_order["scheduled_start"])) < created_at:
+            errors.append(f"Work order {work_order_id} is scheduled before creation")
+        if work_order["status"] == "completed" and not work_order["completed_at"]:
+            errors.append(f"Completed work order {work_order_id} has no completion timestamp")
+        if work_order["completed_at"] and datetime.fromisoformat(str(work_order["completed_at"])) < created_at:
+            errors.append(f"Work order {work_order_id} is completed before creation")
+
+    for record in data["cost_records"]:
+        work_order_id = str(record["work_order_id"])
+        if work_order_id not in work_order_ids:
+            errors.append(f"Cost record {record['cost_record_id']} has an invalid work order")
+            continue
+        amount = float(record["amount"])
+        if amount < 0:
+            errors.append(f"Cost record {record['cost_record_id']} has a negative amount")
+        costs_by_work_order[work_order_id] += amount
+        if datetime.fromisoformat(str(record["recorded_at"])) < datetime.fromisoformat(str(work_order_map[work_order_id]["created_at"])):
+            errors.append(f"Cost record {record['cost_record_id']} predates its work order")
+
+    for work_order in data["work_orders"]:
+        work_order_id = str(work_order["work_order_id"])
+        if abs(costs_by_work_order[work_order_id] - float(work_order["actual_cost"])) > 0.01:
+            errors.append(f"Cost records do not reconcile for {work_order_id}")
+
+    for row in data["work_order_materials"]:
+        if str(row["work_order_id"]) not in work_order_ids or str(row["material_id"]) not in material_ids:
+            errors.append("A work-order material row has an invalid foreign key")
+        if float(row["quantity_required"]) <= 0 or min(float(row["quantity_available_at_assignment"]), float(row["quantity_used"]), float(row["unit_cost"])) < 0:
+            errors.append("A work-order material row has an invalid quantity or cost")
+
+    for event in data["maintenance_events"]:
+        asset_id = str(event["asset_id"])
+        if asset_id not in asset_ids or datetime.fromisoformat(str(event["occurred_at"])) < asset_install.get(asset_id, REFERENCE_DATE):
+            errors.append(f"Maintenance event {event['maintenance_event_id']} has invalid asset or time")
+    for incident in data["incidents"]:
+        asset_id = str(incident["asset_id"])
+        if asset_id not in asset_ids:
+            errors.append(f"Incident {incident['incident_id']} has an invalid asset")
+        if incident["work_order_id"] and str(incident["work_order_id"]) not in work_order_ids:
+            errors.append(f"Incident {incident['incident_id']} has an invalid work order")
+        occurred_at = datetime.fromisoformat(str(incident["occurred_at"]))
+        if occurred_at < asset_install.get(asset_id, REFERENCE_DATE):
+            errors.append(f"Incident {incident['incident_id']} predates its asset")
+        if incident["resolved_at"] and datetime.fromisoformat(str(incident["resolved_at"])) < occurred_at:
+            errors.append(f"Incident {incident['incident_id']} resolves before occurrence")
+
+    if errors:
+        preview = "\n".join(f"- {error}" for error in errors[:20])
+        raise ValueError(f"Synthetic data validation failed ({len(errors)} errors):\n{preview}")
+
+
+def write_csv(name: str, rows: list[dict[str, object]]) -> None:
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    public_rows = [{key: value for key, value in row.items() if not key.startswith("_")} for row in rows]
+    if not public_rows:
+        raise ValueError(f"Cannot write empty dataset: {name}")
+    with (OUTPUT_DIR / f"{name}.csv").open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(public_rows[0]))
+        writer.writeheader()
+        writer.writerows(public_rows)
+
+
+def print_summary(data: dict[str, list[dict[str, object]]]) -> None:
+    completed = [row for row in data["work_orders"] if row["status"] == "completed"]
+    overrun_count = sum(float(row["actual_cost"]) > float(row["estimated_cost"]) * 1.25 for row in completed)
+    shortages = {
+        str(row["work_order_id"])
+        for row in data["work_order_materials"]
+        if float(row["quantity_available_at_assignment"]) < float(row["quantity_required"])
+    }
+    crews = {str(row["crew_id"]): str(row["experience_level"]) for row in data["crews"]}
+    assets = {str(row["asset_id"]): str(row["condition"]) for row in data["assets"]}
+
+    print(f"Generated AtlasOps synthetic dataset {DATASET_VERSION} with seed {RANDOM_SEED}")
+    for name, rows in data.items():
+        print(f"  {name}.csv: {len(rows):,} rows")
+    print("Validation: passed")
+    print(f"Completed work orders significantly over budget: {overrun_count / len(completed) * 100:.2f}%")
+
+    dimensions = {
+        "work_type": lambda row: str(row["work_type"]),
+        "crew_experience_level": lambda row: crews[str(row["crew_id"])],
+        "asset_condition": lambda row: assets[str(row["asset_id"])],
+        "material_shortage": lambda row: "shortage" if str(row["work_order_id"]) in shortages else "no_shortage",
+    }
+    print("Average cost variance percentage for completed work orders:")
+    for dimension, selector in dimensions.items():
+        grouped: dict[str, list[float]] = defaultdict(list)
+        for row in completed:
+            grouped[selector(row)].append((float(row["actual_cost"]) - float(row["estimated_cost"])) / float(row["estimated_cost"]) * 100)
+        values = ", ".join(f"{key}={mean(grouped[key]):.2f}%" for key in sorted(grouped))
+        print(f"  {dimension}: {values}")
+
+
+def main() -> None:
+    rng = random.Random(RANDOM_SEED)
+    locations = generate_locations()
+    assets = generate_assets(rng, locations)
+    crews = generate_crews()
+    materials = generate_materials(rng)
+    work_orders, cost_records, work_order_materials = generate_work_orders(rng, assets, crews, materials)
+    data = {
+        "locations": locations,
+        "assets": assets,
+        "crews": crews,
+        "work_orders": work_orders,
+        "cost_records": cost_records,
+        "materials": materials,
+        "work_order_materials": work_order_materials,
+        "maintenance_events": generate_maintenance_events(rng, assets),
+        "incidents": generate_incidents(rng, assets, work_orders),
+    }
+    validate(data)
+    for name, rows in data.items():
+        write_csv(name, rows)
+    print_summary(data)
+
+
+if __name__ == "__main__":
+    main()

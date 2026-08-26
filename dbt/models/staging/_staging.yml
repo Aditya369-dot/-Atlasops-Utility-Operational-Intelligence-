@@ -1,0 +1,169 @@
+version: 2
+
+models:
+  - name: stg_locations
+    columns:
+      - name: location_id
+        data_tests: [not_null, unique]
+      - name: region
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [north, central, south, coastal]
+      - name: location_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [operations_area, service_yard, facility]
+  - name: stg_assets
+    columns:
+      - name: asset_id
+        data_tests: [not_null, unique]
+      - name: location_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_locations')
+                field: location_id
+      - name: condition
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [good, fair, poor]
+      - name: criticality
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [low, medium, high]
+  - name: stg_crews
+    columns:
+      - name: crew_id
+        data_tests: [not_null, unique]
+      - name: experience_level
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [developing, experienced, expert]
+  - name: stg_work_orders
+    columns:
+      - name: work_order_id
+        data_tests: [not_null, unique]
+      - name: asset_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_assets')
+                field: asset_id
+      - name: crew_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_crews')
+                field: crew_id
+      - name: location_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_locations')
+                field: location_id
+      - name: work_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [inspection, preventive, corrective, emergency]
+      - name: priority
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [low, normal, high, urgent]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [planned, scheduled, in_progress, completed, cancelled]
+  - name: stg_cost_records
+    columns:
+      - name: cost_record_id
+        data_tests: [not_null, unique]
+      - name: work_order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_work_orders')
+                field: work_order_id
+      - name: cost_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [labor, material, contractor, equipment, other]
+  - name: stg_materials
+    columns:
+      - name: material_id
+        data_tests: [not_null, unique]
+      - name: material_category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [component, hardware, conductor, consumable]
+      - name: unit_of_measure
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [each, meter, kit]
+  - name: stg_work_order_materials
+    columns:
+      - name: work_order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_work_orders')
+                field: work_order_id
+      - name: material_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_materials')
+                field: material_id
+  - name: stg_maintenance_events
+    columns:
+      - name: maintenance_event_id
+        data_tests: [not_null, unique]
+      - name: asset_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_assets')
+                field: asset_id
+      - name: event_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [inspection, service, repair]
+  - name: stg_incidents
+    columns:
+      - name: incident_id
+        data_tests: [not_null, unique]
+      - name: asset_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_assets')
+                field: asset_id
+      - name: work_order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_work_orders')
+                field: work_order_id
+      - name: incident_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [equipment_issue, service_interruption, work_delay]
+      - name: severity
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [low, medium, high]
