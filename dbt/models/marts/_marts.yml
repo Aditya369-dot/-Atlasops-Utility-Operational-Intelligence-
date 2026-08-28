@@ -1,6 +1,24 @@
 version: 2
 
 models:
+  - name: mart_work_order_tracking
+    description: Point-in-time tracking history; final_overrun_outcome is retrospective evaluation-only and never an ML input.
+    columns:
+      - name: snapshot_id
+        data_tests: [not_null, unique]
+      - name: work_order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_work_orders')
+                field: work_order_id
+      - name: predicted_overrun_probability
+        data_tests: [not_null]
+      - name: predicted_risk_band
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [low, medium, high]
   - name: mart_work_order_investigation
     description: The primary V1 analytical dataset for AtlasOps work-order cost-overrun investigations.
     columns:

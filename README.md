@@ -1,8 +1,14 @@
 # AtlasOps
 
+Work-order tracking uses reproducible synthetic snapshots. Generate and load the data, run `python ml/score_work_order_snapshots.py`, then build dbt to populate `mart_work_order_tracking` for the read-only tracking API and charts.
+
 AtlasOps is a fictional industrial operations AI platform.
 
 All data will be synthetic, and no employer or proprietary data is used.
+
+AtlasOps includes a REST API, governed read-only MCP tools, and reusable AI investigation skills.
+
+AtlasOps uses entirely synthetic operational data and does not contain employer or customer data.
 
 ## Frontend
 
@@ -46,12 +52,33 @@ cost-overrun probability. It is decision support, not an authoritative operation
 Individual work-order investigations display this predicted risk when available.
 
 Set backend-only `OPENAI_API_KEY` and `OPENAI_MODEL` values in `.env.local` to enable `POST /api/v1/work-orders/{work_order_id}/ai-investigation`. The optional AI investigator synthesizes deterministic AtlasOps evidence and ML risk into a grounded summary; core deterministic functionality remains available without AI.
+AI investigations are manually triggered from the selected work-order page and never run automatically, keeping token and API usage controlled.
+
+AI recommendations can be recorded as action proposals for explicit human approval or rejection. Local development uses the placeholder actor `local-analyst`; this is not authentication, and production identity would come from enterprise authentication later. Approval records an auditable decision and performs no operational side effect. Initialize the table from the project root with:
+
+```powershell
+python scripts/init_actions_database.py
+```
+
+Set `OPENAI_EMBEDDING_MODEL=text-embedding-3-small` to enable optional retrieval over synthetic notes. RAG uses pgvector in PostgreSQL and supplies at most three retrieved chunks to an investigation. AI investigations can cite these synthetic documents so analysts can verify document-supported claims. Generate and ingest the corpus from the project root:
+
+```powershell
+python scripts/generate_synthetic_documents.py
+python scripts/ingest_rag_documents.py
+```
 
 Run backend tests from `apps/api`:
 
 ```powershell
 python -m pytest
 ```
+
+Run the AI evaluation suite in no-cost offline mock mode with `python evals/run_evals.py`. Optional `--live` mode consumes API tokens and is capped at three cases; see `evals/README.md`.
+
+`GET /health` confirms that the API process is running. `GET /ready` checks the
+database, saved ML artifact, RAG table/configuration, and AI configuration
+without making an OpenAI request. Missing optional AI or RAG configuration is
+reported as degraded while deterministic APIs remain available.
 
 ## PostgreSQL raw data
 
@@ -78,3 +105,34 @@ python -m pip install -r dbt/requirements.txt
 python scripts/run_dbt.py debug
 python scripts/run_dbt.py build
 ```
+
+## Deployment readiness
+
+AtlasOps is an independent application consisting of:
+
+- Frontend: Next.js.
+- Backend: FastAPI.
+- Database: PostgreSQL, optionally hosted by Supabase.
+- ML: a repository-relative saved scikit-learn artifact.
+- RAG: pgvector document chunks in PostgreSQL.
+- AI: the OpenAI Responses API, enabled only for explicit user-triggered investigations.
+- MCP: a separately started, read-only MCP server.
+
+Copy `.env.example` to an untracked `.env.local` for local development or set
+the same values in the deployment environment. Required runtime configuration:
+
+- `DATABASE_URL`: PostgreSQL connection string; required for core data APIs.
+- `NEXT_PUBLIC_API_BASE_URL`: public FastAPI base URL used by the browser.
+- `FRONTEND_ORIGIN`: allowed frontend origin for backend CORS.
+
+Optional capability configuration:
+
+- `OPENAI_API_KEY` and `OPENAI_MODEL`: both are required to enable AI investigations.
+- `OPENAI_EMBEDDING_MODEL`: embedding model for RAG; defaults to `text-embedding-3-small`.
+
+Deploy the frontend and backend as separate processes and include the `ml/artifacts`
+directory with the backend source. Initialize the PostgreSQL raw, RAG,
+observability, and simulated-action schemas before marking the deployment ready.
+No action workflow connects to SAP, email, or another operational system.
+
+See [docs/deployment.md](docs/deployment.md) for the Render backend, Vercel frontend, `/atlasops` base-path, and portfolio rewrite procedure.

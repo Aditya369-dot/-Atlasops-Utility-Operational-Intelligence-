@@ -15,3 +15,9 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+table th,
+table td {
+  padding: 0.65rem 0.75rem;
+  white-space: nowrap;
+}

@@ -1,166 +1,54 @@
 "use client";
+/* eslint-disable react-hooks/set-state-in-effect -- selection changes intentionally clear stale async card state */
 
-import { useEffect, useRef, useState } from "react";
-import { getWorkOrderInvestigation, getWorkOrderRisk, getWorkOrders, getWorkOrderSummary } from "@/lib/api";
-import type { WorkOrderInvestigationResponse, WorkOrderListResponse, WorkOrderQuery, WorkOrderRiskResponse, WorkOrderSummaryResponse } from "@/lib/types";
+import { useEffect, useState } from "react";
+import { Card, PageHeader, StatusBadge } from "@/components/app-shell";
+import { decideActionProposal, executeActionProposal, getActionProposals, getWorkOrderInvestigation, getWorkOrderRisk, getWorkOrders, getWorkOrderSummary, getWorkOrderTracking, runAIInvestigation } from "@/lib/api";
+import type { ActionProposal, AIInvestigationResponse, WorkOrderInvestigationResponse, WorkOrderListItem, WorkOrderListResponse, WorkOrderQuery, WorkOrderRiskResponse, WorkOrderSummaryResponse, WorkOrderTrackingPoint, WorkOrderTrackingResponse } from "@/lib/types";
 
-const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const formatCurrency = (value: string) => currency.format(Number(value));
-const formatPercentage = (value: string | null) => value === null ? "—" : `${(Number(value) * 100).toFixed(1)}%`;
-const label = (value: string | null) => value ? value.replaceAll("_", " ") : "—";
+const DEMO_WORK_ORDER_ID = "WO-000006";
+const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+const currency = (value: string | number) => money.format(Number(value));
+const pct = (value: string | number) => `${(Number(value) * 100).toFixed(1)}%`;
+const label = (value: string) => value.replaceAll("_", " ");
 
-export default function Home() {
-  const detailPanelRef = useRef<HTMLElement>(null);
+export default function OverviewPage() {
   const [summary, setSummary] = useState<WorkOrderSummaryResponse | null>(null);
   const [list, setList] = useState<WorkOrderListResponse | null>(null);
+  const [selected, setSelected] = useState(DEMO_WORK_ORDER_ID);
   const [detail, setDetail] = useState<WorkOrderInvestigationResponse | null>(null);
   const [risk, setRisk] = useState<WorkOrderRiskResponse | null>(null);
-  const [query, setQuery] = useState<WorkOrderQuery>({ page: 1, pageSize: 25, sortBy: "cost_variance_pct", sortOrder: "desc" });
+  const [tracking, setTracking] = useState<WorkOrderTrackingResponse | null>(null);
+  const [actions, setActions] = useState<ActionProposal[]>([]);
+  const [query, setQuery] = useState<WorkOrderQuery>({ page: 1, pageSize: 18, sortBy: "cost_variance_pct", sortOrder: "desc" });
   const [loading, setLoading] = useState(true);
-  const [detailLoading, setDetailLoading] = useState(false);
-  const [riskLoading, setRiskLoading] = useState(false);
-  const [summaryError, setSummaryError] = useState(false);
-  const [listError, setListError] = useState(false);
-  const [detailError, setDetailError] = useState(false);
-  const [riskError, setRiskError] = useState(false);
-
+  const [error, setError] = useState(false);
+  useEffect(() => { getWorkOrderSummary().then(setSummary).catch(() => setError(true)); }, []);
+  useEffect(() => { getWorkOrders(query).then(setList).catch(() => setError(true)).finally(() => setLoading(false)); }, [query]);
   useEffect(() => {
-    getWorkOrderSummary()
-      .then((data) => {
-        setSummary(data);
-        setSummaryError(false);
-      })
-      .catch(() => setSummaryError(true));
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    getWorkOrders(query)
-      .then((data) => {
-        if (active) {
-          setList(data);
-          setListError(false);
-        }
-      })
-      .catch(() => active && setListError(true))
-      .finally(() => active && setLoading(false));
-    return () => { active = false; };
-  }, [query]);
-
-  useEffect(() => {
-    if (detailLoading) {
-      detailPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }, [detailLoading]);
-
-  function updateQuery(values: Partial<WorkOrderQuery>) {
-    setLoading(true);
-    setQuery((current) => ({ ...current, ...values, page: values.page ?? 1 }));
-  }
-
-  function clearFilters() {
-    setLoading(true);
-    setQuery({ page: 1, pageSize: 25, sortBy: "cost_variance_pct", sortOrder: "desc" });
-  }
-
-  async function openInvestigation(workOrderId: string) {
-    setDetailLoading(true);
-    setDetailError(false);
-    setRisk(null);
-    setRiskLoading(true);
-    setRiskError(false);
-    getWorkOrderRisk(workOrderId)
-      .then(setRisk)
-      .catch(() => setRiskError(true))
-      .finally(() => setRiskLoading(false));
-    try {
-      setDetail(await getWorkOrderInvestigation(workOrderId));
-    } catch {
-      setDetailError(true);
-    } finally {
-      setDetailLoading(false);
-    }
-  }
-
-  const cards = summary ? [
-    ["Total Work Orders", summary.total_work_orders.toLocaleString()],
-    ["Significant Overruns", summary.significant_overrun_count.toLocaleString()],
-    ["Total Cost Variance", formatCurrency(summary.total_cost_variance)],
-    ["Average Cost Variance %", formatPercentage(summary.average_cost_variance_pct)],
-  ] : [];
-
-  return <main className="min-h-screen bg-slate-50 text-slate-900">
-    <header className="border-b border-slate-200 bg-white px-4 py-5 sm:px-8">
-      <div className="mx-auto max-w-7xl"><h1 className="text-2xl font-semibold">AtlasOps</h1><p className="text-sm text-slate-500">Industrial Operations Intelligence</p><p className="mt-2 text-sm font-medium">Cost Overrun Investigation</p><p className="text-sm text-slate-500">Monitor work-order cost exposure and investigate operational drivers.</p></div>
-    </header>
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-8">
-      {(summaryError || listError) && <div className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-700">AtlasOps data is temporarily unavailable. Please try again.</div>}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.length ? cards.map(([title, value]) => <div key={title} className="rounded-lg border border-slate-200 bg-white p-4"><p className="text-sm text-slate-500">{title}</p><p className="mt-2 text-2xl font-semibold">{value}</p></div>) :
-          Array.from({ length: 4 }, (_, index) => <div key={index} className="h-24 animate-pulse rounded-lg bg-slate-200" />)}
-      </section>
-
-      <section className="rounded-lg border border-slate-200 bg-white">
-        <div className="border-b border-slate-200 p-4"><div className="flex items-center justify-between gap-4"><h2 className="text-lg font-semibold">Work Orders</h2><button type="button" onClick={clearFilters} className="text-sm font-medium text-blue-700 hover:text-blue-900">Clear Filters</button></div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <Filter title="Status" value={query.status} onChange={(status) => updateQuery({ status })} options={["planned", "scheduled", "in_progress", "completed", "cancelled"]} />
-            <Filter title="Work type" value={query.workType} onChange={(workType) => updateQuery({ workType })} options={["inspection", "preventive", "corrective", "emergency"]} />
-            <Filter title="Significant overrun" value={query.significantCostOverrun} onChange={(significantCostOverrun) => updateQuery({ significantCostOverrun })} options={["true", "false"]} />
-            <Filter title="Material shortage" value={query.materialShortageFlag} onChange={(materialShortageFlag) => updateQuery({ materialShortageFlag })} options={["true", "false"]} />
-            <Filter title="Cost variance sort" value={query.sortOrder} onChange={(sortOrder) => updateQuery({ sortOrder: sortOrder as "asc" | "desc" })} options={["desc", "asc"]} optionLabels={{ desc: "Highest variance first", asc: "Lowest variance first" }} includeAll={false} />
-          </div>
-        </div>
-
-        <div className="overflow-x-auto"><table className="w-full min-w-[1050px] text-left text-sm">
-          <thead className="bg-slate-50 text-xs uppercase text-slate-500"><tr>{["Work Order", "Type", "Priority", "Asset", "Crew", "Estimated Cost", "Actual Cost", "Cost Variance %", "Material Shortage", "Status"].map((heading) => <th key={heading} className="px-4 py-3 font-medium">{heading}</th>)}</tr></thead>
-          <tbody className="divide-y divide-slate-100">{!loading && list?.items.map((item) =>
-            <tr key={item.work_order_id} tabIndex={0} role="button" aria-label={`View investigation ${item.work_order_id}`} onClick={() => openInvestigation(item.work_order_id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") openInvestigation(item.work_order_id); }} className={`cursor-pointer hover:bg-slate-50 focus:bg-blue-50 focus:outline-none ${item.significant_cost_overrun ? "bg-red-50/40" : ""}`}>
-              <td className="px-4 py-3 font-medium text-blue-700">{item.work_order_id}</td><td className="px-4 py-3 capitalize">{label(item.work_type)}</td><td className="px-4 py-3 capitalize"><span className={item.priority === "urgent" || item.priority === "high" ? "rounded bg-orange-100 px-2 py-1 text-orange-800" : ""}>{item.priority}</span></td>
-              <td className="px-4 py-3">{item.asset_id}<span className="block text-xs capitalize text-slate-500">{label(item.asset_type)}</span></td><td className="px-4 py-3">{item.crew_name ?? "Unassigned"}</td>
-              <td className="px-4 py-3 tabular-nums">{formatCurrency(item.estimated_cost)}</td><td className="px-4 py-3 tabular-nums">{formatCurrency(item.actual_cost)}</td>
-              <td className={`px-4 py-3 font-medium tabular-nums ${Number(item.cost_variance_pct) > 0 ? "text-red-700" : "text-emerald-700"}`}>{formatPercentage(item.cost_variance_pct)}</td>
-              <td className="px-4 py-3"><span className={item.material_shortage_flag ? "rounded bg-amber-100 px-2 py-1 text-amber-800" : ""}>{item.material_shortage_flag ? "Yes" : "No"}</span></td><td className="px-4 py-3 capitalize">{label(item.status)}</td>
-            </tr>)}</tbody>
-        </table>
-        {loading && <p className="p-8 text-center text-sm text-slate-500">Loading work orders…</p>}
-        {!loading && list?.items.length === 0 && <p className="p-8 text-center text-sm text-slate-500">No work orders match the selected filters.</p>}</div>
-
-        {list && <div className="flex items-center justify-between border-t border-slate-200 p-4 text-sm">
-          <button disabled={query.page <= 1} onClick={() => updateQuery({ page: query.page - 1 })} className="rounded border border-slate-300 px-3 py-2 disabled:opacity-40">Previous</button>
-          <span>Page {list.pagination.page} of {Math.max(list.pagination.total_pages, 1)}</span>
-          <button disabled={query.page >= list.pagination.total_pages} onClick={() => updateQuery({ page: query.page + 1 })} className="rounded border border-slate-300 px-3 py-2 disabled:opacity-40">Next</button>
-        </div>}
-      </section>
-
-      {(detailLoading || detail || detailError) && <section ref={detailPanelRef} className="scroll-mt-4 rounded-lg border border-slate-200 bg-white p-5">
-        {detailError ? <p className="text-sm text-red-700">Unable to load this investigation. Please try again.</p> : detailLoading ? <p className="text-sm text-slate-500">Loading investigation…</p> : detail && <Investigation detail={detail} risk={risk} riskLoading={riskLoading} riskError={riskError} />}
-      </section>}
-    </div>
-  </main>;
+    getWorkOrderInvestigation(selected).then(setDetail).catch(() => setError(true));
+    getWorkOrderRisk(selected).then(setRisk).catch(() => undefined);
+    getWorkOrderTracking(selected).then(data => { setTracking(data); setError(false); }).catch(() => setError(true));
+    getActionProposals(selected).then(setActions).catch(() => setActions([]));
+  }, [selected]);
+  const updateQuery = (values: Partial<WorkOrderQuery>) => { setLoading(true); setQuery(current => ({ ...current, ...values, page: values.page ?? 1 })); };
+  const latest = tracking?.points.at(-1);
+  const kpis = [["High-risk work orders",summary?.significant_overrun_count.toLocaleString()??"—",summary?`${pct(summary.significant_overrun_pct)} significant-overrun flags`:"Portfolio loading"],["Avg cost variance",summary?pct(summary.average_cost_variance_pct):"—","Deterministic portfolio mart"],["ML ROC-AUC ⓘ","0.742","Historical discrimination · 0.5 random, 1.0 perfect"],["Pending actions",actions.filter(a=>a.status==="pending").length.toString(),`${actions.length} selected-order actions`]];
+  return <main className="min-h-screen bg-slate-100"><PageHeader eyebrow="Operations command center" title="Overview" description="Cost exposure, predicted risk, grounded investigation, and governed action."><div className="flex items-center gap-2 rounded-lg border bg-slate-50 px-3 py-2 text-xs text-slate-500"><span className="h-2 w-2 rounded-full bg-emerald-500"/>Live synthetic operations</div></PageHeader><div className="p-3 xl:p-4">{error&&<p className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">Some AtlasOps data is temporarily unavailable.</p>}<div className="mb-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{kpis.map(([title,value,note])=><div key={title} className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm"><p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{title}</p><p className="mt-1 text-2xl font-semibold">{value}</p><p className="text-[10px] text-slate-500">{note}</p></div>)}</div><div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_285px]"><div className="space-y-3"><SelectedSummary detail={detail} risk={risk} latest={latest} selected={selected}/><div className="grid gap-3 lg:grid-cols-2"><RiskChart points={tracking?.points??[]}/><CostChart points={tracking?.points??[]}/></div><div className="grid gap-3 lg:grid-cols-[.85fr_1.15fr]"><CostComposition detail={detail}/><AIInvestigationCard workOrderId={selected}/></div><GovernedAction workOrderId={selected} actions={actions} setActions={setActions}/></div><WorkOrderRail items={list?.items??[]} list={list} selected={selected} loading={loading} query={query} onSelect={setSelected} onQuery={updateQuery}/></div></div></main>;
 }
 
-function Filter({ title, value, options, onChange, optionLabels = {}, includeAll = true }: { title: string; value?: string; options: string[]; onChange: (value: string) => void; optionLabels?: Record<string, string>; includeAll?: boolean }) {
-  return <label className="text-xs font-medium text-slate-600">{title}<select value={value ?? ""} onChange={(event) => onChange(event.target.value)} className="mt-1 block w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900">
-    {includeAll && <option value="">All</option>}{options.map((option) => <option key={option} value={option}>{optionLabels[option] ?? label(option)}</option>)}
-  </select></label>;
-}
+function SelectedSummary({detail,risk,latest,selected}:{detail:WorkOrderInvestigationResponse|null;risk:WorkOrderRiskResponse|null;latest?:WorkOrderTrackingPoint;selected:string}) {const [loading,setLoading]=useState(false),[complete,setComplete]=useState(false),[failed,setFailed]=useState(false);useEffect(()=>{setComplete(false);setFailed(false)},[selected]);const run=async()=>{setLoading(true);setFailed(false);try{const result=await runAIInvestigation(selected);setComplete(true);window.dispatchEvent(new CustomEvent("atlasops-ai-result",{detail:{workOrderId:selected,result}}))}catch{setFailed(true)}finally{setLoading(false)}};const probability=risk?.cost_overrun_probability;const band=probability===undefined?null:probability<.35?"low":probability<.65?"medium":"high";const riskStyle=band==="low"?"text-emerald-700":band==="medium"?"text-amber-700":band==="high"?"text-red-700":"text-slate-400";const values=[["Estimated",detail?currency(detail.cost.estimated_cost):"—"],["Actual",detail?currency(detail.cost.actual_cost):"—"],["Variance",detail?pct(detail.cost.cost_variance_pct):"—"],["Complete",latest?`${Number(latest.percent_complete).toFixed(0)}%`:"—"]];return <section className="rounded-xl border border-blue-200 bg-white px-4 py-3 shadow-[0_4px_14px_rgba(15,23,42,.07)]"><div className="flex flex-wrap items-stretch gap-4"><div className="min-w-[230px] flex-1 self-center"><div className="flex items-center gap-2"><p className="text-lg font-semibold">{selected}</p>{detail&&<StatusBadge value={detail.work_order.status}/>}</div><p className="text-xs capitalize text-slate-500">{detail?`${label(detail.work_order.work_type)} · ${detail.work_order.priority} priority · ${detail.asset.asset_type} · ${detail.location.region}`:"Loading work-order context…"}</p></div><div className="flex items-center gap-4 border-l border-slate-200 pl-4">{values.map(([name,value])=><div key={name} className="min-w-14 text-right"><p className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">{name}</p><p className="text-sm font-semibold">{value}</p></div>)}<div className="min-w-20 border-l border-slate-200 pl-4 text-right"><p className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">ML risk</p><p className={`text-xl font-bold ${riskStyle}`}>{probability===undefined?"—":`${(probability*100).toFixed(1)}%`}</p><p className={`text-[9px] font-bold uppercase ${riskStyle}`}>{band??"Unavailable"}</p></div></div><div className="flex min-w-[175px] flex-col justify-center border-l border-slate-200 pl-4"><button onClick={run} disabled={loading} className={`rounded-lg px-4 py-2 text-xs font-semibold text-white ${complete?"bg-emerald-700":"bg-blue-700"}`}>{loading?"Investigating…":complete?"✓ Investigation Complete":"Run AI Investigation"}</button>{complete&&<button onClick={run} disabled={loading} className="mt-1 text-[10px] font-semibold text-blue-700">Re-run</button>}{failed&&<p className="mt-1 text-[9px] text-red-700">Investigation unavailable</p>}</div></div></section>}
 
-function Investigation({ detail, risk, riskLoading, riskError }: { detail: WorkOrderInvestigationResponse; risk: WorkOrderRiskResponse | null; riskLoading: boolean; riskError: boolean }) {
-  const sections = [
-    ["Work Order", { Type: label(detail.work_order.work_type), Priority: detail.work_order.priority, Status: label(detail.work_order.status), Description: detail.work_order.description }],
-    ["Cost", { Estimated: formatCurrency(detail.cost.estimated_cost), Committed: formatCurrency(detail.cost.committed_cost), Actual: formatCurrency(detail.cost.actual_cost), Variance: formatCurrency(detail.cost.cost_variance), "Variance %": formatPercentage(detail.cost.cost_variance_pct), "Significant overrun": detail.cost.significant_cost_overrun ? "Yes" : "No" }],
-    ["Labor", { Crew: detail.labor.crew_name ?? "Unassigned", Experience: label(detail.labor.experience_level), "Estimated hours": detail.labor.estimated_hours, "Actual hours": detail.labor.actual_hours, "Variance hours": detail.labor.labor_variance_hours, "Variance %": formatPercentage(detail.labor.labor_variance_pct) }],
-    ["Materials", { Lines: detail.materials.material_line_count, "Material shortage": detail.materials.material_shortage_flag ? "Yes" : "No", "Shortage lines": detail.materials.shortage_line_count }],
-    ["Asset", { Asset: detail.asset.asset_id, Type: label(detail.asset.asset_type), Condition: detail.asset.condition, Criticality: detail.asset.criticality, Failures: detail.asset.failure_count, "Age (years)": detail.asset.asset_age_years ?? "—", Maintenance: detail.asset.maintenance_event_count, Incidents: detail.asset.incident_count }],
-    ["Location", { Location: detail.location.location_id, Region: detail.location.region }],
-  ] as const;
-  const riskStyle = risk?.risk_band === "high" ? "border-red-200 bg-red-50 text-red-800" : risk?.risk_band === "medium" ? "border-amber-200 bg-amber-50 text-amber-800" : "border-emerald-200 bg-emerald-50 text-emerald-800";
-  return <><h2 className="text-lg font-semibold">Investigation: {detail.work_order.work_order_id}</h2>
-    <div className={`mt-4 rounded border p-4 ${risk ? riskStyle : "border-slate-200 bg-slate-50 text-slate-700"}`}>
-      <h3 className="text-sm font-medium">Cost Overrun Risk</h3>
-      {riskLoading ? <p className="mt-2 text-sm">Calculating risk...</p> : riskError || !risk ? <p className="mt-2 text-sm font-medium">Risk score unavailable</p> : <div className="mt-2"><p className="text-2xl font-semibold">{(risk.cost_overrun_probability * 100).toFixed(1)}%</p><p className="font-medium capitalize">{risk.risk_band} Risk</p><p className="mt-2 text-xs">Predicted using the AtlasOps {risk.model.model_version.toUpperCase()} cost-overrun model.</p></div>}
-    </div>
-    <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">{sections.map(([title, values]) =>
-    <div key={title} className="rounded border border-slate-200 p-4"><h3 className="font-medium">{title}</h3><dl className="mt-3 space-y-2 text-sm">{Object.entries(values).map(([key, value]) =>
-      <div key={key} className="flex justify-between gap-4"><dt className="text-slate-500">{key}</dt><dd className="text-right">{value}</dd></div>)}</dl></div>)}</div></>;
-}
+const x=(i:number,n:number)=>56+i*458/Math.max(1,n-1);
+const path=(values:number[],y:(value:number)=>number)=>values.map((v,i)=>`${i?"L":"M"}${x(i,values.length)},${y(v)}`).join(" ");
+function Grid({right=false}:{right?:boolean}){return <>{right&&<><rect x="56" y="24" width="458" height="74" fill="#fef2f2"/><rect x="56" y="98" width="458" height="64" fill="#fffbeb"/><rect x="56" y="162" width="458" height="74" fill="#f0fdf4"/><text x="62" y="37" fontSize="8" fill="#b91c1c">HIGH</text><text x="62" y="111" fontSize="8" fill="#a16207">MEDIUM</text><text x="62" y="175" fontSize="8" fill="#15803d">LOW</text></>}<path d="M56 24V236H514" fill="none" stroke="#cbd5e1"/><path d="M56 77H514M56 130H514M56 183H514" stroke="#e2e8f0"/>{right&&<path d="M514 24V236" stroke="#cbd5e1"/>}</>}
+function Dates({points}:{points:WorkOrderTrackingPoint[]}){return <>{points.map((p,i)=>(i===0||i===points.length-1||i===Math.floor(points.length/2))&&<text key={p.snapshot_date} x={x(i,points.length)} y="258" textAnchor={i===0?"start":i===points.length-1?"end":"middle"} fontSize="10" fill="#64748b">{new Date(p.snapshot_date).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</text>)}</>}
+const tooltip=(p:WorkOrderTrackingPoint)=>`${new Date(p.snapshot_date).toLocaleDateString()} · ${Number(p.percent_complete).toFixed(0)}% complete · Actual ${currency(p.actual_cost_to_date)} · Committed ${currency(p.committed_cost_to_date)} · Estimate ${currency(p.estimated_cost)} · Risk ${(p.predicted_overrun_probability*100).toFixed(1)}% · Variance ${(Number(p.cost_variance_pct_to_date)*100).toFixed(1)}%`;
+function ChartEmpty({title}:{title:string}){return <Card title={title} className="min-h-[340px]"><div className="flex h-[250px] items-center justify-center rounded-lg border border-dashed bg-slate-50 text-sm text-slate-500">Loading history or insufficient snapshots.</div></Card>}
+function RiskChart({points}:{points:WorkOrderTrackingPoint[]}){if(points.length<2)return <ChartEmpty title="Predicted Risk vs Observed Cost Variance"/>;const risk=points.map(p=>p.predicted_overrun_probability*100),variance=points.map(p=>Number(p.cost_variance_pct_to_date)*100),vMin=Math.min(-10,...variance),vMax=Math.max(10,...variance),yRisk=(v:number)=>236-v/100*212,yVar=(v:number)=>236-(v-vMin)/(vMax-vMin)*212;return <Card title="Predicted Risk vs Observed Cost Variance" eyebrow={`${points.length} real snapshots`} className="min-h-[340px]"><div className="flex gap-4 text-[10px]"><span className="font-semibold text-blue-700">● Predicted risk · left axis</span><span className="font-semibold text-red-700">● Observed variance · right axis</span></div><svg viewBox="0 0 570 270" className="mt-2 h-[250px] w-full overflow-visible"><Grid right/><text x="10" y="20" fontSize="9" fill="#2563eb">100%</text><text x="18" y="238" fontSize="9" fill="#2563eb">0%</text><text x="520" y="20" fontSize="9" fill="#dc2626">{vMax.toFixed(0)}%</text><text x="520" y="238" fontSize="9" fill="#dc2626">{vMin.toFixed(0)}%</text><path d={path(risk,yRisk)} fill="none" stroke="#2563eb" strokeWidth="3"/><path d={path(variance,yVar)} fill="none" stroke="#dc2626" strokeWidth="3"/>{points.map((p,i)=><g key={p.snapshot_date}><circle cx={x(i,points.length)} cy={yRisk(risk[i])} r="4" fill="#2563eb"><title>{tooltip(p)}</title></circle><circle cx={x(i,points.length)} cy={yVar(variance[i])} r="4" fill="#dc2626"><title>{tooltip(p)}</title></circle></g>)}<Dates points={points}/></svg></Card>}
+function CostChart({points}:{points:WorkOrderTrackingPoint[]}){if(points.length<2)return <ChartEmpty title="Work Order Cost Tracking"/>;const actual=points.map(p=>Number(p.actual_cost_to_date)),committed=points.map(p=>Number(p.committed_cost_to_date)),estimate=Number(points[0].estimated_cost),max=Math.max(1,estimate,...actual,...committed),y=(v:number)=>236-v/max*212;return <Card title="Work Order Cost Tracking" eyebrow={`${points.length} real snapshots`} className="min-h-[340px]"><div className="flex gap-4 text-[10px]"><span className="font-semibold text-blue-700">● Actual to date</span><span className="font-semibold text-amber-700">● Committed</span><span className="font-semibold text-slate-500">┄ Estimate reference</span></div><svg viewBox="0 0 570 270" className="mt-2 h-[250px] w-full overflow-visible"><Grid/><text x="2" y="20" fontSize="9" fill="#64748b">{currency(max)}</text><text x="25" y="238" fontSize="9" fill="#64748b">$0</text><path d={path(actual,y)} fill="none" stroke="#2563eb" strokeWidth="3"/><path d={path(committed,y)} fill="none" stroke="#d97706" strokeWidth="3"/><path d={`M56 ${y(estimate)}H514`} fill="none" stroke="#64748b" strokeWidth="2" strokeDasharray="7 5"/>{points.map((p,i)=><g key={p.snapshot_date}><circle cx={x(i,points.length)} cy={y(actual[i])} r="4" fill="#2563eb"><title>{tooltip(p)}</title></circle><circle cx={x(i,points.length)} cy={y(committed[i])} r="4" fill="#d97706"><title>{tooltip(p)}</title></circle></g>)}<Dates points={points}/></svg></Card>}
+
+function CostComposition({detail}:{detail:WorkOrderInvestigationResponse|null}){const categories=detail?[["Labor",Number(detail.cost.labor_cost),"#2563eb"],["Material",Number(detail.cost.material_cost),"#0f766e"],["Contractor",Number(detail.cost.contractor_cost),"#d97706"],["Equipment",Number(detail.cost.equipment_cost),"#7c3aed"],["Other",Number(detail.cost.other_cost),"#64748b"]] as const:[];const total=categories.reduce((s,i)=>s+i[1],0);let offset=0;return <Card title="Cost Composition" eyebrow="Recorded categories"><div className="flex items-center gap-5"><div className="relative h-36 w-36 shrink-0 drop-shadow-[0_8px_7px_rgba(15,23,42,.18)]">{total>0?<svg viewBox="0 0 42 42" className="h-36 w-36 -rotate-90">{categories.map(([name,amount,color])=>{const share=amount/total*100;const node=<circle key={name} cx="21" cy="21" r="15.5" fill="none" stroke={color} strokeWidth="7" strokeDasharray={`${Math.max(share-.6,0)} ${100-Math.max(share-.6,0)}`} strokeDashoffset={-offset}><title>{name} · {currency(amount)} · {share.toFixed(1)}%</title></circle>;offset+=share;return node})}<circle cx="21" cy="21" r="11" fill="white"/></svg>:<div className="h-36 w-36 rounded-full border-[20px] border-slate-100"/>}<div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center"><span className="text-[8px] font-semibold uppercase tracking-wide text-slate-400">Total cost</span><span className="text-sm font-bold text-slate-900">{currency(total)}</span></div></div><div className="flex-1 space-y-2">{categories.map(([name,amount,color])=><div key={name} className="grid grid-cols-[8px_1fr_auto_auto] items-center gap-2 text-[11px]"><span className="h-2 w-2 rounded-sm" style={{backgroundColor:color}}/><span>{name}</span><span className="font-semibold tabular-nums">{currency(amount)}</span><span className="w-8 text-right font-semibold text-slate-500">{total?(amount/total*100).toFixed(0):0}%</span></div>)}</div></div></Card>}
+function AIInvestigationCard({workOrderId}:{workOrderId:string}){const [result,setResult]=useState<AIInvestigationResponse|null>(null);useEffect(()=>{setResult(null);const receive=(event:Event)=>{const payload=(event as CustomEvent<{workOrderId:string;result:AIInvestigationResponse}>).detail;if(payload.workOrderId===workOrderId)setResult(payload.result)};window.addEventListener("atlasops-ai-result",receive);return()=>window.removeEventListener("atlasops-ai-result",receive)},[workOrderId]);return <Card title="AI Investigation" eyebrow="Grounded decision-support result">{!result?<div className="flex min-h-28 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 p-5 text-center"><div><p className="text-xs font-semibold text-slate-600">No investigation has been run for this work order.</p><p className="mt-1 text-[10px] text-slate-400">Run the investigation from the selected work-order control center above.</p></div></div>:<div className="space-y-3 text-xs"><div><p className="font-semibold">Summary</p><p className="mt-1 leading-5 text-slate-600">{result.summary}</p></div><div><p className="font-semibold">Likely Drivers</p>{result.likely_drivers.slice(0,3).map(d=><div key={d.name} className="mt-2"><div className="flex justify-between"><p>{d.name}</p><StatusBadge value={d.confidence}/></div><div className="mt-1 flex gap-1">{d.source_ids.map(id=><span key={id} className="rounded bg-blue-50 px-2 py-0.5 text-blue-700">{id}</span>)}</div></div>)}</div><p className="text-slate-500"><strong>Uncertainty:</strong> {result.uncertainty}</p><div><p className="font-semibold">Recommended Actions</p><ul className="mt-1 list-disc space-y-1 pl-4 text-slate-500">{result.recommended_actions.map(action=><li key={action}>{action}</li>)}</ul></div><details className="border-t pt-2 text-slate-500"><summary>AI Quality</summary><p className="mt-1">{result.model.name} · {result.model.total_tokens??"—"} tokens · {result.observability?.latency_ms??"—"} ms · {result.observability?.investigation_id??"No investigation ID"}</p></details></div>}</Card>}
+function GovernedAction({workOrderId,actions,setActions}:{workOrderId:string;actions:ActionProposal[];setActions:(a:ActionProposal[])=>void}){const refresh=()=>getActionProposals(workOrderId).then(setActions);const decide=async(id:string,d:"approve"|"reject")=>{await decideActionProposal(id,d);refresh()};const execute=async(id:string)=>{await executeActionProposal(id);refresh()};return <Card title="Governed Action" eyebrow="Requires human review"><div className="flex flex-wrap items-center gap-2 text-xs"><StatusBadge value="proposed"/><span>→</span><StatusBadge value="approved"/><span>/</span><StatusBadge value="rejected"/><span>→</span><span className="rounded bg-violet-100 px-2 py-1 font-bold text-violet-700">SIMULATED EXECUTION</span><span className="ml-auto text-slate-500">No SAP or external-system write.</span></div>{actions.map(a=><div key={a.action_id} className="mt-2 flex items-center justify-between rounded-lg border p-2 text-xs"><span>{a.title}</span><div className="flex gap-2"><StatusBadge value={a.execution?.status??a.status}/>{a.status==="pending"&&<><button onClick={()=>decide(a.action_id,"approve")} className="text-emerald-700">Approve</button><button onClick={()=>decide(a.action_id,"reject")} className="text-red-700">Reject</button></>}{a.status==="approved"&&!a.execution&&a.action_type==="supervisor_review"&&<button onClick={()=>execute(a.action_id)} className="text-violet-700">Execute · SIMULATED</button>}</div></div>)}</Card>}
+function WorkOrderRail({items,list,selected,loading,query,onSelect,onQuery}:{items:WorkOrderListItem[];list:WorkOrderListResponse|null;selected:string;loading:boolean;query:WorkOrderQuery;onSelect:(id:string)=>void;onQuery:(q:Partial<WorkOrderQuery>)=>void}){return <aside id="work-orders" className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm xl:sticky xl:top-3"><div className="border-b p-3"><div className="flex justify-between"><div><p className="text-[9px] font-semibold uppercase tracking-wide text-slate-400">Detection queue</p><h2 className="text-sm font-semibold">Work Orders</h2></div><span className="text-xs text-slate-400">{list?.pagination.total_items??"—"}</span></div><select value={query.status??""} onChange={e=>onQuery({status:e.target.value||undefined})} className="mt-2 w-full rounded-lg border bg-slate-50 px-2 py-1.5 text-[11px]"><option value="">All statuses</option>{["planned","scheduled","in_progress","completed","cancelled"].map(s=><option key={s}>{s}</option>)}</select></div><div className="grid grid-cols-[1fr_42px_54px_54px] gap-1 border-b bg-slate-50 px-3 py-2 text-[9px] font-semibold uppercase text-slate-400"><span>WO</span><span>Risk</span><span>Variance</span><span>Status</span></div>{loading?<p className="p-8 text-center text-xs">Loading…</p>:<div className="max-h-[590px] divide-y overflow-y-auto">{items.map(item=><button key={item.work_order_id} onClick={()=>onSelect(item.work_order_id)} className={`grid w-full grid-cols-[1fr_42px_54px_54px] items-center gap-1 px-3 py-2 text-left text-[10px] hover:bg-slate-50 ${selected===item.work_order_id?"border-l-4 border-blue-600 bg-blue-50 pl-2":""}`}><span className="font-semibold">{item.work_order_id}</span><span className={item.significant_cost_overrun?"font-semibold text-red-700":"text-slate-400"}>{item.significant_cost_overrun?"High":"—"}</span><span className={Number(item.cost_variance_pct)>0?"font-semibold text-red-700":"text-emerald-700"}>{pct(item.cost_variance_pct)}</span><span className="truncate capitalize text-slate-500">{label(item.status)}</span></button>)}</div>}<div className="flex justify-between border-t p-3 text-[10px]"><button disabled={query.page<=1} onClick={()=>onQuery({page:query.page-1})} className="text-blue-700 disabled:text-slate-300">Previous</button><span>{list?.pagination.page??1}/{list?.pagination.total_pages??1}</span><button disabled={!list||query.page>=list.pagination.total_pages} onClick={()=>onQuery({page:query.page+1})} className="text-blue-700 disabled:text-slate-300">Next</button></div></aside>}

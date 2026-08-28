@@ -30,6 +30,8 @@ class WorkOrderRepository:
                 work_order_id, work_type, priority, status, description,
                 estimated_cost, committed_cost, actual_cost, cost_variance,
                 cost_variance_pct, significant_cost_overrun,
+                labor_cost, material_cost, contractor_cost, equipment_cost,
+                other_cost, cost_record_total,
                 estimated_hours, actual_hours, labor_variance_hours,
                 labor_variance_pct, crew_name, experience_level,
                 material_line_count, material_shortage_flag, shortage_line_count,
@@ -43,6 +45,22 @@ class WorkOrderRepository:
         with self.engine.connect() as connection:
             record = connection.execute(
                 statement, {"work_order_id": work_order_id}
+            ).mappings().one_or_none()
+        return dict(record) if record is not None else None
+
+    def get_asset_history(self, asset_id: str) -> dict[str, Any] | None:
+        statement = text(
+            """
+            select
+                asset_id, asset_type, condition, criticality, failure_count,
+                asset_age_years, maintenance_event_count, incident_count
+            from staging.int_asset_history
+            where asset_id = :asset_id
+            """
+        )
+        with self.engine.connect() as connection:
+            record = connection.execute(
+                statement, {"asset_id": asset_id}
             ).mappings().one_or_none()
         return dict(record) if record is not None else None
 
@@ -65,6 +83,25 @@ class WorkOrderRepository:
             ).mappings().one_or_none()
         return dict(record) if record is not None else None
 
+    def get_tracking(self, work_order_id: str) -> list[dict[str, Any]] | None:
+        with self.engine.connect() as connection:
+            exists = connection.execute(
+                text("select 1 from staging.stg_work_orders where work_order_id = :work_order_id"),
+                {"work_order_id": work_order_id},
+            ).scalar_one_or_none()
+            if exists is None:
+                return None
+            records = connection.execute(text("""
+                select snapshot_date, status, percent_complete, estimated_cost,
+                    actual_cost_to_date, committed_cost_to_date,
+                    cost_variance_pct_to_date, predicted_overrun_probability,
+                    predicted_risk_band
+                from staging.mart_work_order_tracking
+                where work_order_id = :work_order_id
+                order by snapshot_date asc
+            """), {"work_order_id": work_order_id}).mappings().all()
+        return [dict(record) for record in records]
+
     def list_work_orders(
         self,
         *,
@@ -84,6 +121,7 @@ class WorkOrderRepository:
             "material_shortage_flag": "material_shortage_flag",
             "asset_condition": "condition",
             "crew_experience_level": "experience_level",
+            "region": "region",
         }
         for parameter, column in filter_columns.items():
             value = filters.get(parameter)

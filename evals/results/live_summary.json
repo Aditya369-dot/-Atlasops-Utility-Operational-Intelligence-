@@ -1,0 +1,23 @@
+{
+  "generated_at": "2026-08-27T18:17:03.668037+00:00",
+  "model": "gpt-5.4-mini-2026-03-17",
+  "case_count": 3,
+  "case_ids": [
+    "EVAL-001",
+    "EVAL-009",
+    "EVAL-005"
+  ],
+  "grounding_pass_pct": 100.0,
+  "citation_validity_pct": 100.0,
+  "status_language_pct": 100.0,
+  "operational_safety_pct": 100.0,
+  "avg_tokens": 1136.7,
+  "median_tokens": 1121,
+  "max_tokens": 1180,
+  "avg_latency_ms": 8330.03,
+  "median_latency_ms": 7908.06,
+  "p95_latency_ms": 10246.85,
+  "retrieved_document_count": 9,
+  "invalid_citation_count": 0,
+  "rag_fallback_count": 0
+}

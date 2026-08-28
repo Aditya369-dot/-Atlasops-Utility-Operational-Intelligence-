@@ -44,6 +44,28 @@ sources:
                   arguments:
                     to: source('raw', 'locations')
                     field: location_id
+      - name: work_order_snapshots
+        columns:
+          - name: snapshot_id
+            data_tests: [not_null, unique]
+          - name: work_order_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'work_orders')
+                    field: work_order_id
+          - name: snapshot_date
+            data_tests: [not_null]
+      - name: work_order_snapshot_predictions
+        columns:
+          - name: snapshot_id
+            data_tests:
+              - not_null
+              - unique
+              - relationships:
+                  arguments:
+                    to: source('raw', 'work_order_snapshots')
+                    field: snapshot_id
       - name: cost_records
         columns:
           - name: cost_record_id

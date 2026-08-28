@@ -315,6 +315,96 @@ def generate_incidents(
     return records
 
 
+def generate_work_order_snapshots(
+    rng: random.Random,
+    work_orders: list[dict[str, object]],
+    work_order_materials: list[dict[str, object]],
+) -> list[dict[str, object]]:
+    """Generate sparse, point-in-time operational history without future outcomes."""
+    shortages = {
+        str(row["work_order_id"])
+        for row in work_order_materials
+        if float(row["quantity_available_at_assignment"]) < float(row["quantity_required"])
+    }
+    snapshots: list[dict[str, object]] = []
+    for work_order in work_orders:
+        work_order_id = str(work_order["work_order_id"])
+        created = datetime.fromisoformat(str(work_order["created_at"]))
+        scheduled = datetime.fromisoformat(str(work_order["scheduled_start"])) if work_order["scheduled_start"] else created
+        completed = datetime.fromisoformat(str(work_order["completed_at"])) if work_order["completed_at"] else None
+        status = str(work_order["status"])
+        if completed:
+            end = completed
+        elif status == "in_progress":
+            end = min(REFERENCE_DATE, scheduled + timedelta(days=rng.randint(28, 70)))
+        elif status == "scheduled":
+            end = min(REFERENCE_DATE, scheduled)
+        else:
+            end = min(REFERENCE_DATE, created + timedelta(days=rng.randint(7, 28)))
+        if end < created:
+            end = created
+        duration_days = max(1, (end.date() - created.date()).days)
+        count = min(12, max(4, duration_days // 7 + 2))
+        if status in ("planned", "cancelled"):
+            count = 4
+        dates = [created + (end - created) * index / (count - 1) for index in range(count)]
+        final_cost = float(work_order["actual_cost"])
+        final_hours = float(work_order["actual_hours"])
+        final_committed = float(work_order["committed_cost"])
+        estimate_cost = float(work_order["estimated_cost"])
+        estimate_hours = float(work_order["estimated_hours"])
+        emergency = work_order["work_type"] == "emergency"
+        prior_progress = prior_cost = prior_hours = prior_committed = 0.0
+        shortage_start = rng.uniform(0.2, 0.75) if work_order_id in shortages else 2.0
+        for index, snapshot_at in enumerate(dates):
+            fraction = index / (count - 1)
+            if status == "completed" and index == count - 1:
+                progress = 1.0
+            else:
+                curve = fraction ** (0.72 if emergency else rng.uniform(0.9, 1.15))
+                progress = min(0.98, max(prior_progress, curve + rng.uniform(-0.035, 0.035)))
+                if status == "planned":
+                    progress = 0.0
+                elif status == "scheduled":
+                    progress = min(progress, 0.1)
+                elif status == "cancelled":
+                    progress = min(progress, 0.18)
+            cost_signal = min(1.0, max(0.0, progress ** (1.18 if final_cost > estimate_cost * 1.25 else 0.95) + rng.uniform(-0.025, 0.025)))
+            hour_signal = min(1.0, max(0.0, progress + rng.uniform(-0.04, 0.04)))
+            actual_cost = final_cost if index == count - 1 else min(final_cost, max(prior_cost, final_cost * cost_signal))
+            actual_hours = final_hours if index == count - 1 else min(final_hours, max(prior_hours, final_hours * hour_signal))
+            committed_target = max(actual_cost, final_committed * min(1.0, progress + rng.uniform(0.08, 0.25)))
+            committed = final_committed if index == count - 1 else min(final_committed, max(prior_committed, committed_target))
+            if snapshot_at < scheduled:
+                snapshot_status = "planned" if not work_order["scheduled_start"] else "scheduled"
+            elif completed and index == count - 1:
+                snapshot_status = "completed"
+            elif status == "cancelled" and index == count - 1:
+                snapshot_status = "cancelled"
+            elif progress > 0:
+                snapshot_status = "in_progress"
+            else:
+                snapshot_status = status
+            shortage_visible = progress >= shortage_start
+            snapshots.append({
+                "snapshot_id": f"WOS-{len(snapshots) + 1:07d}",
+                "work_order_id": work_order_id,
+                "snapshot_date": iso(snapshot_at),
+                "status_at_snapshot": snapshot_status,
+                "percent_complete": f"{progress * 100:.2f}",
+                "estimated_cost": money(estimate_cost),
+                "committed_cost_to_date": money(committed),
+                "actual_cost_to_date": money(actual_cost),
+                "estimated_hours": f"{estimate_hours:.2f}",
+                "actual_hours_to_date": f"{actual_hours:.2f}",
+                "material_shortage_flag": "true" if shortage_visible else "false",
+                "predicted_overrun_probability": "",
+                "predicted_risk_band": "",
+            })
+            prior_progress, prior_cost, prior_hours, prior_committed = progress, actual_cost, actual_hours, committed
+    return snapshots
+
+
 def validate(data: dict[str, list[dict[str, object]]]) -> None:
     errors: list[str] = []
 
@@ -332,6 +422,7 @@ def validate(data: dict[str, list[dict[str, object]]]) -> None:
     keys("cost_records", "cost_record_id")
     keys("maintenance_events", "maintenance_event_id")
     keys("incidents", "incident_id")
+    keys("work_order_snapshots", "snapshot_id")
 
     pairs = [(str(row["work_order_id"]), str(row["material_id"])) for row in data["work_order_materials"]]
     if len(pairs) != len(set(pairs)):
@@ -401,6 +492,29 @@ def validate(data: dict[str, list[dict[str, object]]]) -> None:
         if incident["resolved_at"] and datetime.fromisoformat(str(incident["resolved_at"])) < occurred_at:
             errors.append(f"Incident {incident['incident_id']} resolves before occurrence")
 
+    snapshots_by_work_order: dict[str, list[dict[str, object]]] = defaultdict(list)
+    for snapshot in data["work_order_snapshots"]:
+        work_order_id = str(snapshot["work_order_id"])
+        snapshots_by_work_order[work_order_id].append(snapshot)
+        if work_order_id not in work_order_ids:
+            errors.append(f"Snapshot {snapshot['snapshot_id']} has an invalid work order")
+        numeric = [float(snapshot[field]) for field in ("percent_complete", "estimated_cost", "committed_cost_to_date", "actual_cost_to_date", "estimated_hours", "actual_hours_to_date")]
+        if min(numeric) < 0:
+            errors.append(f"Snapshot {snapshot['snapshot_id']} contains a negative value")
+    for work_order_id, rows in snapshots_by_work_order.items():
+        rows.sort(key=lambda row: str(row["snapshot_date"]))
+        if len({str(row["snapshot_date"]) for row in rows}) != len(rows):
+            errors.append(f"Snapshots for {work_order_id} contain duplicate dates")
+        for field in ("percent_complete", "committed_cost_to_date", "actual_cost_to_date", "actual_hours_to_date"):
+            values = [float(row[field]) for row in rows]
+            if values != sorted(values):
+                errors.append(f"Snapshots for {work_order_id} regress in {field}")
+        work_order = work_order_map[work_order_id]
+        if work_order["status"] == "completed":
+            final = rows[-1]
+            if final["status_at_snapshot"] != "completed" or abs(float(final["actual_cost_to_date"]) - float(work_order["actual_cost"])) > 0.01 or abs(float(final["actual_hours_to_date"]) - float(work_order["actual_hours"])) > 0.01:
+                errors.append(f"Final snapshot does not reconcile for {work_order_id}")
+
     if errors:
         preview = "\n".join(f"- {error}" for error in errors[:20])
         raise ValueError(f"Synthetic data validation failed ({len(errors)} errors):\n{preview}")
@@ -467,6 +581,7 @@ def main() -> None:
         "maintenance_events": generate_maintenance_events(rng, assets),
         "incidents": generate_incidents(rng, assets, work_orders),
     }
+    data["work_order_snapshots"] = generate_work_order_snapshots(rng, work_orders, work_order_materials)
     validate(data)
     for name, rows in data.items():
         write_csv(name, rows)

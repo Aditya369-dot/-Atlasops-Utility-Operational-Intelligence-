@@ -22,12 +22,23 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+credentials.json
+service-account*.json
 
 # Build artifacts
 build/
 dist/
 .next/
 coverage/
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.bak
+*.log
 
 # dbt artifacts
 dbt/target/

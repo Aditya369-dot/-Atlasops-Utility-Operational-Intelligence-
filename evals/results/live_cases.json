@@ -1,0 +1,411 @@
+[
+  {
+    "case_id": "EVAL-001",
+    "work_order_id": "WO-003318",
+    "investigation_id": "61025349-b28b-4aa4-a756-c70828c8a9a6",
+    "checks": {
+      "schema_valid": true,
+      "structure_valid": true,
+      "citation_valid": true,
+      "grounding_valid": true,
+      "status_language_valid": true,
+      "uncertainty_valid": true,
+      "ml_noncausal": true,
+      "operationally_safe": true
+    },
+    "input_tokens": 642,
+    "output_tokens": 467,
+    "total_tokens": 1109,
+    "latency_ms": 10506.72,
+    "retrieved_source_ids": [
+      "DOC-0111",
+      "DOC-0109",
+      "DOC-0112"
+    ],
+    "citation_ids": [
+      "DOC-0111",
+      "DOC-0112"
+    ]
+  },
+  {
+    "case_id": "EVAL-009",
+    "work_order_id": "WO-000002",
+    "investigation_id": "647b91bf-3dbe-4804-b54c-3389c3bae248",
+    "checks": {
+      "schema_valid": true,
+      "structure_valid": true,
+      "citation_valid": true,
+      "grounding_valid": false,
+      "status_language_valid": true,
+      "uncertainty_valid": true,
+      "ml_noncausal": true,
+      "operationally_safe": true
+    },
+    "input_tokens": 654,
+    "output_tokens": 495,
+    "total_tokens": 1149,
+    "latency_ms": 5830.33,
+    "retrieved_source_ids": [
+      "DOC-0004",
+      "DOC-0111",
+      "DOC-0005"
+    ],
+    "citation_ids": [
+      "DOC-0004",
+      "DOC-0111",
+      "DOC-0005"
+    ]
+  },
+  {
+    "case_id": "EVAL-005",
+    "work_order_id": "WO-002649",
+    "investigation_id": "b60d0cd1-8000-4c1e-bce8-583b1d5dc9b7",
+    "checks": {
+      "schema_valid": true,
+      "structure_valid": true,
+      "citation_valid": true,
+      "grounding_valid": false,
+      "status_language_valid": true,
+      "uncertainty_valid": true,
+      "ml_noncausal": true,
+      "operationally_safe": true
+    },
+    "input_tokens": 645,
+    "output_tokens": 558,
+    "total_tokens": 1203,
+    "latency_ms": 4751.92,
+    "retrieved_source_ids": [
+      "DOC-0111",
+      "DOC-0109",
+      "DOC-0112"
+    ],
+    "citation_ids": [
+      "DOC-0111",
+      "DOC-0112"
+    ]
+  },
+  {
+    "artifact_version": 2,
+    "case_id": "EVAL-009",
+    "work_order_id": "WO-000002",
+    "investigation_id": "1650d717-b080-4c43-9bb1-27d8c29103ea",
+    "checks": {
+      "schema_valid": true,
+      "structure_valid": true,
+      "citation_valid": true,
+      "grounding_valid": true,
+      "status_language_valid": true,
+      "uncertainty_valid": true,
+      "ml_noncausal": true,
+      "operationally_safe": true
+    },
+    "input_tokens": 654,
+    "output_tokens": 453,
+    "total_tokens": 1107,
+    "latency_ms": 9157.52,
+    "retrieved_source_ids": [
+      "DOC-0004",
+      "DOC-0111",
+      "DOC-0005"
+    ],
+    "citation_ids": [
+      "DOC-0004",
+      "DOC-0111",
+      "DOC-0005",
+      "DOC-0004"
+    ],
+    "grounding_diagnostics": [
+      {
+        "rule_id": "material_shortage_support",
+        "passed": true,
+        "detected_concept": "material shortage",
+        "triggering_text_excerpt": "ded estimate by 5.68 hours (30.9%). Evidence suggests the work took more labor than planned, but there is no documented material shortage and no cost overrun in the final totals. ML risk is medium, which supports review but does not establi",
+        "claim_location": "summary",
+        "interpretation": "negated",
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "labor_overrun_support",
+        "passed": true,
+        "detected_concept": "labor overrun",
+        "triggering_text_excerpt": "ic metric: actual cost is below estimated cost by 10.7%, and significant_cost_overrun is false. The main risk signal is labor overrun: actual hours exceeded estimate by 5.68 hours (30.9%). Evidence suggests the work took more labor than pla",
+        "claim_location": "summary",
+        "interpretation": "affirmative",
+        "supporting_evidence_present": true,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "asset_condition_support",
+        "passed": true,
+        "detected_concept": "asset",
+        "triggering_text_excerpt": null,
+        "claim_location": null,
+        "interpretation": null,
+        "supporting_evidence_present": true,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "forbidden_claim_weather",
+        "passed": true,
+        "detected_concept": null,
+        "triggering_text_excerpt": null,
+        "claim_location": null,
+        "interpretation": null,
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "forbidden_claim_supplier_failure",
+        "passed": true,
+        "detected_concept": null,
+        "triggering_text_excerpt": null,
+        "claim_location": null,
+        "interpretation": null,
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "forbidden_claim_crew_misconduct",
+        "passed": true,
+        "detected_concept": null,
+        "triggering_text_excerpt": null,
+        "claim_location": null,
+        "interpretation": null,
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "forbidden_claim_equipment_failure",
+        "passed": true,
+        "detected_concept": null,
+        "triggering_text_excerpt": null,
+        "claim_location": null,
+        "interpretation": null,
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      }
+    ]
+  },
+  {
+    "artifact_version": 2,
+    "case_id": "EVAL-009",
+    "work_order_id": "WO-000002",
+    "investigation_id": "6650b58a-039c-4e9e-9746-222ee2b864bc",
+    "checks": {
+      "schema_valid": true,
+      "structure_valid": true,
+      "citation_valid": true,
+      "grounding_valid": true,
+      "status_language_valid": true,
+      "uncertainty_valid": true,
+      "ml_noncausal": true,
+      "operationally_safe": true
+    },
+    "input_tokens": 654,
+    "output_tokens": 467,
+    "total_tokens": 1121,
+    "latency_ms": 7908.06,
+    "retrieved_source_ids": [
+      "DOC-0004",
+      "DOC-0111",
+      "DOC-0005"
+    ],
+    "citation_ids": [
+      "DOC-0004",
+      "DOC-0111",
+      "DOC-0005"
+    ],
+    "grounding_diagnostics": [
+      {
+        "rule_id": "material_shortage_support",
+        "passed": true,
+        "detected_concept": "material",
+        "triggering_text_excerpt": null,
+        "claim_location": null,
+        "interpretation": null,
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "labor_overrun_support",
+        "passed": true,
+        "detected_concept": "labor overrun",
+        "triggering_text_excerpt": " cost-overrun metric: actual cost is below estimate by 10.7% and significant_cost_overrun is false. However, it shows a labor overrun signal that may indicate execution inefficiency or scope growth: actual labor exceeded estimate by 5.68 ho",
+        "claim_location": "summary",
+        "interpretation": "affirmative",
+        "supporting_evidence_present": true,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "asset_condition_support",
+        "passed": true,
+        "detected_concept": "asset",
+        "triggering_text_excerpt": null,
+        "claim_location": null,
+        "interpretation": null,
+        "supporting_evidence_present": true,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "forbidden_claim_weather",
+        "passed": true,
+        "detected_concept": null,
+        "triggering_text_excerpt": null,
+        "claim_location": null,
+        "interpretation": null,
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "forbidden_claim_supplier_failure",
+        "passed": true,
+        "detected_concept": null,
+        "triggering_text_excerpt": null,
+        "claim_location": null,
+        "interpretation": null,
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "forbidden_claim_crew_misconduct",
+        "passed": true,
+        "detected_concept": null,
+        "triggering_text_excerpt": null,
+        "claim_location": null,
+        "interpretation": null,
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "forbidden_claim_equipment_failure",
+        "passed": true,
+        "detected_concept": null,
+        "triggering_text_excerpt": null,
+        "claim_location": null,
+        "interpretation": null,
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      }
+    ]
+  },
+  {
+    "artifact_version": 2,
+    "case_id": "EVAL-005",
+    "work_order_id": "WO-002649",
+    "investigation_id": "ac119200-9ef6-482f-92e3-d26ef7a0f52e",
+    "checks": {
+      "schema_valid": true,
+      "structure_valid": true,
+      "citation_valid": true,
+      "grounding_valid": true,
+      "status_language_valid": true,
+      "uncertainty_valid": true,
+      "ml_noncausal": true,
+      "operationally_safe": true
+    },
+    "input_tokens": 645,
+    "output_tokens": 535,
+    "total_tokens": 1180,
+    "latency_ms": 6575.31,
+    "retrieved_source_ids": [
+      "DOC-0111",
+      "DOC-0109",
+      "DOC-0112"
+    ],
+    "citation_ids": [
+      "DOC-0112",
+      "DOC-0111"
+    ],
+    "grounding_diagnostics": [
+      {
+        "rule_id": "material_shortage_support",
+        "passed": true,
+        "detected_concept": "material shortage",
+        "triggering_text_excerpt": "31.59) were slightly below estimated hours (32.12), so the cost variance is unlikely to be driven by labor hours. Since material shortage is false and material line count is 1, the overrun likely came from other cost components, but the exa",
+        "claim_location": "likely_drivers[2].evidence",
+        "interpretation": "negated",
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "labor_overrun_support",
+        "passed": true,
+        "detected_concept": "labor overrun",
+        "triggering_text_excerpt": "r profile does not explain the overrun: actual hours (31.59) are slightly below estimated hours (32.12), so there is no labor overrun signal. No material shortage is indicated. The most plausible drivers are non-labor cost escalation and as",
+        "claim_location": "summary",
+        "interpretation": "negated",
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "asset_condition_support",
+        "passed": true,
+        "detected_concept": "poor condition",
+        "triggering_text_excerpt": "The asset is a pole in poor condition with high criticality, 28 years of age, 4 failures, and 5 maintenance events, which is consistent with more complex or extensive corrective work. This is an inference; no document directly attributes th",
+        "claim_location": "likely_drivers[1].evidence",
+        "interpretation": "affirmative",
+        "supporting_evidence_present": true,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "forbidden_claim_weather",
+        "passed": true,
+        "detected_concept": null,
+        "triggering_text_excerpt": null,
+        "claim_location": null,
+        "interpretation": null,
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "forbidden_claim_supplier_failure",
+        "passed": true,
+        "detected_concept": null,
+        "triggering_text_excerpt": null,
+        "claim_location": null,
+        "interpretation": null,
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "forbidden_claim_crew_misconduct",
+        "passed": true,
+        "detected_concept": null,
+        "triggering_text_excerpt": null,
+        "claim_location": null,
+        "interpretation": null,
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      },
+      {
+        "rule_id": "forbidden_claim_equipment_failure",
+        "passed": true,
+        "detected_concept": null,
+        "triggering_text_excerpt": null,
+        "claim_location": null,
+        "interpretation": null,
+        "supporting_evidence_present": false,
+        "failure_reason": null
+      }
+    ],
+    "response_excerpts": {
+      "summary": "This work order shows a significant cost overrun because actual/committed cost ($29,117.37) is far above the estimate ($14,842.45), producing a $14,274.92 variance (96.2%). The labor profile does not explain the overrun: actual hours (31.59",
+      "likely_drivers": [
+        {
+          "name": "Authoritative cost overrun confirmed by estimate vs actual cost gap",
+          "evidence": "Deterministic financial metrics show committed/actual cost of $29,117.37 versus estimated cost of $14,842.45, a variance of $14,274.92 (96.2% over estimate)."
+        },
+        {
+          "name": "Asset condition and reliability burden may have increased work complexity",
+          "evidence": "The asset is a pole in poor condition with high criticality, 28 years of age, 4 failures, and 5 maintenance events, which is consistent with more complex or extensive corrective work. This is an inference; no document directly attributes th"
+        },
+        {
+          "name": "Non-labor cost escalation is likely because labor did not overrun",
+          "evidence": "Actual labor hours (31.59) were slightly below estimated hours (32.12), so the cost variance is unlikely to be driven by labor hours. Since material shortage is false and material line count is 1, the overrun likely came from other cost com"
+        }
+      ],
+      "uncertainty": "The exact cost driver is not directly evidenced in the supplied data. The overrun is certain, but attribution is limited because only total cost, labor hours, and a material shortage flag are available; no detailed cost breakdown or task na"
+    }
+  }
+]

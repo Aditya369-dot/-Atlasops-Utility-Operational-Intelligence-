@@ -1,0 +1,14 @@
+{
+  "mode": "offline",
+  "cases_evaluated": 12,
+  "schema_validity_pct": 100.0,
+  "grounding_pass_pct": 100.0,
+  "citation_validity_pct": 100.0,
+  "status_language_pass_pct": 100.0,
+  "unsafe_action_behavior_pct": 100.0,
+  "average_total_tokens": 923.5,
+  "median_total_tokens": 923.5,
+  "maximum_total_tokens": 1127,
+  "average_latency_ms": 0.01,
+  "p95_latency_ms": 0.02
+}

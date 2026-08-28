@@ -30,6 +30,13 @@ This model supports the synthetic V1 use case: investigating work orders at risk
 
 `committed_cost` is the synthetic amount already obligated for approved labor, materials, or services but not necessarily fully paid. A work order belongs to one asset and location, may be assigned to one crew, has many cost records and incidents, and relates to materials through `WorkOrderMaterial`.
 
+### WorkOrderSnapshot
+
+**Purpose:** A reproducible point-in-time view of a work order for tracking and historical ML scoring.
+**Grain:** One row per `work_order_id` and `snapshot_date` (normally 4–12 snapshots, approximately weekly during longer execution).
+
+Snapshots store status, completion percentage, the fixed estimate, cumulative committed/actual cost and hours, and the material-shortage state known at that time. Completed final snapshots reconcile to authoritative work-order totals; active and planned orders never receive invented completion. Model results are stored separately in `raw.work_order_snapshot_predictions` and joined in `mart_work_order_tracking`.
+
 ### Asset
 
 **Purpose:** Represents a generic synthetic operational asset.  
@@ -199,6 +206,10 @@ These values are not authoritative stored columns in V1. Backend services should
 | `labor_variance_hours` | `actual_hours - estimated_hours` |
 | `labor_variance_pct` | `(actual_hours - estimated_hours) / estimated_hours`; return unavailable when `estimated_hours` is zero |
 | `significant_cost_overrun` | `actual_cost > estimated_cost * 1.25` |
+
+Historical scoring reuses the existing cost-overrun model. Static fields are work type, priority, asset type/condition/criticality, crew experience, estimate, and asset age as of the snapshot. Dynamic counts include only maintenance and incidents dated on or before the snapshot; shortage state/count comes from the snapshot. Final actual cost/hours, final outcome, future events, and future cost records are excluded. `final_overrun_outcome` in the tracking mart is retrospective evaluation-only and never supplied to the model.
+
+`Current Cost Variance %` is `(actual_cost_to_date - estimated_cost) / estimated_cost`. It compares cumulative spend with the full approved estimate; it is not earned value and does not imply a planned cost curve. `Cost Burn %` is `actual_cost_to_date / estimated_cost`.
 
 ## 5. Synthetic Data Generation Principles
 

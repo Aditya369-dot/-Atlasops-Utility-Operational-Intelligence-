@@ -5,10 +5,12 @@ from fastapi.testclient import TestClient
 from app.main import app
 from app.ml import FeatureContractError, ModelUnavailableError, get_cost_overrun_predictor
 from app.schemas import (
+    AssetEvidence,
     WorkOrderInvestigationResponse,
     WorkOrderListResponse,
     WorkOrderSummaryResponse,
     WorkOrderRiskResponse,
+    WorkOrderTrackingResponse,
 )
 from app.services.work_orders import get_work_order_service
 
@@ -64,6 +66,9 @@ class FakeWorkOrderService:
     ) -> WorkOrderInvestigationResponse | None:
         return RECORD if work_order_id == "WO-000004" else None
 
+    def get_asset_history(self, asset_id: str) -> AssetEvidence | None:
+        return RECORD.asset if asset_id == "AST-0001" else None
+
     def list_work_orders(self, **kwargs) -> WorkOrderListResponse:
         self.last_list_call = kwargs
         page = kwargs["page"]
@@ -114,6 +119,14 @@ class FakeWorkOrderService:
             risk_band="high",
             model={"model_type": "LogisticRegression", "model_version": "v1"},
         )
+
+    def get_tracking(self, work_order_id: str) -> WorkOrderTrackingResponse | None:
+        if work_order_id != "WO-000004":
+            return None
+        return WorkOrderTrackingResponse(work_order_id=work_order_id, points=[
+            {"snapshot_date": "2025-01-01T00:00:00", "status": "in_progress", "percent_complete": "25", "estimated_cost": "100", "actual_cost_to_date": "20", "committed_cost_to_date": "35", "cost_variance_pct_to_date": "-0.8", "predicted_overrun_probability": 0.4, "predicted_risk_band": "medium"},
+            {"snapshot_date": "2025-01-08T00:00:00", "status": "completed", "percent_complete": "100", "estimated_cost": "100", "actual_cost_to_date": "140", "committed_cost_to_date": "140", "cost_variance_pct_to_date": "0.4", "predicted_overrun_probability": 0.82, "predicted_risk_band": "high"},
+        ])
 
 
 fake_service = FakeWorkOrderService()
@@ -187,6 +200,13 @@ def test_material_shortage_filter() -> None:
     assert fake_service.last_list_call["filters"]["material_shortage_flag"] is False
 
 
+def test_region_filter() -> None:
+    response = client.get("/api/v1/work-orders?region=north")
+
+    assert response.status_code == 200
+    assert fake_service.last_list_call["filters"]["region"] == "north"
+
+
 def test_minimum_cost_variance_filter() -> None:
     response = client.get("/api/v1/work-orders?min_cost_variance_pct=0.25")
 
@@ -224,6 +244,19 @@ def test_work_order_risk_prediction() -> None:
     assert body["model"] == {
         "model_type": "LogisticRegression", "model_version": "v1"
     }
+
+
+def test_work_order_tracking_is_chronological() -> None:
+    response = client.get("/api/v1/work-orders/WO-000004/tracking")
+    assert response.status_code == 200
+    points = response.json()["points"]
+    assert len(points) == 2
+    assert [point["snapshot_date"] for point in points] == sorted(point["snapshot_date"] for point in points)
+    assert all(0 <= point["predicted_overrun_probability"] <= 1 for point in points)
+
+
+def test_missing_work_order_tracking_returns_404() -> None:
+    assert client.get("/api/v1/work-orders/DOES-NOT-EXIST/tracking").status_code == 404
 
 
 def test_missing_work_order_risk_returns_404() -> None:

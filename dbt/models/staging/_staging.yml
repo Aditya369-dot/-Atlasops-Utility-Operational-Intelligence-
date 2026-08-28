@@ -1,6 +1,22 @@
 version: 2
 
 models:
+  - name: stg_work_order_snapshots
+    columns:
+      - name: snapshot_id
+        data_tests: [not_null, unique]
+      - name: work_order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_work_orders')
+                field: work_order_id
+      - name: snapshot_date
+        data_tests: [not_null]
+  - name: stg_work_order_snapshot_predictions
+    columns:
+      - name: snapshot_id
+        data_tests: [not_null, unique]
   - name: stg_locations
     columns:
       - name: location_id

@@ -52,6 +52,30 @@ CREATE TABLE IF NOT EXISTS raw.work_orders (
     description TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS raw.work_order_snapshots (
+    snapshot_id VARCHAR(24) PRIMARY KEY,
+    work_order_id VARCHAR(20) NOT NULL REFERENCES raw.work_orders (work_order_id),
+    snapshot_date TIMESTAMP NOT NULL,
+    status_at_snapshot VARCHAR(30) NOT NULL,
+    percent_complete NUMERIC(5, 2) NOT NULL CHECK (percent_complete BETWEEN 0 AND 100),
+    estimated_cost NUMERIC(14, 2) NOT NULL CHECK (estimated_cost >= 0),
+    committed_cost_to_date NUMERIC(14, 2) NOT NULL CHECK (committed_cost_to_date >= 0),
+    actual_cost_to_date NUMERIC(14, 2) NOT NULL CHECK (actual_cost_to_date >= 0),
+    estimated_hours NUMERIC(12, 2) NOT NULL CHECK (estimated_hours >= 0),
+    actual_hours_to_date NUMERIC(12, 2) NOT NULL CHECK (actual_hours_to_date >= 0),
+    material_shortage_flag BOOLEAN NOT NULL,
+    predicted_overrun_probability NUMERIC(8, 7),
+    predicted_risk_band VARCHAR(10),
+    UNIQUE (work_order_id, snapshot_date)
+);
+
+CREATE TABLE IF NOT EXISTS raw.work_order_snapshot_predictions (
+    snapshot_id VARCHAR(24) PRIMARY KEY REFERENCES raw.work_order_snapshots (snapshot_id),
+    predicted_overrun_probability NUMERIC(8, 7) NOT NULL CHECK (predicted_overrun_probability BETWEEN 0 AND 1),
+    predicted_risk_band VARCHAR(10) NOT NULL CHECK (predicted_risk_band IN ('low', 'medium', 'high')),
+    model_version VARCHAR(100) NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS raw.cost_records (
     cost_record_id VARCHAR(20) PRIMARY KEY,
     work_order_id VARCHAR(20) NOT NULL REFERENCES raw.work_orders (work_order_id),

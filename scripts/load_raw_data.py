@@ -20,6 +20,7 @@ TABLES = (
     "materials",
     "assets",
     "work_orders",
+    "work_order_snapshots",
     "cost_records",
     "work_order_materials",
     "maintenance_events",
@@ -31,6 +32,7 @@ PRIMARY_KEYS = {
     "materials": ("material_id",),
     "assets": ("asset_id",),
     "work_orders": ("work_order_id",),
+    "work_order_snapshots": ("snapshot_id",),
     "cost_records": ("cost_record_id",),
     "work_order_materials": ("work_order_id", "material_id"),
     "maintenance_events": ("maintenance_event_id",),
@@ -44,6 +46,12 @@ REQUIRED_COLUMNS = {
     "work_orders": (
         "work_order_id", "asset_id", "location_id", "work_type", "priority", "status", "created_at",
         "estimated_hours", "actual_hours", "estimated_cost", "committed_cost", "actual_cost", "description",
+    ),
+    "work_order_snapshots": (
+        "snapshot_id", "work_order_id", "snapshot_date", "status_at_snapshot",
+        "percent_complete", "estimated_cost", "committed_cost_to_date",
+        "actual_cost_to_date", "estimated_hours", "actual_hours_to_date",
+        "material_shortage_flag",
     ),
     "cost_records": ("cost_record_id", "work_order_id", "cost_type", "amount", "recorded_at"),
     "work_order_materials": (
@@ -119,6 +127,7 @@ def validate(cursor: psycopg.Cursor[object], expected_counts: dict[str, int]) ->
             WHERE a.asset_id IS NULL OR l.location_id IS NULL OR (w.crew_id IS NOT NULL AND c.crew_id IS NULL)
         """,
         "cost_records.work_order_id": "SELECT COUNT(*) FROM raw.cost_records c LEFT JOIN raw.work_orders w USING (work_order_id) WHERE w.work_order_id IS NULL",
+        "work_order_snapshots.work_order_id": "SELECT COUNT(*) FROM raw.work_order_snapshots s LEFT JOIN raw.work_orders w USING (work_order_id) WHERE w.work_order_id IS NULL",
         "work_order_materials.parents": """
             SELECT COUNT(*) FROM raw.work_order_materials wm
             LEFT JOIN raw.work_orders w USING (work_order_id)
@@ -192,8 +201,8 @@ def main() -> int:
                     raise RuntimeError("Raw tables do not exist. Run db/raw/create_raw_schema.sql and create_raw_tables.sql first.")
                 cursor.execute("""
                     TRUNCATE TABLE
-                        raw.incidents, raw.maintenance_events, raw.work_order_materials,
-                        raw.cost_records, raw.work_orders, raw.assets, raw.materials,
+                        raw.work_order_snapshot_predictions, raw.incidents, raw.maintenance_events, raw.work_order_materials,
+                        raw.cost_records, raw.work_order_snapshots, raw.work_orders, raw.assets, raw.materials,
                         raw.crews, raw.locations
                 """)
                 for table in TABLES:
