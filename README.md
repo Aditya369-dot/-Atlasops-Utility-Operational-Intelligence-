@@ -139,4 +139,4 @@ directory with the backend source. Initialize the PostgreSQL raw, RAG,
 observability, and simulated-action schemas before marking the deployment ready.
 No action workflow connects to SAP, email, or another operational system.
 
-See [docs/deployment.md](docs/deployment.md) for the Render backend, Vercel frontend, `/atlasops` base-path, and portfolio rewrite procedure.
+See [docs/deployment.md](docs/deployment.md) for the Supabase database, Vercel API and frontend, `/atlasops` base-path, and portfolio rewrite procedure.

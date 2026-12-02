@@ -8,8 +8,6 @@ AtlasOps runs as three pieces, all on free-tier-friendly services:
 | API (FastAPI) | Vercel project **atlasops-api** (new) | repository root, entrypoint `index.py` |
 | Website (Next.js) | Vercel project **atlasops-utility-operational-intelligence** | `apps/web` |
 
-Render is no longer used. (`render.yaml` is kept only as history and can be deleted once the Vercel API is live.)
-
 ## 1. Database: one command
 
 ```bash
