@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Icon, Page, PageHeader, Panel, SyntheticTag } from "@/components/app-shell";
 import { BrainGraph } from "@/components/brain/BrainGraph";
+import { OntologyView } from "@/components/brain/OntologyView";
 import { edgeKey } from "@/components/brain/edge-key";
 import { getWorkOrderSummary } from "@/lib/api";
 import { ask, baseEdges, baseNodes, clearAdded, layout, loadAdded, matchColumns, matchText, neighbors, saveAdded, SPHERE_RADIUS, type Added, type Answer, type Suggestion, type Vec3 } from "@/lib/brain/brain";
@@ -31,7 +32,7 @@ function placeAll(nodes: BrainNode[], edges: BrainEdge[]) {
   return pos;
 }
 
-export default function BrainPage() {
+function DataModelView() {
   const [added, setAdded] = useState<Added>({ nodes: [], edges: [] });
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -129,10 +130,7 @@ export default function BrainPage() {
     saveAdded(next); setAdded(next); setSelectedId(null);
   }
 
-  return <Page>
-    <PageHeader title="Business brain" description="Everything AtlasOps knows, in one map: the tables, the rules that define a bad job, the risk model and the notes behind them. Drag it, click anything, or add your own spreadsheet and see where it plugs in.">
-      <SyntheticTag />
-    </PageHeader>
+  return <>
 
     <div className="mb-3 flex flex-wrap items-center gap-2">
       <ToolButton onClick={() => setDialog("workbook")} icon="sheet" primary>Add Excel workbook</ToolButton>
@@ -171,6 +169,31 @@ export default function BrainPage() {
 
     {dialog === "reference" && <ReferenceDialog onClose={() => setDialog(null)} onAdd={r => { addReference(r); setDialog(null); }} />}
     {dialog === "workbook" && <WorkbookDialog onClose={() => setDialog(null)} onAdd={(f, s, l) => { addSheets(f, s, l); setDialog(null); }} />}
+  </>;
+}
+
+type View = "model" | "ontology";
+const views: [View, string, string][] = [["model", "Data model", "Tables, rules, model and documents as a 3D map"], ["ontology", "Ontology", "Objects, links, actions and functions"]];
+
+export default function BrainPage() {
+  const [view, setView] = useState<View>("model");
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the hash is only known in the browser
+    if (window.location.hash === "#ontology") setView("ontology");
+  }, []);
+  const choose = (v: View) => { setView(v); history.replaceState(null, "", v === "ontology" ? "#ontology" : window.location.pathname + window.location.search); };
+  return <Page>
+    <PageHeader title="Business brain" description={view === "model"
+      ? "Everything AtlasOps knows, in one map: the tables, the rules that define a bad job, the risk model and the notes behind them. Drag it, click anything, or add your own spreadsheet and see where it plugs in."
+      : "The same system seen as a business would describe it: work orders, crews and assets, how they relate, and the actions people are allowed to take."}>
+      <SyntheticTag />
+    </PageHeader>
+    <div role="tablist" aria-label="Business brain views" className="mb-4 inline-flex rounded-xl border border-line bg-panel p-1">
+      {views.map(([v, label]) => <button key={v} role="tab" type="button" id={`tab-${v}`} aria-selected={view === v} aria-controls="brain-view" onClick={() => choose(v)} className={`min-h-10 rounded-lg px-4 text-sm font-medium transition-colors ${view === v ? "bg-violet text-ink" : "text-muted hover:text-fg"}`}>{label}</button>)}
+    </div>
+    <div id="brain-view" role="tabpanel" aria-labelledby={`tab-${view}`}>
+      {view === "model" ? <DataModelView /> : <OntologyView />}
+    </div>
   </Page>;
 }
 
