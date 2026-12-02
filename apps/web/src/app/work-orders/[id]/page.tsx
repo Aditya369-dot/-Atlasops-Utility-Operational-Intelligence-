@@ -11,6 +11,7 @@ import { getActionProposals, getWorkOrderInvestigation, getWorkOrderRisk, getWor
 import type { ActionProposal, ActionType, WorkOrderInvestigationResponse, WorkOrderRiskResponse, WorkOrderTrackingResponse } from "@/lib/types";
 import { currency, humanize, lower, shortDate, signedPct } from "@/lib/format";
 import { rememberWorkOrder } from "@/lib/recent";
+import { colors } from "@/lib/tokens";
 
 type Tone = "concern" | "watch" | "ok";
 type Signal = { name: string; value: string; detail: string; tone: Tone };
@@ -106,14 +107,14 @@ export default function WorkOrderDetailPage() {
           <span className="flex items-center gap-2"><span className="h-0.5 w-4 bg-violet" />Spent to date</span>
           <span className="flex items-center gap-2"><span className="h-0 w-4 border-t-2 border-dashed border-cyan" />Committed</span>
           <span className="flex items-center gap-2"><span className="h-0 w-4 border-t-2 border-dashed border-fg/70" />Estimate</span>
-          <span className="flex items-center gap-2"><span className="h-1.5 w-4 rounded-sm bg-[linear-gradient(90deg,#4ade9b,#f2b84b,#ff7a59)]" />Model risk at each snapshot</span>
+          <span className="flex items-center gap-2"><span className="h-1.5 w-4 rounded-sm bg-[linear-gradient(90deg,#4ade9b,#f2b84b,#ff8f72)]" />Model risk at each snapshot</span>
         </div>
       </Panel>
     </div>
 
     <div className="mb-6 grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <Panel title="Why it's flagged" aside="Facts from the record">
-        {sigs ? <ul className="divide-y divide-line/70">{sigs.map(s => <li key={s.name} className="grid grid-cols-[10px_1fr_auto] items-start gap-3 py-3 first:pt-0 last:pb-0">
+        {sigs ? <ul className="divide-y divide-line">{sigs.map(s => <li key={s.name} className="grid grid-cols-[10px_1fr_auto] items-start gap-3 py-3 first:pt-0 last:pb-0">
           <span className={`mt-2 h-2 w-2 rounded-full ${toneStyle[s.tone].dot}`} title={toneStyle[s.tone].label} />
           <div className="min-w-0"><p className="font-medium text-fg">{s.name}</p><p className="mt-0.5 text-sm leading-5 text-muted">{s.detail}</p></div>
           <p className={`text-right text-sm font-semibold ${toneStyle[s.tone].text}`}>{s.value}</p>
@@ -123,11 +124,11 @@ export default function WorkOrderDetailPage() {
       <div className="space-y-6">
         <Panel title="Where the money went">
           {detail ? <StackedBar parts={[
-            { label: "Labor", value: Number(detail.cost.labor_cost), color: "#9a86ff" },
-            { label: "Contractor", value: Number(detail.cost.contractor_cost), color: "#5bd6ea" },
-            { label: "Equipment", value: Number(detail.cost.equipment_cost), color: "#f2b84b" },
-            { label: "Material", value: Number(detail.cost.material_cost), color: "#ff7a59" },
-            { label: "Other", value: Number(detail.cost.other_cost), color: "#6f6a93" },
+            { label: "Labor", value: Number(detail.cost.labor_cost), color: colors.violet },
+            { label: "Contractor", value: Number(detail.cost.contractor_cost), color: colors.cyan },
+            { label: "Equipment", value: Number(detail.cost.equipment_cost), color: colors.amber },
+            { label: "Material", value: Number(detail.cost.material_cost), color: colors.ember },
+            { label: "Other", value: Number(detail.cost.other_cost), color: colors.other },
           ]} /> : <Skeleton className="h-20 w-full" />}
         </Panel>
         <Panel title="AI investigation"><AIInvestigation workOrderId={workOrderId} compact /></Panel>

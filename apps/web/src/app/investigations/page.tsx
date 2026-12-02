@@ -31,7 +31,7 @@ export default function InvestigationsPage() {
         <form onSubmit={load} className="flex gap-2">
           <label htmlFor="wo" className="sr-only">Work order number</label>
           <input id="wo" value={input} onChange={e => setInput(e.target.value)} placeholder="e.g. 727 or WO-000727" className="min-h-10 w-full rounded-lg border border-line bg-ink px-3 text-sm text-fg placeholder:text-faint focus:border-violet focus:outline-none" />
-          <button className="min-h-10 shrink-0 rounded-lg bg-violet px-4 text-sm font-semibold text-ink hover:bg-[#ad9dff]">Load</button>
+          <button className="min-h-10 shrink-0 rounded-lg bg-violet px-4 text-sm font-semibold text-ink hover:bg-violet-hover">Load</button>
         </form>
         {state === "error" && <p role="alert" className="mt-3 text-sm text-ember">{id ? `${id} didn't load. Check the number and try again.` : "Enter a work-order number like 727."}</p>}
         {state === "loading" && <Skeleton className="mt-4 h-32 w-full" />}

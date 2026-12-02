@@ -1,3 +1,5 @@
+import { colors } from "@/lib/tokens";
+
 /**
  * The AtlasOps "business brain": the real data model and business context of this repo,
  * taken from db/raw, db/actions, db/rag, db/observability, dbt/models, docs/data-model.md,
@@ -33,10 +35,10 @@ export type BrainNode = {
 export type BrainEdge = { source: string; target: string; label: string };
 
 export const clusters: Record<Cluster, { label: string; color: string; blurb: string }> = {
-  data: { label: "Data", color: "#5bd6ea", blurb: "Tables and dbt models" },
-  rules: { label: "Metrics & rules", color: "#f2b84b", blurb: "Definitions the business agrees on" },
-  ai: { label: "Model & AI", color: "#9a86ff", blurb: "Risk model, retrieval and AI checks" },
-  refs: { label: "References", color: "#ff8fb1", blurb: "Documents and notes the AI can cite" },
+  data: { label: "Data", color: colors.cyan, blurb: "Tables and dbt models" },
+  rules: { label: "Metrics & rules", color: colors.amber, blurb: "Definitions the business agrees on" },
+  ai: { label: "Model & AI", color: colors.violet, blurb: "Risk model, retrieval and AI checks" },
+  refs: { label: "References", color: colors.refs, blurb: "Documents and notes the AI can cite" },
 };
 
 const seed = "Seed dataset v1";

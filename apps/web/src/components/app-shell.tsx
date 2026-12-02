@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { getReadiness } from "@/lib/api";
 import type { ReadinessResponse } from "@/lib/types";
+import { colors } from "@/lib/tokens";
 
 const nav = [
   ["Overview", "/", "pulse"],
@@ -42,9 +43,9 @@ export function Icon({ name, className = "h-4 w-4" }: { name: string; className?
 function Logo() {
   return <Link href="/" className="flex items-center gap-2.5" aria-label="AtlasOps overview">
     <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden>
-      <rect width="32" height="32" rx="9" fill="#201d3a" />
-      <path d="M8 23 16 8l8 15" fill="none" stroke="#9a86ff" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
-      <path d="M11.5 18h9" stroke="#5bd6ea" strokeWidth="2.4" strokeLinecap="round" />
+      <rect width="32" height="32" rx="9" fill={colors.raised} />
+      <path d="M8 23 16 8l8 15" fill="none" stroke={colors.violet} strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M11.5 18h9" stroke={colors.cyan} strokeWidth="2.4" strokeLinecap="round" />
     </svg>
     <span className="wide text-[17px] font-semibold tracking-tight text-fg">AtlasOps</span>
   </Link>;
@@ -141,5 +142,5 @@ export function ErrorNote({ children }: { children: ReactNode }) {
 }
 
 export function ButtonLink({ href, children, variant = "primary" }: { href: string; children: ReactNode; variant?: "primary" | "ghost" }) {
-  return <Link href={href} className={variant === "primary" ? "inline-flex min-h-10 items-center gap-2 rounded-lg bg-violet px-4 text-sm font-semibold text-ink hover:bg-[#ad9dff]" : "inline-flex min-h-10 items-center gap-2 rounded-lg border border-line px-4 text-sm font-medium text-fg hover:border-violet/60"}>{children}</Link>;
+  return <Link href={href} className={variant === "primary" ? "inline-flex min-h-10 items-center gap-2 rounded-lg bg-violet px-4 text-sm font-semibold text-ink hover:bg-violet-hover" : "inline-flex min-h-10 items-center gap-2 rounded-lg border border-line px-4 text-sm font-medium text-fg hover:border-violet/60"}>{children}</Link>;
 }

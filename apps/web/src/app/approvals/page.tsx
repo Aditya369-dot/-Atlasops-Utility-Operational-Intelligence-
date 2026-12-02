@@ -67,7 +67,7 @@ export default function ApprovalsPage() {
       : shown.length === 0 ? <div className="rounded-2xl border border-dashed border-line bg-panel/50 px-6 py-14 text-center">
         <p className="wide text-xl font-semibold text-fg">{tab === "pending" ? "Nothing is waiting for approval" : `No ${tabs.find(t => t[0] === tab)![1].toLowerCase()} actions yet`}</p>
         <p className="mx-auto mt-2 max-w-md text-muted">Actions start on a work order. Open a job that&apos;s over budget, propose an action, and it lands here for review.</p>
-        {topRisk && <Link href={`/work-orders/${topRisk}`} className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-lg bg-violet px-4 text-sm font-semibold text-ink hover:bg-[#ad9dff]">Open {topRisk}, the most over-budget active job</Link>}
+        {topRisk && <Link href={`/work-orders/${topRisk}`} className="mt-5 inline-flex min-h-10 items-center gap-2 rounded-lg bg-violet px-4 text-sm font-semibold text-ink hover:bg-violet-hover">Open {topRisk}, the most over-budget active job</Link>}
       </div>
       : <div className="grid items-start gap-4 md:grid-cols-2">{shown.map(a => <ActionCard key={a.action_id} action={a} showWorkOrder onChange={next => setActions(cur => cur?.map(x => x.action_id === next.action_id ? next : x) ?? null)} />)}</div>}
 

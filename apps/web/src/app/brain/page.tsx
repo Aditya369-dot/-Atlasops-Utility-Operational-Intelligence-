@@ -146,7 +146,7 @@ function DataModelView() {
     </div>
 
     <div className="relative">
-      <div className="relative h-[440px] overflow-hidden rounded-2xl border border-line bg-[radial-gradient(ellipse_at_40%_45%,#1d1840_0%,#0f0d1e_70%)] sm:h-[560px] lg:h-[660px]">
+      <div className="relative h-[440px] overflow-hidden rounded-2xl border border-line bg-[radial-gradient(ellipse_at_40%_45%,#2f2a52_0%,#0f0d1e_70%)] sm:h-[560px] lg:h-[660px]">
         <div className="absolute inset-0 lg:right-[392px]">
           <BrainGraph nodes={nodes} edges={edges} positions={positions} selectedId={selectedId} hoveredId={hoveredId} highlight={highlight} pathEdges={pathEdges} spawn={spawn} onSelect={select} onHover={setHoveredId} />
         </div>
@@ -318,7 +318,7 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
 function LinkPicker({ suggestions, off, toggle }: { suggestions: Suggestion[]; off: Set<string>; toggle: (id: string) => void }) {
   if (!suggestions.length) return <p className="text-sm text-muted">No obvious links found. It will still be added, just unconnected.</p>;
   return <ul className="space-y-1.5">{suggestions.map(s => { const n = baseBoost.get(s.target); return n && <li key={s.target}><label className="flex cursor-pointer items-center gap-3 rounded-lg border border-line bg-ink/40 px-3 py-2 hover:border-violet/50">
-    <input type="checkbox" checked={!off.has(s.target)} onChange={() => toggle(s.target)} className="h-4 w-4 accent-[#9a86ff]" />
+    <input type="checkbox" checked={!off.has(s.target)} onChange={() => toggle(s.target)} className="h-4 w-4 accent-violet" />
     <span className="h-2 w-2 rounded-full" style={{ background: clusters[n.cluster].color }} />
     <span className="min-w-0 flex-1"><span className="block text-sm text-fg">{n.label}</span><span className="block truncate text-xs text-muted">{s.reason}</span></span>
   </label></li>; })}</ul>;

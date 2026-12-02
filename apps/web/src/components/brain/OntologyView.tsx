@@ -6,6 +6,7 @@ import { getActionProposals, getWorkOrderInvestigation, getWorkOrderRisk } from 
 import { bandColor, currency, humanize, normalizeWorkOrderId, signedPct } from "@/lib/format";
 import { actionTypes, fnById, functions, layers, linkTypes, objectById, objectTypes, touched, type ActionType, type Fn, type LinkType, type ObjectType, type Selection } from "@/lib/brain/ontology";
 import type { ActionProposal, WorkOrderInvestigationResponse, WorkOrderRiskResponse } from "@/lib/types";
+import { colors } from "@/lib/tokens";
 
 // ---------- diagram geometry ----------
 type Pt = [number, number];
@@ -38,7 +39,7 @@ function Diagram({ sel, onSelect, narrow }: { sel: Selection; onSelect: (s: Sele
   const vb = narrow ? "0 0 360 690" : "0 0 800 540";
   return <svg viewBox={vb} className="h-auto w-full" role="group" aria-label="Ontology diagram: object types and the links between them">
     <defs>
-      {(["#5a52a0", "#5bd6ea"] as const).map((c, i) => <marker key={c} id={`arrow-${i}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill={c} /></marker>)}
+      {([colors.line, colors.cyan] as const).map((c, i) => <marker key={c} id={`arrow-${i}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill={c} /></marker>)}
     </defs>
     {linkTypes.map(l => {
       const a = pos[l.from], b = pos[l.to]; const p1 = clip(a, b, w / 2 + 3, h / 2 + 3), p2 = clip(b, a, w / 2 + 6, h / 2 + 6);
@@ -46,12 +47,12 @@ function Diagram({ sel, onSelect, narrow }: { sel: Selection; onSelect: (s: Sele
       const t = labelAt[l.id] ?? 0.5; const mid: Pt = [p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t];
       const showLabel = !narrow || hot; const text = l.name;
       return <g key={l.id} opacity={dim ? 0.18 : 1}>
-        <line x1={p1[0]} y1={p1[1]} x2={p2[0]} y2={p2[1]} stroke={hot ? "#5bd6ea" : "#5a52a0"} strokeWidth={hot ? 2 : 1.4} strokeDasharray={l.kind === "soft" ? "5 5" : undefined} markerEnd={`url(#arrow-${hot ? 1 : 0})`} />
+        <line x1={p1[0]} y1={p1[1]} x2={p2[0]} y2={p2[1]} stroke={hot ? colors.cyan : colors.line} strokeWidth={hot ? 2 : 1.4} strokeDasharray={l.kind === "soft" ? "5 5" : undefined} markerEnd={`url(#arrow-${hot ? 1 : 0})`} />
         <line x1={p1[0]} y1={p1[1]} x2={p2[0]} y2={p2[1]} stroke="transparent" strokeWidth={16} className="cursor-pointer" onClick={() => onSelect({ kind: "link", id: l.id })}><title>{`${objectById.get(l.from)?.name} ${l.name} ${objectById.get(l.to)?.name}`}</title></line>
         {showLabel && <g className="cursor-pointer" onClick={() => onSelect({ kind: "link", id: l.id })}>
-          <rect x={mid[0] - (text.length * (narrow ? 3.2 : 3.6) + 8)} y={mid[1] - 11} width={text.length * (narrow ? 6.4 : 7.2) + 16} height={22} rx={11} fill="#0f0d1e" stroke={hot ? "#5bd6ea" : "#2c2850"} />
-          <text x={mid[0]} y={mid[1] + 4.5} textAnchor="middle" fontSize={narrow ? 10.5 : 13.5} fill={hot ? "#ece9f8" : "#9c97bd"}>{text}</text>
-          <text x={mid[0]} y={mid[1] + 25} textAnchor="middle" fontSize={narrow ? 9.5 : 12} fill={hot ? "#5bd6ea" : "#6f6a93"}>{l.cardinality}</text>
+          <rect x={mid[0] - (text.length * (narrow ? 3.2 : 3.6) + 8)} y={mid[1] - 11} width={text.length * (narrow ? 6.4 : 7.2) + 16} height={22} rx={11} fill={colors.ink} stroke={hot ? colors.cyan : colors.line} />
+          <text x={mid[0]} y={mid[1] + 4.5} textAnchor="middle" fontSize={narrow ? 10.5 : 13.5} fill={hot ? colors.fg : colors.muted}>{text}</text>
+          <text x={mid[0]} y={mid[1] + 25} textAnchor="middle" fontSize={narrow ? 9.5 : 12} fill={hot ? colors.cyan : colors.faint}>{l.cardinality}</text>
         </g>}
       </g>;
     })}
@@ -60,9 +61,9 @@ function Diagram({ sel, onSelect, narrow }: { sel: Selection; onSelect: (s: Sele
       const active = sel?.kind === "object" && sel.id === o.id; const hot = hotNodes.has(o.id); const dim = focus && !hot;
       return <g key={o.id} transform={`translate(${x - w / 2} ${y - h / 2})`} opacity={dim ? 0.3 : 1} tabIndex={0} role="button" aria-label={`${o.name}, object type`} aria-pressed={active} className="cursor-pointer outline-none [&:focus-visible>rect]:stroke-white"
         onClick={() => onSelect({ kind: "object", id: o.id })} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSelect({ kind: "object", id: o.id }); } }}>
-        <rect width={w} height={h} rx={12} fill={active ? "#2a2650" : "#17152b"} stroke={color} strokeWidth={active ? 2.5 : hot && focus ? 2 : 1.3} style={{ filter: hot && focus ? `drop-shadow(0 0 10px ${color}88)` : undefined }} />
+        <rect width={w} height={h} rx={12} fill={active ? colors.raised : colors.panel} stroke={color} strokeWidth={active ? 2.5 : hot && focus ? 2 : 1.3} style={{ filter: hot && focus ? `drop-shadow(0 0 10px ${color}88)` : undefined }} />
         <circle cx={narrow ? 12 : 14} cy={h / 2} r={narrow ? 4 : 5} fill={color} />
-        <text x={narrow ? 22 : 28} y={h / 2 + 4.5} fontSize={narrow ? 12 : 16} fontWeight={600} fill="#ece9f8">{o.name}</text>
+        <text x={narrow ? 22 : 28} y={h / 2 + 4.5} fontSize={narrow ? 12 : 16} fontWeight={600} fill={colors.fg}>{o.name}</text>
       </g>;
     })}
   </svg>;
@@ -179,7 +180,7 @@ function Catalog({ sel, onPick }: { sel: Selection; onPick: (s: Selection) => vo
     return <li key={id}><button type="button" onClick={() => onPick({ kind, id })} aria-pressed={active} className={`flex w-full items-start justify-between gap-4 rounded-xl border px-4 py-3 text-left transition-colors ${active ? "border-violet/70 bg-raised" : "border-line bg-ink/40 hover:border-violet/40"}`}><span className="min-w-0"><span className="block text-sm font-medium text-fg">{title}</span><span className="mt-0.5 block text-[13px] leading-5 text-muted">{sub}</span></span>{right && <span className="shrink-0 pt-0.5 text-xs text-muted">{right}</span>}</button></li>;
   };
   return <Panel className="mt-6" title="The four building blocks" aside="Click any row to see it in the diagram">
-    <div role="tablist" aria-label="Ontology building blocks" className="scrollbar-none -mx-1 mb-4 flex gap-1 overflow-x-auto px-1">{tabs.map(([k, label, n]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={`min-h-10 shrink-0 rounded-lg px-3.5 text-sm font-medium ${tab === k ? "bg-violet text-ink" : "text-muted hover:bg-raised hover:text-fg"}`}>{label} <span className={tab === k ? "text-ink/70" : "text-faint"}>{n}</span></button>)}</div>
+    <div role="tablist" aria-label="Ontology building blocks" className="scrollbar-none -mx-1 mb-4 flex gap-1 overflow-x-auto px-1">{tabs.map(([k, label, n]) => <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={`min-h-10 shrink-0 rounded-lg px-3.5 text-sm font-medium ${tab === k ? "bg-violet text-ink" : "text-muted hover:bg-raised hover:text-fg"}`}>{label} <span className={tab === k ? "text-ink/80" : "text-faint"}>{n}</span></button>)}</div>
     <ul className="grid gap-2 lg:grid-cols-2">
       {tab === "object" && objectTypes.map(o => row("object", o.id, <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full" style={{ background: layers[o.layer].color }} />{o.name}</span>, <>from {o.backing.find(b => b.stage === "Raw" || b.stage === "Documents")?.items.join(", ")} · {o.props.length} properties</>, o.rows !== undefined ? o.rows.toLocaleString() : undefined))}
       {tab === "link" && linkTypes.map(l => row("link", l.id, linkSentence(l), l.kind === "soft" ? "Semantic link, no stored key" : l.backing, l.cardinality))}
@@ -276,7 +277,7 @@ export function OntologyView() {
     <p className="mb-4 max-w-3xl text-[15px] leading-6 text-fg/90"><span className="font-semibold text-fg">Ontology</span> = the business&apos;s nouns, how they relate, and what people are allowed to do with them, mapped onto the data so people and AI work in business terms instead of table names.</p>
     <ul className="mb-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">{counts.map(([n, l]) => <li key={l}><span className="wide mr-1.5 text-lg font-semibold tabular-nums text-fg">{n}</span>{l}</li>)}</ul>
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_380px]">
-      <div className="overflow-hidden rounded-2xl border border-line bg-[radial-gradient(ellipse_at_40%_40%,#1d1840_0%,#0f0d1e_72%)] p-2 sm:p-4">
+      <div className="overflow-hidden rounded-2xl border border-line bg-[radial-gradient(ellipse_at_40%_40%,#2f2a52_0%,#0f0d1e_72%)] p-2 sm:p-4">
         <Diagram sel={sel} onSelect={pick} narrow={narrow} />
         <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 px-2 pb-1 text-xs text-muted">{(Object.keys(layers) as (keyof typeof layers)[]).map(k => <li key={k} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: layers[k].color }} />{layers[k].label}</li>)}<li className="flex items-center gap-1.5"><span className="inline-block w-4 border-t border-dashed border-faint" />Semantic link</li><li className="w-full md:hidden">Tap a box or a line for details.</li></ul>
       </div>

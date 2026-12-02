@@ -6,6 +6,7 @@ import { SPHERE_RADIUS, type Vec3 } from "@/lib/brain/brain";
 import { easeOutCubic, placeLabels, sceneConfig } from "./drag";
 import type { SceneProps } from "./BrainScene";
 import { edgeKey } from "./edge-key";
+import { colors } from "@/lib/tokens";
 
 /** Canvas 2D renderer for browsers without WebGL. It projects the same 3D layout with a perspective camera. */
 export default function BrainFallback(props: SceneProps) {
@@ -39,7 +40,7 @@ export default function BrainFallback(props: SceneProps) {
       for (const e of p.edges) {
         const a = proj.get(e.source), b = proj.get(e.target); if (!a || !b) continue;
         const hot = p.pathEdges.has(edgeKey(e.source, e.target)) || (p.selectedId !== null && (e.source === p.selectedId || e.target === p.selectedId));
-        ctx.strokeStyle = hot ? "rgba(91,214,234,0.9)" : focus ? "rgba(74,68,144,0.25)" : "rgba(110,100,200,0.35)"; ctx.lineWidth = hot ? 1.5 : 1;
+        ctx.strokeStyle = hot ? "rgba(91,214,234,0.95)" : focus ? "rgba(106,100,160,0.35)" : "rgba(106,100,160,0.55)"; ctx.lineWidth = hot ? 1.8 : 1.15;
         ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
       }
       const order = [...p.nodes].sort((a, b) => (proj.get(a.id)?.[3] ?? 0) - (proj.get(b.id)?.[3] ?? 0));
@@ -57,7 +58,7 @@ export default function BrainFallback(props: SceneProps) {
       }
       const show = placeLabels(labelItems, p.compact ? 6 : 15);
       ctx.font = "500 12px system-ui, sans-serif"; ctx.textAlign = "center";
-      for (const l of labelItems) if (show.has(l.id)) { const n = p.nodes.find(x => x.id === l.id)!; ctx.fillStyle = "rgba(15,13,30,0.75)"; const tw = ctx.measureText(n.label).width + 12; ctx.fillRect(l.x - tw / 2, l.y - 30, tw, 18); ctx.fillStyle = "#ece9f8"; ctx.fillText(n.label, l.x, l.y - 17); }
+      for (const l of labelItems) if (show.has(l.id)) { const n = p.nodes.find(x => x.id === l.id)!; ctx.fillStyle = "rgba(15,13,30,0.78)"; const tw = ctx.measureText(n.label).width + 12; ctx.fillRect(l.x - tw / 2, l.y - 30, tw, 18); ctx.fillStyle = colors.fg; ctx.fillText(n.label, l.x, l.y - 17); }
       if (p.running) raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);

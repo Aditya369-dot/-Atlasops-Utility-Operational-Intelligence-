@@ -7,6 +7,7 @@ import { clusters, type BrainEdge, type BrainNode } from "@/lib/brain/graph-data
 import { SPHERE_RADIUS, type Vec3 } from "@/lib/brain/brain";
 import { DragController, easeOutCubic, placeLabels, sceneConfig } from "./drag";
 import { edgeKey } from "./edge-key";
+import { colors } from "@/lib/tokens";
 
 export type SceneProps = {
   nodes: BrainNode[];
@@ -48,7 +49,7 @@ function Graph(props: SceneProps) {
     g.setAttribute("color", new BufferAttribute(new Float32Array(edges.length * 6), 3));
     return g;
   }, [edges]);
-  const tmp = useMemo(() => ({ v: new Vector3(), c: new Color(), base: new Color("#4a4490"), hot: new Color("#5bd6ea"), dim: new Color("#2a2650") }), []);
+  const tmp = useMemo(() => ({ v: new Vector3(), c: new Color(), base: new Color(colors.line), hot: new Color(colors.cyan), dim: new Color(colors.raised) }), []);
   const current = useRef(new Map<string, Vec3>());
 
   useFrame(({ camera, clock }, delta) => {

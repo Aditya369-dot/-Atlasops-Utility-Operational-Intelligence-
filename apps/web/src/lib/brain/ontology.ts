@@ -1,12 +1,14 @@
+import { colors } from "@/lib/tokens";
+
 // The AtlasOps ontology: business nouns, relationships, allowed actions and derived properties,
 // mapped onto the real tables and dbt models. Every entry below is read from this repo's
 // schema (db/, dbt/, apps/api) and docs, not invented. Data itself is synthetic.
 
 export type Layer = "ops" | "intel" | "gov";
 export const layers: Record<Layer, { label: string; color: string; blurb: string }> = {
-  ops: { label: "Operations", color: "#5bd6ea", blurb: "The real-world things work happens to" },
-  intel: { label: "Intelligence", color: "#9a86ff", blurb: "Scores and documents that explain the work" },
-  gov: { label: "Governance", color: "#f2b84b", blurb: "Decisions and their audit trail" },
+  ops: { label: "Operations", color: colors.cyan, blurb: "The real-world things work happens to" },
+  intel: { label: "Intelligence", color: colors.violet, blurb: "Scores and documents that explain the work" },
+  gov: { label: "Governance", color: colors.amber, blurb: "Decisions and their audit trail" },
 };
 
 export type Prop = { name: string; type: string; role?: "primary key" | "title" | "foreign key"; note?: string; derived?: string };

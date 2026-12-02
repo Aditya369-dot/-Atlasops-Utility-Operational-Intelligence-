@@ -46,11 +46,11 @@ export default function OverviewPage() {
       <p className="mt-3 max-w-2xl text-[17px] leading-7 text-muted">{triage ? <><span className="font-semibold text-ember">{currency(overBy)}</span> over estimate so far across in-progress work. Ranked by how far each job is over.</> : "Checking in-progress work orders…"}</p>
     </section>
 
-    <Panel title="Needs attention" aside={active !== null ? `${triage?.length ?? "…"} of ${active} in-progress jobs flagged` : undefined} bodyClass="p-0" className="mb-6 border-violet/30 shadow-[0_0_0_1px_rgba(154,134,255,0.06),0_24px_60px_-30px_rgba(154,134,255,0.45)]">
-      <div className="hidden grid-cols-[1.3fr_1.6fr_90px_120px_28px] gap-6 border-b border-line/70 px-5 py-2.5 text-xs text-faint md:grid">
+    <Panel title="Needs attention" aside={active !== null ? `${triage?.length ?? "…"} of ${active} in-progress jobs flagged` : undefined} bodyClass="p-0" className="mb-6 border-violet/30 shadow-[0_0_0_1px_rgba(168,152,255,0.10),0_24px_60px_-30px_rgba(168,152,255,0.45)]">
+      <div className="hidden grid-cols-[1.3fr_1.6fr_90px_120px_28px] gap-6 border-b border-line px-5 py-2.5 text-xs text-faint md:grid">
         <span>Work order</span><span>Spend against estimate</span><span className="text-right">Over by</span><span>Overrun risk</span><span />
       </div>
-      <ul className="divide-y divide-line/70">
+      <ul className="divide-y divide-line">
         {!triage && Array.from({ length: 5 }).map((_, i) => <li key={i} className="px-5 py-4"><Skeleton className="h-10 w-full" /></li>)}
         {triage?.length === 0 && <li className="px-5 py-10 text-center text-muted">No in-progress work orders are over budget right now.</li>}
         {triage?.map((item, i) => {
@@ -81,7 +81,7 @@ export default function OverviewPage() {
         ["Jobs flagged for overrun", summary?.significant_overrun_count.toLocaleString(), summary ? `${pct(summary.significant_overrun_pct)} of all jobs, all time` : undefined],
         ["Average cost variance", summary ? signedPct(summary.average_cost_variance_pct) : undefined, "Negative means under estimate"],
         ["Model ranking quality", "0.742", "ROC-AUC on completed jobs"],
-      ].map(([label, value, note]) => <div key={label} className="border-b border-r border-line/70 p-4 sm:p-5">
+      ].map(([label, value, note]) => <div key={label} className="border-b border-r border-line p-4 sm:p-5">
         <p className="text-xs text-muted">{label}</p>
         {value ? <p className="wide mt-1.5 text-2xl font-semibold tracking-tight text-fg">{value}</p> : <Skeleton className="mt-2 h-7 w-20" />}
         <p className="mt-1 text-xs text-faint">{note ?? "\u00a0"}</p>
