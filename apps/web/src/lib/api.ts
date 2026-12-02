@@ -28,6 +28,9 @@ export function getWorkOrders(query: WorkOrderQuery) {
   if (query.significantCostOverrun) params.set("significant_cost_overrun", query.significantCostOverrun);
   if (query.materialShortageFlag) params.set("material_shortage_flag", query.materialShortageFlag);
   if (query.region) params.set("region", query.region);
+  if (query.priority) params.set("priority", query.priority);
+  if (query.assetCondition) params.set("asset_condition", query.assetCondition);
+  if (query.crewExperience) params.set("crew_experience_level", query.crewExperience);
   return getJson<WorkOrderListResponse>(`/api/v1/work-orders?${params}`);
 }
 
@@ -78,4 +81,10 @@ export function decideActionProposal(actionId: string, decision: "approve" | "re
 
 export function executeActionProposal(actionId: string) {
   return postJson<import("./types").ActionExecution>(`/api/v1/actions/${encodeURIComponent(actionId)}/execute`, {});
+}
+
+/** Total matching rows for a filter, using the existing list endpoint with page_size=1. */
+export async function countWorkOrders(query: Omit<WorkOrderQuery, "page" | "pageSize">) {
+  const result = await getWorkOrders({ ...query, page: 1, pageSize: 1 });
+  return result.pagination.total_items;
 }

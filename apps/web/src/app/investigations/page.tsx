@@ -1,8 +1,55 @@
 "use client";
 
-import { useState } from "react";
-import { Card, PageHeader, StatusBadge } from "@/components/app-shell";
-import { getWorkOrderInvestigation, getWorkOrderRisk, runAIInvestigation } from "@/lib/api";
-import type { AIInvestigationResponse, WorkOrderInvestigationResponse, WorkOrderRiskResponse } from "@/lib/types";
+import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
+import { AIInvestigation } from "@/components/ai-investigation";
+import { Icon, Page, PageHeader, Panel, Pill, Skeleton } from "@/components/app-shell";
+import { RiskMeter } from "@/components/charts";
+import { getWorkOrderInvestigation, getWorkOrderRisk } from "@/lib/api";
+import type { WorkOrderInvestigationResponse, WorkOrderRiskResponse } from "@/lib/types";
+import { currency, humanize, lower, normalizeWorkOrderId, signedPct } from "@/lib/format";
 
-export default function InvestigationsPage(){const [id,setId]=useState("WO-002649");const [detail,setDetail]=useState<WorkOrderInvestigationResponse|null>(null);const [risk,setRisk]=useState<WorkOrderRiskResponse|null>(null);const [ai,setAi]=useState<AIInvestigationResponse|null>(null);const [loading,setLoading]=useState(false);const [error,setError]=useState(false);const load=async()=>{setError(false);setAi(null);try{const [d,r]=await Promise.all([getWorkOrderInvestigation(id),getWorkOrderRisk(id)]);setDetail(d);setRisk(r);}catch{setError(true)}};const run=async()=>{setLoading(true);setError(false);try{setAi(await runAIInvestigation(id));}catch{setError(true)}finally{setLoading(false)}};return <main><PageHeader eyebrow="Investigate" title="AI Investigations" description="Run grounded analysis for one synthetic work order; history is not invented or inferred."><div className="flex gap-2"><input value={id} onChange={e=>setId(e.target.value)} className="rounded-md border border-slate-300 px-3 py-2 text-sm"/><button onClick={load} className="rounded-md bg-slate-900 px-4 py-2 text-sm font-semibold text-white">Load work order</button></div></PageHeader><div className="grid gap-4 p-4 xl:grid-cols-[.8fr_1.2fr] xl:p-6"><Card title="Deterministic context">{detail?<div className="space-y-3 text-sm"><div className="flex items-center justify-between"><p className="text-xl font-semibold">{detail.work_order.work_order_id}</p><StatusBadge value={risk?.risk_band??detail.work_order.status}/></div><p className="capitalize text-slate-500">{detail.work_order.work_type} · {detail.location.region} · {detail.asset.asset_type}</p><dl className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-3"><div><dt className="text-xs text-slate-400">Cost variance</dt><dd className="font-semibold">{(Number(detail.cost.cost_variance_pct)*100).toFixed(1)}%</dd></div><div><dt className="text-xs text-slate-400">ML probability</dt><dd className="font-semibold">{risk?`${(risk.cost_overrun_probability*100).toFixed(1)}%`:"Unavailable"}</dd></div></dl><button onClick={run} disabled={loading} className="rounded-md bg-blue-700 px-4 py-2 text-xs font-semibold text-white">{loading?"Investigating…":"Run AI Investigation"}</button><p className="text-[10px] text-slate-400">Only this explicit button triggers an OpenAI request.</p></div>:<p className="text-sm text-slate-500">Load a work order to assemble deterministic and ML context.</p>}{error&&<p className="mt-3 text-xs text-red-700">Investigation data is temporarily unavailable.</p>}</Card><Card title="Grounded result">{ai?<div className="space-y-4 text-sm"><p className="leading-6 text-slate-700">{ai.summary}</p>{ai.likely_drivers.map(d=><div key={d.name} className="rounded-md border border-slate-200 p-3"><div className="flex justify-between"><p className="font-semibold">{d.name}</p><StatusBadge value={d.confidence}/></div><p className="mt-1 text-xs leading-5 text-slate-500">{d.evidence}</p><div className="mt-2 flex gap-1">{d.source_ids.map(x=><span key={x} className="rounded bg-blue-50 px-2 py-1 text-xs text-blue-700">{x}</span>)}</div></div>)}<p className="text-xs text-slate-500"><strong>Uncertainty:</strong> {ai.uncertainty}</p><details><summary className="cursor-pointer text-xs font-semibold">Evidence and quality</summary><div className="mt-2 space-y-2">{ai.sources.map(s=><p key={s.document_id} className="rounded bg-slate-50 p-2 text-xs"><strong>{s.document_id}</strong> · {s.excerpt}</p>)}<p className="text-xs text-slate-400">{ai.model.name} · {ai.model.total_tokens??"—"} tokens</p></div></details></div>:<p className="rounded-md border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-500">No AI result loaded. AtlasOps does not fabricate investigation history.</p>}</Card></div></main>}
+export default function InvestigationsPage() {
+  const [input, setInput] = useState("727");
+  const [id, setId] = useState<string | null>(null);
+  const [detail, setDetail] = useState<WorkOrderInvestigationResponse | null>(null);
+  const [risk, setRisk] = useState<WorkOrderRiskResponse | null>(null);
+  const [state, setState] = useState<"idle" | "loading" | "error">("idle");
+  const load = async (e?: FormEvent) => {
+    e?.preventDefault();
+    const wo = normalizeWorkOrderId(input);
+    if (!wo) { setState("error"); return; }
+    setState("loading"); setDetail(null); setRisk(null); setId(wo);
+    try { const [d, r] = await Promise.all([getWorkOrderInvestigation(wo), getWorkOrderRisk(wo)]); setDetail(d); setRisk(r); setState("idle"); } catch { setState("error"); }
+  };
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- load the suggested job once on arrival
+  useEffect(() => { void load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <Page>
+    <PageHeader title="AI investigation" description="Ask why a job is over budget and get a short answer where every claim cites the record or a maintenance document." />
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <Panel title="Pick a work order">
+        <form onSubmit={load} className="flex gap-2">
+          <label htmlFor="wo" className="sr-only">Work order number</label>
+          <input id="wo" value={input} onChange={e => setInput(e.target.value)} placeholder="e.g. 727 or WO-000727" className="min-h-10 w-full rounded-lg border border-line bg-ink px-3 text-sm text-fg placeholder:text-faint focus:border-violet focus:outline-none" />
+          <button className="min-h-10 shrink-0 rounded-lg bg-violet px-4 text-sm font-semibold text-ink hover:bg-[#ad9dff]">Load</button>
+        </form>
+        {state === "error" && <p role="alert" className="mt-3 text-sm text-ember">{id ? `${id} didn't load. Check the number and try again.` : "Enter a work-order number like 727."}</p>}
+        {state === "loading" && <Skeleton className="mt-4 h-32 w-full" />}
+        {detail && <div className="mt-5 space-y-4">
+          <div className="flex items-center justify-between gap-2"><Link href={`/work-orders/${detail.work_order.work_order_id}`} className="wide text-xl font-semibold text-fg hover:text-violet">{detail.work_order.work_order_id}</Link><Pill value={detail.work_order.status} /></div>
+          <p className="text-sm text-muted">{humanize(detail.work_order.work_type)} work on {lower(detail.asset.asset_type)} · {humanize(detail.location.region)} region</p>
+          <dl className="grid grid-cols-3 gap-3 border-t border-line/70 pt-4 text-sm">
+            <div><dt className="text-xs text-faint">Spent</dt><dd className="font-semibold text-fg">{currency(detail.cost.actual_cost)}</dd></div>
+            <div><dt className="text-xs text-faint">Over by</dt><dd className={`font-semibold ${Number(detail.cost.cost_variance_pct) > 0 ? "text-ember" : "text-mint"}`}>{signedPct(detail.cost.cost_variance_pct)}</dd></div>
+            <div><dt className="text-xs text-faint">Overrun risk</dt><dd>{risk ? <RiskMeter probability={risk.cost_overrun_probability} band={risk.risk_band} /> : "…"}</dd></div>
+          </dl>
+          <Link href={`/work-orders/${detail.work_order.work_order_id}`} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-violet hover:underline">Open full work order<Icon name="arrow" /></Link>
+        </div>}
+        {!detail && state === "idle" && <p className="mt-4 text-sm text-muted">Load a job to see its numbers next to the AI answer. Try 727, the most over-budget active job.</p>}
+      </Panel>
+      <Panel title="AI answer">{id && detail ? <AIInvestigation workOrderId={id} /> : <AIInvestigationIdle />}</Panel>
+    </div>
+  </Page>;
+}
+
+function AIInvestigationIdle() { return <AIInvestigation workOrderId="" />; }
