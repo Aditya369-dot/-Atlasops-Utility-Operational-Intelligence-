@@ -9,7 +9,8 @@ What it does, in order:
   4. scores every snapshot with the saved risk model (raw.work_order_snapshot_predictions)
   5. rebuilds the staging views and mart tables (db/staging/build_staging.sql,
      or `dbt build` with --dbt, which also runs the dbt data tests)
-  6. locks the tables down (row level security, no anon/authenticated access)
+  6. locks the tables down (row level security, no anon/authenticated access) and
+     grants the optional least-privilege `atlasops_api` login its read/write access
   7. verifies row counts and that WO-000006 is queryable
 
 DATABASE_URL is read from the environment or the root .env.local.
@@ -144,7 +145,7 @@ def main() -> int:
 
         step("Locking down tables (row level security)")
         with psycopg.connect(database_url) as connection:
-            apply_sql(connection, ("db/security/secure_schemas.sql",))
+            apply_sql(connection, ("db/security/secure_schemas.sql", "db/security/grant_api_role.sql"))
 
         if args.rag:
             step("Loading RAG documents")
