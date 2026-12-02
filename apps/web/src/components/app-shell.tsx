@@ -2,54 +2,138 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { getReadiness } from "@/lib/api";
+import type { ReadinessResponse } from "@/lib/types";
 
-const primary = [
-  ["Overview", "/", "grid"],
-  ["Work Orders", "/work-orders", "list"],
-  ["Investigations", "/investigations", "search"],
+const nav = [
+  ["Overview", "/", "pulse"],
+  ["Work orders", "/work-orders", "list"],
   ["Approvals", "/approvals", "check"],
   ["Analytics", "/analytics", "chart"],
-  ["Evals", "/evals", "shield"],
+  ["AI investigation", "/investigations", "spark"],
+  ["AI quality", "/evals", "shield"],
 ] as const;
 
-function Icon({ name }: { name: string }) {
+export function Icon({ name, className = "h-4 w-4" }: { name: string; className?: string }) {
   const paths: Record<string, ReactNode> = {
-    grid: <><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /></>,
-    list: <><path d="M8 6h13M8 12h13M8 18h13" /><path d="M3 6h.01M3 12h.01M3 18h.01" /></>,
-    search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
-    check: <><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></>,
-    chart: <><path d="M3 3v18h18" /><path d="m7 16 4-5 4 3 5-8" /></>,
+    pulse: <path d="M3 12h4l2.5-6 4 12 2.5-6H21" />,
+    list: <><path d="M9 6h12M9 12h12M9 18h12" /><circle cx="4.5" cy="6" r="1" /><circle cx="4.5" cy="12" r="1" /><circle cx="4.5" cy="18" r="1" /></>,
+    check: <><path d="m8 12 3 3 5-6" /><rect x="3" y="3" width="18" height="18" rx="5" /></>,
+    chart: <><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></>,
+    spark: <><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" /></>,
     shield: <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" /><path d="m9 12 2 2 4-4" /></>,
-    settings: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z" /></>,
+    status: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+    arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
+    back: <path d="M19 12H5m5 5-5-5 5-5" />,
+    lock: <><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>,
+    search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
+    x: <path d="M6 6l12 12M18 6 6 18" />,
   };
-  return <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 fill-none stroke-current stroke-2">{paths[name]}</svg>;
+  return <svg viewBox="0 0 24 24" aria-hidden className={`${className} fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]`}>{paths[name]}</svg>;
+}
+
+function Logo() {
+  return <Link href="/" className="flex items-center gap-2.5" aria-label="AtlasOps overview">
+    <svg viewBox="0 0 32 32" className="h-8 w-8" aria-hidden>
+      <rect width="32" height="32" rx="9" fill="#201d3a" />
+      <path d="M8 23 16 8l8 15" fill="none" stroke="#9a86ff" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
+      <path d="M11.5 18h9" stroke="#5bd6ea" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
+    <span className="wide text-[17px] font-semibold tracking-tight text-fg">AtlasOps</span>
+  </Link>;
+}
+
+function SystemStatus({ ready }: { ready: ReadinessResponse | null }) {
+  const rows: [string, boolean | null, string][] = ready
+    ? [["Database", ready.database === "ok", ready.database === "ok" ? "Live" : "Down"], ["Risk model", ready.ml === "ok", ready.ml === "ok" ? "Live" : "Down"], ["AI assistant", ready.ai_configured, ready.ai_configured ? "On" : "Off in demo"]]
+    : [["Database", null, "…"], ["Risk model", null, "…"], ["AI assistant", null, "…"]];
+  return <Link href="/settings" className="block rounded-xl border border-line bg-panel/70 p-3 text-xs hover:border-violet/50">
+    <p className="mb-2 font-semibold text-fg">System status</p>
+    <ul className="space-y-1.5">{rows.map(([name, ok, text]) => <li key={name} className="flex items-center justify-between text-muted"><span className="flex items-center gap-2"><span className={`h-1.5 w-1.5 rounded-full ${ok === null ? "bg-faint" : ok ? "bg-mint" : "bg-amber"}`} />{name}</span><span className={ok ? "text-fg/80" : ""}>{text}</span></li>)}</ul>
+  </Link>;
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  return <div className="min-h-screen bg-[#f4f6f8] text-slate-900 lg:grid lg:grid-cols-[230px_minmax(0,1fr)]">
-    <aside className="bg-[#0b1d33] text-slate-200 lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
-      <div className="border-b border-white/10 px-5 py-5"><p className="text-lg font-semibold tracking-tight text-white">AtlasOps</p><p className="mt-0.5 text-[11px] uppercase tracking-[0.16em] text-slate-400">Industrial Operations</p></div>
-      <nav aria-label="Primary" className="flex gap-1 overflow-x-auto px-3 py-3 lg:flex-1 lg:flex-col">
-        {primary.map(([label, href, icon]) => { const active = href === "/" ? pathname === "/" : pathname === href.split("#")[0]; return <Link key={label} href={href} className={`flex shrink-0 items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium ${active ? "bg-blue-600 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}><Icon name={icon} />{label}</Link>; })}
+  const [ready, setReady] = useState<ReadinessResponse | null>(null);
+  useEffect(() => { getReadiness().then(setReady).catch(() => undefined); }, []);
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`));
+  return <div className="min-h-screen lg:grid lg:grid-cols-[236px_minmax(0,1fr)]">
+    <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-violet focus:px-3 focus:py-2 focus:text-ink">Skip to content</a>
+    <aside className="sticky top-0 z-30 border-b border-line bg-ink/90 backdrop-blur lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r">
+      <div className="flex items-center justify-between px-4 py-3 lg:px-5 lg:py-6">
+        <Logo />
+        <SyntheticTag className="lg:hidden" />
+      </div>
+      <nav aria-label="Primary" className="scrollbar-none flex gap-1 overflow-x-auto px-3 pb-2 lg:flex-1 lg:flex-col lg:px-3 lg:pb-0">
+        {nav.map(([label, href, icon]) => {
+          const active = isActive(href);
+          return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={`relative flex min-h-10 shrink-0 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${active ? "bg-raised text-fg" : "text-muted hover:bg-panel hover:text-fg"}`}>
+            {active && <span className="absolute left-0 top-2 hidden h-6 w-[3px] rounded-r bg-violet lg:block" />}
+            <Icon name={icon} className={`h-4 w-4 ${active ? "text-violet" : ""}`} />{label}
+          </Link>;
+        })}
       </nav>
-      <div className="border-t border-white/10 p-3"><Link href="/settings" className={`flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium ${pathname === "/settings" ? "bg-blue-600 text-white" : "text-slate-300 hover:bg-white/10 hover:text-white"}`}><Icon name="settings" />Settings</Link><div className="mt-3 rounded-lg border border-white/10 bg-white/5 p-3"><p className="flex items-center gap-2 text-xs font-semibold text-emerald-300"><span className="h-2 w-2 rounded-full bg-emerald-400"/>Operational</p><p className="mt-1 text-[10px] text-slate-400">Synthetic Data Demo</p></div></div>
+      <div className="hidden space-y-3 p-4 lg:block">
+        <SystemStatus ready={ready} />
+        <p className="px-1 text-[11px] leading-4 text-faint">All work orders, crews and costs here are synthetic. No customer or employer data.</p>
+      </div>
     </aside>
-    <div className="min-w-0">{children}<footer className="px-5 py-5 text-center text-xs text-slate-500">AtlasOps uses entirely synthetic operational data and does not contain employer or customer data.</footer></div>
+    <div id="main" className="min-w-0">
+      {children}
+      <footer className="mx-auto max-w-[1240px] px-4 pb-8 pt-4 text-xs text-faint sm:px-6 lg:px-8">AtlasOps demo · synthetic utility work-order data · actions are simulated and never write to an outside system.</footer>
+    </div>
   </div>;
 }
 
-export function PageHeader({ eyebrow, title, description, children }: { eyebrow?: string; title: string; description: string; children?: ReactNode }) {
-  return <header className="border-b border-slate-200 bg-white px-5 py-4 xl:px-7"><div className="flex flex-wrap items-center justify-between gap-4"><div>{eyebrow && <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-blue-700">{eyebrow}</p>}<h1 className="text-xl font-semibold tracking-tight text-slate-950">{title}</h1><p className="mt-1 text-sm text-slate-500">{description}</p></div>{children}</div></header>;
+/** "Synthetic data" label. The mobile header always shows one, so page-level copies hide below lg by default. */
+export function SyntheticTag({ className = "hidden lg:inline-block" }: { className?: string }) {
+  return <span className={className}><span className="inline-flex items-center gap-1.5 rounded-full border border-cyan/30 bg-cyan/10 px-2.5 py-1 text-[11px] font-medium text-cyan"><span className="h-1.5 w-1.5 rounded-full bg-cyan" />Synthetic data</span></span>;
 }
 
-export function Card({ title, eyebrow, children, className = "" }: { title: string; eyebrow?: string; children: ReactNode; className?: string }) {
-  return <section className={`rounded-lg border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] ${className}`}><div className="border-b border-slate-100 px-4 py-3">{eyebrow && <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-slate-400">{eyebrow}</p>}<h2 className="text-sm font-semibold text-slate-900">{title}</h2></div><div className="p-4">{children}</div></section>;
+export function Page({ children }: { children: ReactNode }) {
+  return <main className="mx-auto max-w-[1240px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>;
 }
 
-export function StatusBadge({ value }: { value: string }) {
-  const normalized = value.toLowerCase();
-  const style = normalized === "high" || normalized === "urgent" || normalized === "rejected" ? "bg-red-100 text-red-700" : normalized === "medium" || normalized === "pending" ? "bg-amber-100 text-amber-700" : normalized === "approved" || normalized === "succeeded" || normalized === "low" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600";
-  return <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${style}`}>{value.replaceAll("_", " ")}</span>;
+export function PageHeader({ title, description, children, kicker }: { title: ReactNode; description?: ReactNode; children?: ReactNode; kicker?: ReactNode }) {
+  return <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div className="max-w-3xl">
+      {kicker && <div className="mb-2 text-sm text-muted">{kicker}</div>}
+      <h1 className="wide text-2xl font-semibold tracking-tight text-fg sm:text-[28px]">{title}</h1>
+      {description && <p className="mt-2 text-[15px] leading-6 text-muted">{description}</p>}
+    </div>
+    {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
+  </header>;
+}
+
+export function Panel({ title, aside, children, className = "", bodyClass = "p-5" }: { title?: ReactNode; aside?: ReactNode; children: ReactNode; className?: string; bodyClass?: string }) {
+  return <section className={`rounded-2xl border border-line bg-panel ${className}`}>
+    {title && <div className="flex items-center justify-between gap-3 border-b border-line/70 px-5 py-3.5"><h2 className="text-[15px] font-semibold text-fg">{title}</h2>{aside && <div className="text-xs text-muted">{aside}</div>}</div>}
+    <div className={bodyClass}>{children}</div>
+  </section>;
+}
+
+const pillTone: Record<string, string> = {
+  high: "border-ember/40 bg-ember/10 text-ember", urgent: "border-ember/40 bg-ember/10 text-ember", rejected: "border-ember/40 bg-ember/10 text-ember", failed: "border-ember/40 bg-ember/10 text-ember",
+  medium: "border-amber/40 bg-amber/10 text-amber", pending: "border-amber/40 bg-amber/10 text-amber",
+  low: "border-mint/40 bg-mint/10 text-mint", approved: "border-mint/40 bg-mint/10 text-mint", succeeded: "border-mint/40 bg-mint/10 text-mint", ok: "border-mint/40 bg-mint/10 text-mint", available: "border-mint/40 bg-mint/10 text-mint",
+  in_progress: "border-violet/40 bg-violet/10 text-violet", scheduled: "border-cyan/30 bg-cyan/10 text-cyan",
+};
+export function Pill({ value, children }: { value: string; children?: ReactNode }) {
+  const tone = pillTone[value.toLowerCase()] ?? "border-line bg-raised text-muted";
+  const text = value.replaceAll("_", " ");
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-full border px-2 py-0.5 text-[11px] font-medium ${tone}`}>{children ?? text.charAt(0).toUpperCase() + text.slice(1)}</span>;
+}
+
+export function Skeleton({ className = "" }: { className?: string }) {
+  return <div aria-hidden className={`skeleton ${className}`} />;
+}
+
+export function ErrorNote({ children }: { children: ReactNode }) {
+  return <p role="alert" className="mb-4 rounded-xl border border-ember/30 bg-ember/10 px-4 py-3 text-sm text-fg">{children}</p>;
+}
+
+export function ButtonLink({ href, children, variant = "primary" }: { href: string; children: ReactNode; variant?: "primary" | "ghost" }) {
+  return <Link href={href} className={variant === "primary" ? "inline-flex min-h-10 items-center gap-2 rounded-lg bg-violet px-4 text-sm font-semibold text-ink hover:bg-[#ad9dff]" : "inline-flex min-h-10 items-center gap-2 rounded-lg border border-line px-4 text-sm font-medium text-fg hover:border-violet/60"}>{children}</Link>;
 }

@@ -168,6 +168,9 @@ export type WorkOrderQuery = {
   significantCostOverrun?: string;
   materialShortageFlag?: string;
   region?: string;
+  priority?: "low" | "normal" | "high" | "urgent";
+  assetCondition?: "good" | "fair" | "poor";
+  crewExperience?: "developing" | "experienced" | "expert";
   sortBy?: "cost_variance_pct" | "actual_cost" | "estimated_cost" | "work_order_id";
   sortOrder?: "asc" | "desc";
 };

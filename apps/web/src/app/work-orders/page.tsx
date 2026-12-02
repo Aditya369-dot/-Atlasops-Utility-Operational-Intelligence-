@@ -1,24 +1,100 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { PageHeader, StatusBadge } from "@/components/app-shell";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
+import { ErrorNote, Icon, Page, PageHeader, Pill, Skeleton, SyntheticTag } from "@/components/app-shell";
+import { VarianceBar } from "@/components/charts";
 import { getWorkOrders } from "@/lib/api";
 import type { WorkOrderListResponse, WorkOrderQuery } from "@/lib/types";
+import { currency, humanize, lower, normalizeWorkOrderId, signedPct } from "@/lib/format";
 
-const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const percent = (value: string) => `${(Number(value) * 100).toFixed(1)}%`;
-const label = (value: string) => value.replaceAll("_", " ");
+const statuses = ["in_progress", "scheduled", "planned", "completed", "cancelled"];
+const types = ["emergency", "corrective", "preventive", "inspection"];
+const sorts: [NonNullable<WorkOrderQuery["sortBy"]>, string][] = [["cost_variance_pct", "Most over budget"], ["actual_cost", "Highest spend"], ["estimated_cost", "Largest estimate"], ["work_order_id", "Work order ID"]];
 
 export default function WorkOrdersPage() {
-  const [data,setData]=useState<WorkOrderListResponse|null>(null);
-  const [query,setQuery]=useState<WorkOrderQuery>({page:1,pageSize:50,sortBy:"cost_variance_pct",sortOrder:"desc"});
-  const [search,setSearch]=useState("");
-  const [loading,setLoading]=useState(true);
-  useEffect(()=>{getWorkOrders(query).then(setData).finally(()=>setLoading(false));},[query]);
-  const rows=useMemo(()=>data?.items.filter(row=>`${row.work_order_id} ${row.asset_id} ${row.crew_name??""}`.toLowerCase().includes(search.toLowerCase()))??[],[data,search]);
-  const update=(values:Partial<WorkOrderQuery>)=>{setLoading(true);setQuery(current=>({...current,...values,page:values.page??1}));};
-  const sort=(field:NonNullable<WorkOrderQuery["sortBy"]>)=>update({sortBy:field,sortOrder:query.sortBy===field&&query.sortOrder==="desc"?"asc":"desc"});
-  return <main><PageHeader eyebrow="Enterprise operations" title="Work Orders" description="Dense portfolio matrix for operational filtering, prioritization, and cost-variance analysis."/><div className="p-4 xl:p-5"><div className="mb-3 grid gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-sm md:grid-cols-5"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search WO, asset, crew" className="rounded-lg border border-slate-200 px-3 py-2 text-xs"/><Filter value={query.status} onChange={value=>update({status:value})} options={["planned","scheduled","in_progress","completed","cancelled"]} title="All statuses"/><Filter value={query.workType} onChange={value=>update({workType:value})} options={["inspection","preventive","corrective","emergency"]} title="All work types"/><Filter value={query.materialShortageFlag} onChange={value=>update({materialShortageFlag:value})} options={["true","false"]} title="Any material state" labels={["Shortage","No shortage"]}/><Filter value={query.significantCostOverrun} onChange={value=>update({significantCostOverrun:value})} options={["true","false"]} title="Any overrun state" labels={["Significant overrun","No significant overrun"]}/></div><div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"><div className="max-h-[calc(100vh-245px)] overflow-auto"><table className="w-full min-w-[1450px] border-collapse text-[11px]"><thead className="sticky top-0 z-10 bg-slate-900 text-left text-[9px] uppercase tracking-wide text-slate-300"><tr><Sortable title="Work order" onClick={()=>sort("work_order_id")}/><th>Status</th><th>Priority</th><th>Work type</th><th>Asset</th><th>Condition</th><th>Crew</th><th>Experience</th><Sortable title="Estimated" onClick={()=>sort("estimated_cost")} numeric/><Sortable title="Actual" onClick={()=>sort("actual_cost")} numeric/><th className="text-right">Variance</th><Sortable title="Variance %" onClick={()=>sort("cost_variance_pct")} numeric/><th>Materials</th><th>Risk signal</th></tr></thead><tbody className="divide-y divide-slate-100">{loading?<tr><td colSpan={14} className="p-10 text-center text-slate-500">Loading work-order matrix…</td></tr>:rows.map((row,index)=><tr key={row.work_order_id} className={`${index%2?"bg-slate-50/60":"bg-white"} hover:bg-blue-50`}><td className="font-semibold text-blue-700">{row.work_order_id}</td><td><StatusBadge value={row.status}/></td><td className="capitalize">{row.priority}</td><td className="capitalize">{label(row.work_type)}</td><td><p className="font-medium">{row.asset_id}</p><p className="capitalize text-slate-400">{label(row.asset_type)}</p></td><td className="capitalize">{row.condition}</td><td>{row.crew_name??"Unassigned"}</td><td className="capitalize">{row.experience_level??"—"}</td><td className="text-right tabular-nums">{money.format(Number(row.estimated_cost))}</td><td className="text-right tabular-nums">{money.format(Number(row.actual_cost))}</td><td className={`text-right tabular-nums ${Number(row.cost_variance)>0?"text-red-700":"text-emerald-700"}`}>{money.format(Number(row.cost_variance))}</td><td className={`text-right font-semibold tabular-nums ${Number(row.cost_variance_pct)>0?"text-red-700":"text-emerald-700"}`}>{percent(row.cost_variance_pct)}</td><td>{row.material_shortage_flag?<span className="rounded bg-amber-100 px-2 py-1 font-semibold text-amber-700">Shortage</span>:<span className="text-slate-400">Clear</span>}</td><td>{row.significant_cost_overrun?<span className="rounded bg-red-100 px-2 py-1 font-semibold text-red-700">Overrun flag</span>:<span className="rounded bg-emerald-50 px-2 py-1 text-emerald-700">Clear</span>}</td></tr>)}</tbody></table></div><div className="flex items-center justify-between border-t px-4 py-3 text-xs"><p className="text-slate-500">Showing {rows.length} of {data?.pagination.total_items.toLocaleString()??"—"} work orders</p><div className="flex items-center gap-4"><button disabled={query.page<=1} onClick={()=>update({page:query.page-1})} className="font-semibold text-blue-700 disabled:text-slate-300">Previous</button><span>Page {data?.pagination.page??1} of {data?.pagination.total_pages??1}</span><button disabled={!data||query.page>=data.pagination.total_pages} onClick={()=>update({page:query.page+1})} className="font-semibold text-blue-700 disabled:text-slate-300">Next</button></div></div></div><p className="mt-2 text-[10px] text-slate-400">ML probability and labor-hour detail are available in individual work-order context, not the current portfolio list contract.</p></div></main>;
+  const router = useRouter();
+  const [query, setQuery] = useState<WorkOrderQuery>({ page: 1, pageSize: 25, sortBy: "cost_variance_pct", sortOrder: "desc", status: "in_progress" });
+  const [data, setData] = useState<WorkOrderListResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [jump, setJump] = useState("");
+  const [jumpError, setJumpError] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    getWorkOrders(query).then(d => { if (live) { setData(d); setError(false); } }).catch(() => live && setError(true)).finally(() => live && setLoading(false));
+    return () => { live = false; };
+  }, [query]);
+
+  const update = (v: Partial<WorkOrderQuery>) => { setLoading(true); setQuery(q => ({ ...q, ...v, page: v.page ?? 1 })); };
+  const onJump = (e: FormEvent) => { e.preventDefault(); const id = normalizeWorkOrderId(jump); if (!id) { setJumpError(true); return; } router.push(`/work-orders/${id}`); };
+  const rows = data?.items ?? [];
+  const scale = rows.length ? Math.max(...rows.map(r => Math.max(Number(r.estimated_cost), Number(r.actual_cost)))) : 1;
+  const filtersOn = [query.status, query.workType, query.significantCostOverrun, query.materialShortageFlag].filter(Boolean).length;
+
+  return <Page>
+    <PageHeader title="Work orders" description="Every job in the network, with how its spend compares to the estimate. Open one to see its risk, cost curve and actions.">
+      <SyntheticTag />
+    </PageHeader>
+    {error && <ErrorNote>Work orders didn&apos;t load from the AtlasOps API. Change a filter or refresh to try again.</ErrorNote>}
+
+    <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-line bg-panel p-3 lg:flex-row lg:items-center">
+      <form onSubmit={onJump} className="flex min-w-0 items-center gap-2 rounded-lg border border-line bg-ink px-3 focus-within:border-violet lg:w-64">
+        <Icon name="search" className="h-4 w-4 shrink-0 text-faint" />
+        <label htmlFor="jump" className="sr-only">Go to work order</label>
+        <input id="jump" value={jump} onChange={e => { setJump(e.target.value); setJumpError(false); }} placeholder="Go to work order, e.g. 727" className="min-h-10 w-full bg-transparent text-sm text-fg placeholder:text-faint focus:outline-none" />
+      </form>
+      <div className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1">
+        <Select label="Status" value={query.status} onChange={v => update({ status: v })} options={statuses} all="Any status" />
+        <Select label="Work type" value={query.workType} onChange={v => update({ workType: v })} options={types} all="Any work type" />
+        <Toggle on={query.significantCostOverrun === "true"} onClick={() => update({ significantCostOverrun: query.significantCostOverrun === "true" ? undefined : "true" })}>Flagged overruns</Toggle>
+        <Toggle on={query.materialShortageFlag === "true"} onClick={() => update({ materialShortageFlag: query.materialShortageFlag === "true" ? undefined : "true" })}>Material shortage</Toggle>
+      </div>
+      <div className="flex items-center gap-2 lg:ml-auto">
+        <label htmlFor="sort" className="text-xs text-faint">Sort</label>
+        <select id="sort" value={query.sortBy} onChange={e => update({ sortBy: e.target.value as WorkOrderQuery["sortBy"], sortOrder: e.target.value === "work_order_id" ? "asc" : "desc" })} className="min-h-10 rounded-lg border border-line bg-ink px-3 text-sm text-fg">{sorts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+      </div>
+    </div>
+    {jumpError && <p role="alert" className="-mt-2 mb-3 text-sm text-ember">Enter a work-order number like 727 or WO-000727.</p>}
+
+    <div className="mb-3 flex items-center justify-between text-sm text-muted">
+      <p>{data ? <><span className="font-semibold text-fg">{data.pagination.total_items.toLocaleString()}</span> work orders{filtersOn ? " match" : ""}</> : "Loading…"}</p>
+      {filtersOn > 0 && <button onClick={() => update({ status: undefined, workType: undefined, significantCostOverrun: undefined, materialShortageFlag: undefined })} className="min-h-9 text-violet hover:underline">Clear filters</button>}
+    </div>
+
+    <div className="overflow-hidden rounded-2xl border border-line bg-panel">
+      <div className="hidden grid-cols-[150px_minmax(0,1.3fr)_minmax(0,1.4fr)_110px_100px_24px] gap-5 border-b border-line/70 px-5 py-3 text-xs text-faint md:grid">
+        <span>Work order</span><span>Job</span><span>Spend against estimate</span><span>Status</span><span className="text-right">Variance</span><span />
+      </div>
+      <ul className={`divide-y divide-line/70 transition-opacity ${loading && data ? "opacity-50" : ""}`}>
+        {!data && Array.from({ length: 8 }).map((_, i) => <li key={i} className="px-5 py-4"><Skeleton className="h-9 w-full" /></li>)}
+        {data && rows.length === 0 && <li className="px-5 py-12 text-center text-muted">No work orders match these filters. Clear one to widen the list.</li>}
+        {rows.map(r => <li key={r.work_order_id}>
+          <Link href={`/work-orders/${r.work_order_id}`} className="group grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 px-5 py-3.5 hover:bg-raised/60 md:grid-cols-[150px_minmax(0,1.3fr)_minmax(0,1.4fr)_110px_100px_24px] md:items-center md:gap-5">
+            <div className="flex items-center gap-2"><span className="font-semibold text-fg">{r.work_order_id}</span>{r.significant_cost_overrun && <span className="h-1.5 w-1.5 rounded-full bg-ember" title="Flagged overrun" />}</div>
+            <span className={`text-right font-semibold md:hidden ${Number(r.cost_variance_pct) > 0 ? "text-ember" : "text-mint"}`}>{signedPct(r.cost_variance_pct, 0)}</span>
+            <div className="col-span-2 min-w-0 text-sm md:col-span-1"><p className="truncate text-fg">{humanize(r.work_type)} · {lower(r.asset_type)}</p><p className="truncate text-xs text-faint">{r.crew_name ?? "No crew"}{r.material_shortage_flag ? " · material short" : ""}</p></div>
+            <div className="col-span-2 md:col-span-1"><VarianceBar estimate={Number(r.estimated_cost)} actual={Number(r.actual_cost)} scale={scale} /><p className="mt-1.5 text-xs text-faint">{currency(r.actual_cost)} of {currency(r.estimated_cost)}</p></div>
+            <div className="hidden md:block"><Pill value={r.status} /></div>
+            <span className={`hidden text-right font-semibold md:block ${Number(r.cost_variance_pct) > 0 ? "text-ember" : "text-mint"}`}>{signedPct(r.cost_variance_pct)}</span>
+            <Icon name="arrow" className="hidden h-4 w-4 text-faint group-hover:text-violet md:block" />
+          </Link>
+        </li>)}
+      </ul>
+      <div className="flex items-center justify-between border-t border-line/70 px-5 py-3 text-sm">
+        <button disabled={query.page <= 1} onClick={() => update({ page: query.page - 1 })} className="min-h-10 rounded-lg px-3 text-violet hover:bg-raised disabled:text-faint disabled:hover:bg-transparent">Previous</button>
+        <span className="text-muted">Page {data?.pagination.page ?? query.page} of {Math.max(1, data?.pagination.total_pages ?? 1).toLocaleString()}</span>
+        <button disabled={!data || query.page >= data.pagination.total_pages} onClick={() => update({ page: query.page + 1 })} className="min-h-10 rounded-lg px-3 text-violet hover:bg-raised disabled:text-faint disabled:hover:bg-transparent">Next</button>
+      </div>
+    </div>
+  </Page>;
 }
-function Filter({value,onChange,options,title,labels}:{value?:string;onChange:(value:string|undefined)=>void;options:string[];title:string;labels?:string[]}){return <select value={value??""} onChange={e=>onChange(e.target.value||undefined)} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"><option value="">{title}</option>{options.map((option,index)=><option key={option} value={option}>{labels?.[index]??label(option)}</option>)}</select>}
-function Sortable({title,onClick,numeric=false}:{title:string;onClick:()=>void;numeric?:boolean}){return <th className={numeric?"text-right":""}><button onClick={onClick} className="px-3 py-3 font-semibold hover:text-white">{title} ↕</button></th>}
+
+function Select({ label, value, onChange, options, all }: { label: string; value?: string; onChange: (v?: string) => void; options: string[]; all: string }) {
+  return <select aria-label={label} value={value ?? ""} onChange={e => onChange(e.target.value || undefined)} className={`min-h-10 shrink-0 rounded-lg border bg-ink px-3 text-sm ${value ? "border-violet/60 text-fg" : "border-line text-muted"}`}><option value="">{all}</option>{options.map(o => <option key={o} value={o}>{humanize(o)}</option>)}</select>;
+}
+function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: string }) {
+  return <button type="button" aria-pressed={on} onClick={onClick} className={`min-h-10 shrink-0 rounded-lg border px-3 text-sm ${on ? "border-violet bg-violet/15 text-fg" : "border-line text-muted hover:text-fg"}`}>{children}</button>;
+}
