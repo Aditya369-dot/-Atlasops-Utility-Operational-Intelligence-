@@ -1,3 +1,5 @@
+import { colors } from "./tokens";
+
 const money0 = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const compact = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", notation: "compact", maximumFractionDigits: 1 });
 
@@ -18,5 +20,5 @@ export function normalizeWorkOrderId(input: string): string | null {
 }
 
 export type Band = "low" | "medium" | "high";
-export const bandColor: Record<Band, string> = { low: "#4ade9b", medium: "#f2b84b", high: "#ff7a59" };
+export const bandColor: Record<Band, string> = { low: colors.mint, medium: colors.amber, high: colors.ember };
 export const bandLabel: Record<Band, string> = { low: "Low risk", medium: "Medium risk", high: "High risk" };

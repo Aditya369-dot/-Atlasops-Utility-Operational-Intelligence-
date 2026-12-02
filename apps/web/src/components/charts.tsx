@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { WorkOrderTrackingPoint } from "@/lib/types";
 import { bandColor, bandLabel, currencyShort, shortDate, type Band } from "@/lib/format";
+import { colors } from "@/lib/tokens";
 
 function useWidth<T extends HTMLElement>() {
   const ref = useRef<T>(null);
@@ -35,10 +36,10 @@ export function RiskGauge({ probability, band, size = 220 }: { probability: numb
   const tick = (p: number) => { const a = Math.PI * (1 - p); return [cx + Math.cos(a) * (r + 12), cy - Math.sin(a) * (r + 12)]; };
   return <svg viewBox="0 0 200 118" width={size} className="max-w-full" role="img" aria-label={`${(probability * 100).toFixed(0)}% chance of significant cost overrun, ${bandLabel[band]}`}>
     <defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter></defs>
-    <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke="#2c2850" strokeWidth="12" strokeLinecap="round" />
-    {[0.35, 0.65].map(p => { const [x, y] = tick(p); return <circle key={p} cx={x} cy={y} r="1.6" fill="#6f6a93" />; })}
+    <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke={colors.line} strokeWidth="12" strokeLinecap="round" />
+    {[0.35, 0.65].map(p => { const [x, y] = tick(p); return <circle key={p} cx={x} cy={y} r="1.6" fill={colors.faint} />; })}
     <path d={`M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}`} fill="none" stroke={color} strokeWidth="12" strokeLinecap="round" strokeDasharray={`${len * probability} ${len}`} filter="url(#glow)" />
-    <text x={cx} y={cy - 18} textAnchor="middle" className="wider" fontSize="40" fontWeight="650" fill="#ece9f8">{(probability * 100).toFixed(0)}<tspan fontSize="20" fill="#9c97bd">%</tspan></text>
+    <text x={cx} y={cy - 18} textAnchor="middle" className="wider" fontSize="40" fontWeight="650" fill={colors.fg}>{(probability * 100).toFixed(0)}<tspan fontSize="20" fill={colors.muted}>%</tspan></text>
     <text x={cx} y={cy + 4} textAnchor="middle" fontSize="12" fill={color} fontWeight="600">{bandLabel[band]}</text>
   </svg>;
 }
@@ -90,23 +91,23 @@ export function TrajectoryChart({ points }: { points: WorkOrderTrackingPoint[] }
   return <div ref={ref} className="w-full">
     {width > 0 && <svg width={W} height={height} role="img" aria-label="Cost to date compared with the estimate, with model risk over time">
       <defs>
-        <linearGradient id="actualFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#9a86ff" stopOpacity=".28" /><stop offset="100%" stopColor="#9a86ff" stopOpacity="0" /></linearGradient>
+        <linearGradient id="actualFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor={colors.violet} stopOpacity=".28" /><stop offset="100%" stopColor={colors.violet} stopOpacity="0" /></linearGradient>
         <clipPath id="overEstimate"><rect x={pad.l} y={0} width={iw} height={y(estimate)} /></clipPath>
       </defs>
-      {ticks.map(t => <g key={t}><line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#2c2850" strokeDasharray={t === 0 ? undefined : "2 4"} /><text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="#6f6a93">{currencyShort(t)}</text></g>)}
+      {ticks.map(t => <g key={t}><line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke={colors.line} strokeDasharray={t === 0 ? undefined : "2 4"} /><text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill={colors.faint}>{currencyShort(t)}</text></g>)}
       <path d={area} fill="url(#actualFill)" />
-      <path d={area} fill="#ff7a59" fillOpacity=".22" clipPath="url(#overEstimate)" />
-      <line x1={pad.l} x2={W - pad.r} y1={y(estimate)} y2={y(estimate)} stroke="#ece9f8" strokeOpacity=".7" strokeDasharray="5 4" />
-      <text x={pad.l + 6} y={y(estimate) + 15} fontSize="11" fill="#ece9f8" fillOpacity=".8">Estimate {currencyShort(estimate)}</text>
-      <path d={line("committed_cost_to_date")} fill="none" stroke="#5bd6ea" strokeWidth="1.6" strokeDasharray="4 4" strokeOpacity=".85" />
-      <path d={line("actual_cost_to_date")} pathLength={1} className="draw-in" fill="none" stroke="#9a86ff" strokeWidth="2.6" strokeLinejoin="round" />
-      {points.map((p, i) => <circle key={p.snapshot_date} cx={x(times[i])} cy={y(Number(p.actual_cost_to_date))} r="3" fill="#0f0d1e" stroke="#9a86ff" strokeWidth="1.6" />)}
-      {flaggedAt && (() => { const fx = x(+new Date(flaggedAt.snapshot_date)); return <g><line x1={fx} x2={fx} y1={pad.t - 6} y2={stripY + 8} stroke="#5bd6ea" strokeWidth="1.5" /><circle cx={fx} cy={pad.t - 6} r="4" fill="#5bd6ea" /><text x={fx + (fx > W * 0.7 ? -8 : 8)} y={pad.t - 2} textAnchor={fx > W * 0.7 ? "end" : "start"} fontSize="11.5" fontWeight="600" fill="#5bd6ea">Model flags high risk · {Number(flaggedAt.percent_complete).toFixed(0)}% complete</text></g>; })()}
-      {crossedAt && (() => { const cxp = x(+new Date(crossedAt.snapshot_date)), cyp = y(Number(crossedAt.actual_cost_to_date)); return <g><circle cx={cxp} cy={cyp} r="6.5" fill="#ff7a59" fillOpacity=".25" /><circle cx={cxp} cy={cyp} r="3.8" fill="#ff7a59" /><text x={cxp - 10} y={cyp - 12} textAnchor="end" fontSize="11.5" fontWeight="600" fill="#ff7a59">Spend passes estimate</text></g>; })()}
+      <path d={area} fill={colors.ember} fillOpacity=".22" clipPath="url(#overEstimate)" />
+      <line x1={pad.l} x2={W - pad.r} y1={y(estimate)} y2={y(estimate)} stroke={colors.fg} strokeOpacity=".9" strokeDasharray="5 4" />
+      <text x={pad.l + 6} y={y(estimate) + 15} fontSize="11" fill={colors.fg} fillOpacity=".8">Estimate {currencyShort(estimate)}</text>
+      <path d={line("committed_cost_to_date")} fill="none" stroke={colors.cyan} strokeWidth="2" strokeDasharray="4 4" />
+      <path d={line("actual_cost_to_date")} pathLength={1} className="draw-in" fill="none" stroke={colors.violet} strokeWidth="2.6" strokeLinejoin="round" />
+      {points.map((p, i) => <circle key={p.snapshot_date} cx={x(times[i])} cy={y(Number(p.actual_cost_to_date))} r="3" fill={colors.ink} stroke={colors.violet} strokeWidth="1.6" />)}
+      {flaggedAt && (() => { const fx = x(+new Date(flaggedAt.snapshot_date)); return <g><line x1={fx} x2={fx} y1={pad.t - 6} y2={stripY + 8} stroke={colors.cyan} strokeWidth="1.5" /><circle cx={fx} cy={pad.t - 6} r="4" fill={colors.cyan} /><text x={fx + (fx > W * 0.7 ? -8 : 8)} y={pad.t - 2} textAnchor={fx > W * 0.7 ? "end" : "start"} fontSize="11.5" fontWeight="600" fill={colors.cyan}>Model flags high risk · {Number(flaggedAt.percent_complete).toFixed(0)}% complete</text></g>; })()}
+      {crossedAt && (() => { const cxp = x(+new Date(crossedAt.snapshot_date)), cyp = y(Number(crossedAt.actual_cost_to_date)); return <g><circle cx={cxp} cy={cyp} r="6.5" fill={colors.ember} fillOpacity=".25" /><circle cx={cxp} cy={cyp} r="3.8" fill={colors.ember} /><text x={cxp - 10} y={cyp - 12} textAnchor="end" fontSize="11.5" fontWeight="600" fill={colors.ember}>Spend passes estimate</text></g>; })()}
       {points.map((p, i) => { const next = i < points.length - 1 ? x(times[i + 1]) : x(times[i]) + 6; const sx = i === 0 ? pad.l : (x(times[i - 1]) + x(times[i])) / 2; const ex = i === points.length - 1 ? W - pad.r : (x(times[i]) + next) / 2; return <rect key={`s${p.snapshot_date}`} x={sx} y={stripY} width={Math.max(1, ex - sx - 1)} height={6} rx={2} fill={bandColor[p.predicted_risk_band]} fillOpacity=".85"><title>{`${shortDate(p.snapshot_date)}: ${(p.predicted_overrun_probability * 100).toFixed(0)}% (${p.predicted_risk_band})`}</title></rect>; })}
-      <text x={pad.l} y={stripY + 24} fontSize="11" fill="#6f6a93">{shortDate(points[0].snapshot_date)}</text>
-      <text x={W - pad.r} y={stripY + 24} textAnchor="end" fontSize="11" fill="#6f6a93">{shortDate(points.at(-1)!.snapshot_date)}</text>
-      <text x={pad.l - 8} y={stripY + 6} textAnchor="end" fontSize="10.5" fill="#6f6a93">Risk</text>
+      <text x={pad.l} y={stripY + 24} fontSize="11" fill={colors.faint}>{shortDate(points[0].snapshot_date)}</text>
+      <text x={W - pad.r} y={stripY + 24} textAnchor="end" fontSize="11" fill={colors.faint}>{shortDate(points.at(-1)!.snapshot_date)}</text>
+      <text x={pad.l - 8} y={stripY + 6} textAnchor="end" fontSize="10.5" fill={colors.faint}>Risk</text>
     </svg>}
   </div>;
 }

@@ -84,7 +84,7 @@ export function ProposeAction({ workOrderId, suggested, onCreated }: { workOrder
     <p className="mt-1 text-sm text-muted">A proposal needs a second person to approve it before anything happens.</p>
     <div className="mt-3 grid gap-2 sm:grid-cols-2">{(Object.keys(actionPresets) as ActionType[]).map(key => <button key={key} type="button" onClick={() => setType(key)} aria-pressed={type === key} className={`min-h-11 rounded-lg border px-3 py-2 text-left text-sm transition-colors ${type === key ? "border-violet bg-violet/10 text-fg" : "border-line text-muted hover:border-violet/50 hover:text-fg"}`}>{actionPresets[key].title}{key === suggested && <span className="ml-2 text-xs text-cyan">Suggested</span>}</button>)}</div>
     <p className="mt-3 text-sm leading-5 text-muted">{preset.description}</p>
-    <button onClick={submit} disabled={busy} className="mt-3 min-h-10 w-full rounded-lg bg-violet px-4 text-sm font-semibold text-ink hover:bg-[#ad9dff] disabled:opacity-60 sm:w-auto">{busy ? "Submitting…" : "Submit for approval"}</button>
+    <button onClick={submit} disabled={busy} className="mt-3 min-h-10 w-full rounded-lg bg-violet px-4 text-sm font-semibold text-ink hover:bg-violet-hover disabled:opacity-60 sm:w-auto">{busy ? "Submitting…" : "Submit for approval"}</button>
     {error && <p role="alert" className="mt-2 text-sm text-ember">The proposal didn&apos;t save. Check your connection and submit again.</p>}
   </div>;
 }

@@ -1,16 +1,18 @@
 @import "tailwindcss";
 
+/* Keep hex values in sync with src/lib/tokens.ts */
 @theme inline {
   --color-ink: #0f0d1e;
-  --color-panel: #17152b;
-  --color-raised: #201d3a;
-  --color-line: #2c2850;
-  --color-fg: #ece9f8;
-  --color-muted: #9c97bd;
-  --color-faint: #6f6a93;
-  --color-violet: #9a86ff;
+  --color-panel: #201c3a;
+  --color-raised: #2f2a52;
+  --color-line: #6a64a0;
+  --color-fg: #f5f3fc;
+  --color-muted: #b7b4d0;
+  --color-faint: #a09cbe;
+  --color-violet: #a898ff;
+  --color-violet-hover: #b8abff;
   --color-cyan: #5bd6ea;
-  --color-ember: #ff7a59;
+  --color-ember: #ff8f72;
   --color-amber: #f2b84b;
   --color-mint: #4ade9b;
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
@@ -21,9 +23,9 @@
 html { background: #0f0d1e; }
 body {
   background:
-    radial-gradient(1200px 500px at 85% -10%, rgba(154, 134, 255, 0.10), transparent 60%),
+    radial-gradient(1200px 500px at 85% -10%, rgba(168, 152, 255, 0.12), transparent 60%),
     #0f0d1e;
-  color: #ece9f8;
+  color: #f5f3fc;
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
@@ -32,10 +34,10 @@ body {
 .wide { font-stretch: 118%; font-variation-settings: "wdth" 118; }
 .wider { font-stretch: 125%; font-variation-settings: "wdth" 125; }
 
-:focus-visible { outline: 2px solid #9a86ff; outline-offset: 2px; border-radius: 6px; }
+:focus-visible { outline: 2px solid #a898ff; outline-offset: 2px; border-radius: 6px; }
 
 .skeleton {
-  background: linear-gradient(90deg, #1d1a36 0%, #26224a 50%, #1d1a36 100%);
+  background: linear-gradient(90deg, #2a2650 0%, #3a3564 50%, #2a2650 100%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
   border-radius: 6px;
