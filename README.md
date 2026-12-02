@@ -80,6 +80,10 @@ database, saved ML artifact, RAG table/configuration, and AI configuration
 without making an OpenAI request. Missing optional AI or RAG configuration is
 reported as degraded while deterministic APIs remain available.
 
+## One-command database setup
+
+`python scripts/seed_supabase.py` (with `DATABASE_URL` set) builds everything below in one go: schemas, synthetic data, risk scores, dbt staging, and security. See [docs/deployment.md](docs/deployment.md). The step-by-step version follows.
+
 ## PostgreSQL raw data
 
 PostgreSQL is required. Create a root `.env.local` containing `DATABASE_URL=postgresql://...`; an existing operating-system variable takes precedence. Then run from the project root:
@@ -135,4 +139,4 @@ directory with the backend source. Initialize the PostgreSQL raw, RAG,
 observability, and simulated-action schemas before marking the deployment ready.
 No action workflow connects to SAP, email, or another operational system.
 
-See [docs/deployment.md](docs/deployment.md) for the Render backend, Vercel frontend, `/atlasops` base-path, and portfolio rewrite procedure.
+See [docs/deployment.md](docs/deployment.md) for the Supabase database, Vercel API and frontend, `/atlasops` base-path, and portfolio rewrite procedure.

@@ -2,5 +2,5 @@ joblib
 pandas
 psycopg[binary]
 python-dotenv
-scikit-learn
+scikit-learn==1.9.0
 SQLAlchemy

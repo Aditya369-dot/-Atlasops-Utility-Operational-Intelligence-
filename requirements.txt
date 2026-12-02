@@ -1,0 +1,11 @@
+# Runtime dependencies for the Vercel deployment of the AtlasOps API (repository root).
+# Keep in sync with apps/api/requirements.txt (which adds test/dev tools).
+fastapi
+httpx
+joblib
+openai
+pandas
+psycopg[binary]
+python-dotenv
+scikit-learn==1.9.0
+sqlalchemy
