@@ -13,6 +13,7 @@ const nav = [
   ["Analytics", "/analytics", "chart"],
   ["AI investigation", "/investigations", "spark"],
   ["AI quality", "/evals", "shield"],
+  ["Business brain", "/brain", "brain"],
 ] as const;
 
 export function Icon({ name, className = "h-4 w-4" }: { name: string; className?: string }) {
@@ -29,6 +30,11 @@ export function Icon({ name, className = "h-4 w-4" }: { name: string; className?
     lock: <><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></>,
     search: <><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></>,
     x: <path d="M6 6l12 12M18 6 6 18" />,
+    brain: <><circle cx="6" cy="7" r="2" /><circle cx="18" cy="6" r="2" /><circle cx="12" cy="13" r="2.5" /><circle cx="6" cy="19" r="2" /><circle cx="18" cy="18" r="2" /><path d="m7.6 8.3 2.6 2.9M16.4 7.4l-2.6 3.6M7.7 17.8l2.6-2.9M16.4 16.8l-2.4-2.2" /></>,
+    plus: <path d="M12 5v14M5 12h14" />,
+    sheet: <><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M4 9h16M4 15h16M10 3v18" /></>,
+    doc: <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></>,
+    reset: <><path d="M4 12a8 8 0 1 0 2.4-5.7" /><path d="M4 4v4h4" /></>,
   };
   return <svg viewBox="0 0 24 24" aria-hidden className={`${className} fill-none stroke-current stroke-[1.8] [stroke-linecap:round] [stroke-linejoin:round]`}>{paths[name]}</svg>;
 }
