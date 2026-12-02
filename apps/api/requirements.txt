@@ -6,6 +6,6 @@ pandas
 psycopg[binary]
 pytest
 python-dotenv
-scikit-learn
+scikit-learn==1.9.0
 sqlalchemy
 uvicorn
