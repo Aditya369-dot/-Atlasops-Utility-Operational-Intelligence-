@@ -69,6 +69,41 @@ function Diagram({ sel, onSelect, narrow }: { sel: Selection; onSelect: (s: Sele
   </svg>;
 }
 
+// ---------- phone layout: a stacked list instead of the diagram ----------
+// On phones the diagram's lines crowd and cross the boxes, so each object is a card that lists its own links.
+const order = ["work_order", "project", "change_order", "subcontractor", "crew", "asset", "location", "material", "cost_record", "risk", "document", "action", "execution"];
+function StackedOntology({ sel, onSelect }: { sel: Selection; onSelect: (s: Selection) => void }) {
+  const { nodes: hotNodes, links: hotLinks } = touched(sel);
+  const focus = sel !== null;
+  const objects = [...objectTypes].sort((a, b) => {
+    const ia = order.indexOf(a.id), ib = order.indexOf(b.id);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  return <div role="group" aria-label="Ontology list: each object type with its links" className="space-y-2 p-1">
+    {objects.map(o => {
+      const color = layers[o.layer].color;
+      const links = linkTypes.filter(l => l.from === o.id || l.to === o.id);
+      const active = sel?.kind === "object" && sel.id === o.id;
+      const dim = focus && !hotNodes.has(o.id);
+      return <div key={o.id} className={`rounded-xl border bg-panel/80 p-2 transition-opacity ${active ? "border-violet" : "border-line"} ${dim ? "opacity-45" : ""}`}>
+        <button type="button" onClick={() => onSelect({ kind: "object", id: o.id })} aria-pressed={active} className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2 text-left text-[15px] font-semibold text-fg">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} />{o.name}
+        </button>
+        {links.length > 0 && <ul className="mt-1 space-y-1">{links.map(l => {
+          const outgoing = l.from === o.id; const other = objectById.get(outgoing ? l.to : l.from);
+          const hot = hotLinks.has(l.id); const ldim = focus && !hot;
+          return <li key={l.id}><button type="button" onClick={() => onSelect({ kind: "link", id: l.id })} aria-pressed={sel?.kind === "link" && sel.id === l.id} className={`flex min-h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-[13px] ${hot ? "bg-raised text-fg" : "text-muted"} ${ldim ? "opacity-60" : ""}`}>
+            <span className={`shrink-0 ${l.kind === "soft" ? "border-b border-dashed border-faint" : ""} text-cyan`}>→</span>
+            <span className="min-w-0 flex-1">{linkSentence(l)}{l.kind === "soft" ? <span className="text-faint"> (meaning-based)</span> : null}</span>
+            <span className="shrink-0 text-xs text-faint">{l.cardinality}</span>
+          </button></li>;
+        })}</ul>}
+      </div>;
+    })}
+    <p className="px-2 pt-1 text-xs leading-5 text-faint">Each card lists the links that touch that object. Tap an object or a link for details.</p>
+  </div>;
+}
+
 // ---------- small building blocks ----------
 function Sec({ title, children }: { title: string; children: ReactNode }) { return <div className="mt-5"><h3 className="mb-2 text-xs font-medium text-muted">{title}</h3>{children}</div>; }
 const chip = "rounded-md border border-line bg-ink/60 px-2 py-0.5 font-mono text-[11px] text-fg/90";
@@ -281,7 +316,7 @@ export function OntologyView() {
     <ul className="mb-4 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted">{counts.map(([n, l]) => <li key={l}><span className="wide mr-1.5 text-lg font-semibold tabular-nums text-fg">{n}</span>{l}</li>)}</ul>
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_380px]">
       <div className="overflow-hidden rounded-2xl border border-line bg-[radial-gradient(ellipse_at_40%_40%,#2f2a52_0%,#0f0d1e_72%)] p-2 sm:p-4">
-        <Diagram sel={sel} onSelect={pick} narrow={narrow} />
+        {narrow ? <StackedOntology sel={sel} onSelect={pick} /> : <Diagram sel={sel} onSelect={pick} narrow={false} />}
         <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 px-2 pb-1 text-xs text-muted">{(Object.keys(layers) as (keyof typeof layers)[]).map(k => <li key={k} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: layers[k].color }} />{layers[k].label}</li>)}<li className="flex items-center gap-1.5"><span className="inline-block w-4 border-t border-dashed border-faint" />Semantic link</li><li className="w-full md:hidden">Tap a box or a line for details.</li></ul>
       </div>
       <aside ref={panelRef} aria-label="Ontology details" className="max-h-none overflow-y-auto rounded-2xl border border-line bg-panel p-5 lg:max-h-[780px] lg:border-white/10 lg:bg-panel/70 lg:backdrop-blur-xl">
