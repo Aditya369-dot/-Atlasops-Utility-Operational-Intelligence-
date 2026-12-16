@@ -2,7 +2,7 @@
 
 ## 1. Customer
 
-The customer is a fictional general contractor running several construction job sites, with scope packages and equipment, work orders, field crews, materials, inspections, site incidents and delays, and job costs. AtlasOps is a clean-room portfolio project; the contractor and all associated job sites and data are synthetic.
+The customer is a fictional general contractor running several construction job sites, with projects and their budgets, change orders, subcontractors, scope packages and equipment, work orders, field crews, materials, inspections, site incidents and delays, and job costs. AtlasOps is a clean-room portfolio project; the contractor and all associated job sites and data are synthetic.
 
 ## 2. Users
 

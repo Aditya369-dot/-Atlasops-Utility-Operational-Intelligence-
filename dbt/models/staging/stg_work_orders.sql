@@ -14,5 +14,7 @@ select
     estimated_cost,
     committed_cost,
     actual_cost,
-    trim(description) as description
+    trim(description) as description,
+    trim(project_id) as project_id,
+    nullif(trim(subcontractor_id), '') as subcontractor_id
 from {{ source('raw', 'work_orders') }}

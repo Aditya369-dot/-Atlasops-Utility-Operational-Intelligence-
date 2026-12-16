@@ -4,8 +4,8 @@
 
 create schema if not exists staging;
 
-drop view if exists staging.stg_assets cascade;
-create view staging.stg_assets as (
+drop view if exists staging.stg_equipment cascade;
+create view staging.stg_equipment as (
 select
     trim(asset_id) as asset_id,
     trim(location_id) as location_id,
@@ -15,11 +15,11 @@ select
     trim(condition) as condition,
     trim(criticality) as criticality,
     failure_count
-from "raw"."assets"
+from "raw"."equipment"
 );
 
-drop view if exists staging.stg_incidents cascade;
-create view staging.stg_incidents as (
+drop view if exists staging.stg_site_incidents cascade;
+create view staging.stg_site_incidents as (
 select
     trim(incident_id) as incident_id,
     trim(asset_id) as asset_id,
@@ -29,11 +29,11 @@ select
     occurred_at,
     resolved_at,
     trim(description) as description
-from "raw"."incidents"
+from "raw"."site_incidents"
 );
 
-drop view if exists staging.stg_maintenance_events cascade;
-create view staging.stg_maintenance_events as (
+drop view if exists staging.stg_site_inspections cascade;
+create view staging.stg_site_inspections as (
 select
     trim(maintenance_event_id) as maintenance_event_id,
     trim(asset_id) as asset_id,
@@ -41,16 +41,16 @@ select
     occurred_at,
     duration_hours,
     trim(description) as description
-from "raw"."maintenance_events"
+from "raw"."site_inspections"
 );
 
-drop view if exists staging.int_asset_history cascade;
-create view staging.int_asset_history as (
+drop view if exists staging.int_equipment_history cascade;
+create view staging.int_equipment_history as (
 with maintenance_events as (
     select
         asset_id,
         count(*) as maintenance_event_count
-    from "staging"."stg_maintenance_events"
+    from "staging"."stg_site_inspections"
     group by asset_id
 ),
 
@@ -58,7 +58,7 @@ incidents as (
     select
         asset_id,
         count(*) as incident_count
-    from "staging"."stg_incidents"
+    from "staging"."stg_site_incidents"
     group by asset_id
 )
 
@@ -72,21 +72,24 @@ select
     date_part('year', age(current_date, assets.install_date))::integer as asset_age_years,
     coalesce(maintenance_events.maintenance_event_count, 0) as maintenance_event_count,
     coalesce(incidents.incident_count, 0) as incident_count
-from "staging"."stg_assets" as assets
+from "staging"."stg_equipment" as assets
 left join maintenance_events using (asset_id)
 left join incidents using (asset_id)
 );
 
-drop view if exists staging.stg_cost_records cascade;
-create view staging.stg_cost_records as (
+drop view if exists staging.stg_change_orders cascade;
+create view staging.stg_change_orders as (
 select
-    trim(cost_record_id) as cost_record_id,
+    trim(change_order_id) as change_order_id,
     trim(work_order_id) as work_order_id,
-    trim(cost_type) as cost_type,
+    trim(project_id) as project_id,
     amount,
-    recorded_at,
-    nullif(trim(description), '') as description
-from "raw"."cost_records"
+    trim(status) as status,
+    trim(reason) as reason,
+    submitted_at,
+    decided_at,
+    trim(description) as description
+from "raw"."change_orders"
 );
 
 drop view if exists staging.stg_work_orders cascade;
@@ -107,8 +110,52 @@ select
     estimated_cost,
     committed_cost,
     actual_cost,
-    trim(description) as description
+    trim(description) as description,
+    trim(project_id) as project_id,
+    nullif(trim(subcontractor_id), '') as subcontractor_id
 from "raw"."work_orders"
+);
+
+drop view if exists staging.int_work_order_change_orders cascade;
+create view staging.int_work_order_change_orders as (
+-- Change orders rolled up per work order. "Pre-start" change orders were submitted
+-- before the crew's scheduled start, so they are known when the work is assigned and
+-- can be used by the risk model; everything else is reporting only.
+with work_orders as (
+    select work_order_id, coalesce(scheduled_start, created_at) as start_at, estimated_cost
+    from "staging"."stg_work_orders"
+)
+select
+    work_orders.work_order_id,
+    count(change_orders.change_order_id) as change_order_count,
+    coalesce(sum(change_orders.amount) filter (where change_orders.status = 'approved'), 0) as approved_change_order_amount,
+    coalesce(sum(change_orders.amount) filter (where change_orders.status = 'pending'), 0) as pending_change_order_amount,
+    count(change_orders.change_order_id) filter (where change_orders.status = 'approved') as approved_change_order_count,
+    count(change_orders.change_order_id) filter (where change_orders.status = 'pending') as pending_change_order_count,
+    count(change_orders.change_order_id) filter (where change_orders.submitted_at <= work_orders.start_at)
+        as pre_start_change_order_count,
+    coalesce(
+        sum(change_orders.amount) filter (where change_orders.submitted_at <= work_orders.start_at)
+            / nullif(work_orders.estimated_cost, 0),
+        0
+    ) as pre_start_change_order_value_pct
+from work_orders
+left join "staging"."stg_change_orders" as change_orders
+    on work_orders.work_order_id = change_orders.work_order_id
+group by work_orders.work_order_id, work_orders.estimated_cost
+);
+
+drop view if exists staging.stg_cost_records cascade;
+create view staging.stg_cost_records as (
+select
+    trim(cost_record_id) as cost_record_id,
+    trim(work_order_id) as work_order_id,
+    trim(cost_type) as cost_type,
+    amount,
+    recorded_at,
+    nullif(trim(description), '') as description,
+    nullif(trim(subcontractor_id), '') as subcontractor_id
+from "raw"."cost_records"
 );
 
 drop view if exists staging.int_work_order_costs cascade;
@@ -247,15 +294,43 @@ select
 from "staging"."stg_work_order_snapshots"
 );
 
-drop view if exists staging.stg_locations cascade;
-create view staging.stg_locations as (
+drop view if exists staging.stg_job_sites cascade;
+create view staging.stg_job_sites as (
 select
     trim(location_id) as location_id,
     trim(region) as region,
     trim(area_code) as area_code,
     trim(location_type) as location_type,
     active
-from "raw"."locations"
+from "raw"."job_sites"
+);
+
+drop view if exists staging.stg_projects cascade;
+create view staging.stg_projects as (
+select
+    trim(project_id) as project_id,
+    trim(project_name) as project_name,
+    trim(location_id) as location_id,
+    trim(client_name) as client_name,
+    trim(contract_type) as contract_type,
+    original_budget,
+    contract_value,
+    start_date,
+    planned_finish_date,
+    trim(project_status) as project_status
+from "raw"."projects"
+);
+
+drop view if exists staging.stg_subcontractors cascade;
+create view staging.stg_subcontractors as (
+select
+    trim(subcontractor_id) as subcontractor_id,
+    trim(subcontractor_name) as subcontractor_name,
+    trim(trade) as trade,
+    trim(scope) as scope,
+    trim(contract_type) as contract_type,
+    active
+from "raw"."subcontractors"
 );
 
 drop table if exists staging.mart_work_order_investigation cascade;
@@ -305,20 +380,136 @@ select
     assets.maintenance_event_count,
     assets.incident_count,
     locations.region,
-    crews.crew_name
+    locations.area_code as job_site_name,
+    crews.crew_name,
+    work_orders.project_id,
+    projects.project_name,
+    work_orders.subcontractor_id,
+    subcontractors.subcontractor_name,
+    subcontractors.trade as subcontractor_trade,
+    coalesce(subcontractors.contract_type, 'none') as subcontractor_contract_type,
+    change_orders.change_order_count,
+    change_orders.approved_change_order_count,
+    change_orders.approved_change_order_amount,
+    change_orders.pending_change_order_count,
+    change_orders.pending_change_order_amount,
+    change_orders.pre_start_change_order_count,
+    change_orders.pre_start_change_order_value_pct,
+    costs.estimated_cost + change_orders.approved_change_order_amount as revised_budget
 from "staging"."stg_work_orders" as work_orders
 inner join "staging"."int_work_order_costs" as costs
     on work_orders.work_order_id = costs.work_order_id
 inner join "staging"."int_work_order_labor" as labor
     on work_orders.work_order_id = labor.work_order_id
-inner join "staging"."int_asset_history" as assets
+inner join "staging"."int_equipment_history" as assets
     on work_orders.asset_id = assets.asset_id
-inner join "staging"."stg_locations" as locations
+inner join "staging"."stg_job_sites" as locations
     on work_orders.location_id = locations.location_id
 left join "staging"."int_work_order_material_status" as materials
     on work_orders.work_order_id = materials.work_order_id
 left join "staging"."stg_crews" as crews
     on work_orders.crew_id = crews.crew_id
+inner join "staging"."stg_projects" as projects
+    on work_orders.project_id = projects.project_id
+left join "staging"."stg_subcontractors" as subcontractors
+    on work_orders.subcontractor_id = subcontractors.subcontractor_id
+inner join "staging"."int_work_order_change_orders" as change_orders
+    on work_orders.work_order_id = change_orders.work_order_id
+);
+
+drop table if exists staging.mart_project_budget cascade;
+create table staging.mart_project_budget as (
+-- Budget vs actual by construction project (synthetic). One row per project.
+-- revised_budget = original budget + approved change orders.
+-- forecast_final_cost = actual cost of completed work orders plus, for open ones, the
+-- larger of committed, actual-to-date and estimate (a simple, conservative forecast).
+with latest_progress as (
+    select distinct on (work_order_id) work_order_id, percent_complete
+    from "staging"."stg_work_order_snapshots"
+    order by work_order_id, snapshot_date desc
+),
+work_orders as (
+    select
+        investigation.project_id,
+        investigation.work_order_id,
+        investigation.status,
+        investigation.estimated_cost,
+        investigation.committed_cost,
+        investigation.actual_cost,
+        investigation.significant_cost_overrun,
+        case when investigation.status = 'completed' then 100 else coalesce(latest_progress.percent_complete, 0) end
+            as percent_complete,
+        case
+            when investigation.status = 'completed' then investigation.actual_cost
+            else greatest(investigation.committed_cost, investigation.actual_cost, investigation.estimated_cost)
+        end as forecast_cost
+    from "staging"."mart_work_order_investigation" as investigation
+    left join latest_progress on investigation.work_order_id = latest_progress.work_order_id
+),
+work_order_rollup as (
+    select
+        project_id,
+        count(*) as work_order_count,
+        count(*) filter (where status <> 'completed') as open_work_order_count,
+        count(*) filter (where significant_cost_overrun) as overrun_work_order_count,
+        sum(estimated_cost) as estimated_cost_total,
+        sum(committed_cost) as committed_cost,
+        sum(actual_cost) as actual_cost_to_date,
+        sum(forecast_cost) as forecast_final_cost,
+        sum(estimated_cost * percent_complete) / nullif(sum(estimated_cost), 0) as percent_complete
+    from work_orders
+    group by project_id
+),
+change_order_rollup as (
+    select
+        project_id,
+        count(*) filter (where status = 'approved') as approved_change_order_count,
+        coalesce(sum(amount) filter (where status = 'approved'), 0) as approved_change_order_amount,
+        count(*) filter (where status = 'pending') as pending_change_order_count,
+        coalesce(sum(amount) filter (where status = 'pending'), 0) as pending_change_order_amount,
+        count(*) filter (where status = 'rejected') as rejected_change_order_count
+    from "staging"."stg_change_orders"
+    group by project_id
+)
+select
+    projects.project_id,
+    projects.project_name,
+    projects.location_id,
+    job_sites.region,
+    projects.client_name,
+    projects.contract_type,
+    projects.project_status,
+    projects.start_date,
+    projects.planned_finish_date,
+    projects.contract_value,
+    projects.original_budget,
+    coalesce(change_orders.approved_change_order_count, 0) as approved_change_order_count,
+    coalesce(change_orders.approved_change_order_amount, 0) as approved_change_order_amount,
+    coalesce(change_orders.pending_change_order_count, 0) as pending_change_order_count,
+    coalesce(change_orders.pending_change_order_amount, 0) as pending_change_order_amount,
+    coalesce(change_orders.rejected_change_order_count, 0) as rejected_change_order_count,
+    projects.original_budget + coalesce(change_orders.approved_change_order_amount, 0) as revised_budget,
+    rollup.work_order_count,
+    rollup.open_work_order_count,
+    rollup.overrun_work_order_count,
+    rollup.estimated_cost_total,
+    rollup.committed_cost,
+    rollup.actual_cost_to_date,
+    rollup.forecast_final_cost,
+    round(rollup.percent_complete, 1) as percent_complete,
+    rollup.forecast_final_cost
+        - (projects.original_budget + coalesce(change_orders.approved_change_order_amount, 0)) as forecast_variance,
+    (rollup.forecast_final_cost
+        - (projects.original_budget + coalesce(change_orders.approved_change_order_amount, 0)))
+        / nullif(projects.original_budget + coalesce(change_orders.approved_change_order_amount, 0), 0)
+        as forecast_variance_pct
+from "staging"."stg_projects" as projects
+inner join "staging"."stg_job_sites" as job_sites
+    on projects.location_id = job_sites.location_id
+left join work_order_rollup as rollup
+    on projects.project_id = rollup.project_id
+left join change_order_rollup as change_orders
+    on projects.project_id = change_orders.project_id
 );
 
 drop view if exists staging.stg_work_order_snapshot_predictions cascade;

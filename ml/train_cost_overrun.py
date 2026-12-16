@@ -38,6 +38,7 @@ CATEGORICAL_FEATURES = [
     "condition",
     "criticality",
     "experience_level",
+    "subcontractor_contract_type",
 ]
 NUMERICAL_FEATURES = [
     "failure_count",
@@ -49,9 +50,17 @@ NUMERICAL_FEATURES = [
     "material_shortage_flag",
     "shortage_line_count",
     "material_line_count",
+    "pre_start_change_order_count",
+    "pre_start_change_order_value_pct",
 ]
 FEATURES = CATEGORICAL_FEATURES + NUMERICAL_FEATURES
 LEAKAGE_FIELDS = {
+    "change_order_count",
+    "approved_change_order_count",
+    "approved_change_order_amount",
+    "pending_change_order_count",
+    "pending_change_order_amount",
+    "revised_budget",
     "actual_cost",
     "cost_variance",
     "cost_variance_pct",

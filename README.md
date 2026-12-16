@@ -2,7 +2,7 @@
 
 Work-order tracking uses reproducible synthetic snapshots. Generate and load the data, run `python ml/score_work_order_snapshots.py`, then build dbt to populate `mart_work_order_tracking` for the read-only tracking API and charts.
 
-AtlasOps is a cost-overrun early-warning demo for construction jobs: it tracks job costs, crew labor, materials and equipment on synthetic work orders across fictional job sites, flags work orders likely to run over budget, and keeps any follow-up action behind a human approval.
+AtlasOps is a construction operations analytics demo on synthetic data: it tracks job costs, change orders, subcontractors, crew labor, materials and equipment on work orders across fictional projects, reports budget against actual and forecast cost by project, flags work orders likely to run over budget, and keeps any follow-up action behind a human approval.
 
 All data is synthetic, and no employer or proprietary data is used.
 
@@ -45,6 +45,10 @@ GET /api/v1/work-orders?page=1&page_size=25
 GET /api/v1/work-orders?significant_cost_overrun=true&sort_order=desc
 GET /api/v1/work-orders/summary
 GET /api/v1/work-orders/WO-000004/risk
+GET /api/v1/work-orders/WO-001776/change-orders
+GET /api/v1/projects
+GET /api/v1/projects/PRJ-006
+GET /api/v1/subcontractors/summary
 ```
 
 The risk endpoint uses the saved V1 scikit-learn model to estimate significant
@@ -140,3 +144,13 @@ observability, and simulated-action schemas before marking the deployment ready.
 No action workflow connects to SAP, email, or another operational system.
 
 See [docs/deployment.md](docs/deployment.md) for the Supabase database, Vercel API and frontend, `/atlasops` base-path, and portfolio rewrite procedure.
+
+## Phase 2: projects, change orders and subcontractors
+
+Dataset v1 now includes 12 projects (one per job site), 16 subcontractors and 2,135 change orders, all synthetic.
+`mart_project_budget` rolls work orders and change orders up to budget vs actual per project (original budget,
+approved and pending change orders, revised budget, actual to date, forecast at completion, percent complete).
+The raw tables use construction names (`raw.job_sites`, `raw.equipment`, `raw.site_inspections`,
+`raw.site_incidents`); `python scripts/seed_supabase.py --dbt` drops the old pre-construction tables once
+(`db/raw/drop_legacy_raw_tables.sql`) and rebuilds everything. The web app adds a Projects page, change orders
+on the work-order page and a subcontractor table in Analytics.

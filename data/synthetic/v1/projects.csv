@@ -1,0 +1,13 @@
+project_id,project_name,location_id,client_name,contract_type,original_budget,contract_value,start_date,planned_finish_date,project_status
+PRJ-001,Riverbend Medical Office,LOC-001,Riverbend Health Partners (synthetic),gmp,11525000.00,12878000.00,2023-01-03,2026-03-20,active
+PRJ-002,Harbor View Apartments,LOC-002,Harbor View Living LLC (synthetic),lump_sum,14584000.00,16321000.00,2023-01-02,2026-02-06,active
+PRJ-003,Northgate Distribution Center,LOC-003,Northgate Industrial REIT (synthetic),cost_plus_fee,18086000.00,19682000.00,2023-01-01,2026-02-20,active
+PRJ-004,Lakeside Retail Plaza,LOC-004,Lakeside Retail Group (synthetic),gmp,19433000.00,21928000.00,2023-01-05,2026-02-21,active
+PRJ-005,Mill Street Lofts,LOC-005,Mill Street Development (synthetic),lump_sum,19788000.00,21752000.00,2023-01-01,2026-02-26,active
+PRJ-006,Westfield Logistics Hub,LOC-006,Westfield Logistics Partners (synthetic),cost_plus_fee,15709000.00,17751000.00,2023-01-01,2026-03-09,active
+PRJ-007,Summit Lab Building,LOC-007,Summit Research Campus (synthetic),gmp,21111000.00,22824000.00,2023-01-03,2026-01-09,active
+PRJ-008,Cedar Ridge Townhomes,LOC-008,Cedar Ridge Homes (synthetic),lump_sum,17955000.00,20351000.00,2023-01-02,2026-02-13,active
+PRJ-009,Eastline Cold Storage,LOC-009,Eastline Food Logistics (synthetic),cost_plus_fee,14072000.00,15978000.00,2023-01-04,2026-02-15,active
+PRJ-010,Bayfront Hotel,LOC-010,Bayfront Hospitality (synthetic),gmp,17187000.00,18861000.00,2023-01-05,2026-01-22,active
+PRJ-011,Oak Hollow Senior Living,LOC-011,Oak Hollow Care Communities (synthetic),lump_sum,13674000.00,15030000.00,2023-01-02,2026-02-12,active
+PRJ-012,Pine Valley Fabrication Shop,LOC-012,Pine Valley Manufacturing (synthetic),cost_plus_fee,16735000.00,18502000.00,2023-01-02,2026-03-18,closeout

@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 
 from typing import Literal
@@ -72,6 +72,28 @@ class AssetEvidence(BaseModel):
 class LocationContext(BaseModel):
     location_id: str
     region: str
+    job_site_name: str | None = None
+
+
+class ProjectContext(BaseModel):
+    project_id: str
+    project_name: str
+
+
+class SubcontractorContext(BaseModel):
+    subcontractor_id: str
+    subcontractor_name: str
+    trade: str
+    contract_type: str
+
+
+class ChangeOrderSummary(BaseModel):
+    change_order_count: int
+    approved_change_order_count: int
+    approved_change_order_amount: Decimal
+    pending_change_order_count: int
+    pending_change_order_amount: Decimal
+    revised_budget: Decimal
 
 
 class WorkOrderInvestigationResponse(BaseModel):
@@ -81,6 +103,96 @@ class WorkOrderInvestigationResponse(BaseModel):
     materials: MaterialEvidence
     asset: AssetEvidence
     location: LocationContext
+    project: ProjectContext | None = None
+    subcontractor: SubcontractorContext | None = None
+    change_orders: ChangeOrderSummary | None = None
+
+
+class ChangeOrderResponse(BaseModel):
+    change_order_id: str
+    work_order_id: str
+    project_id: str
+    amount: Decimal
+    status: str
+    reason: str
+    submitted_at: datetime
+    decided_at: datetime | None
+    description: str
+
+
+class ProjectBudgetResponse(BaseModel):
+    project_id: str
+    project_name: str
+    location_id: str
+    region: str
+    client_name: str
+    contract_type: str
+    project_status: str
+    start_date: date
+    planned_finish_date: date
+    contract_value: Decimal
+    original_budget: Decimal
+    approved_change_order_count: int
+    approved_change_order_amount: Decimal
+    pending_change_order_count: int
+    pending_change_order_amount: Decimal
+    rejected_change_order_count: int
+    revised_budget: Decimal
+    work_order_count: int
+    open_work_order_count: int
+    overrun_work_order_count: int
+    estimated_cost_total: Decimal
+    committed_cost: Decimal
+    actual_cost_to_date: Decimal
+    forecast_final_cost: Decimal
+    percent_complete: Decimal
+    forecast_variance: Decimal
+    forecast_variance_pct: Decimal
+
+
+class ProjectTotals(BaseModel):
+    project_count: int
+    original_budget: Decimal
+    approved_change_order_amount: Decimal
+    pending_change_order_amount: Decimal
+    revised_budget: Decimal
+    actual_cost_to_date: Decimal
+    forecast_final_cost: Decimal
+    forecast_variance: Decimal
+
+
+class ProjectListResponse(BaseModel):
+    items: list[ProjectBudgetResponse]
+    totals: ProjectTotals
+
+
+class ChangeOrderReasonRollup(BaseModel):
+    reason: str
+    change_order_count: int
+    approved_amount: Decimal
+    pending_amount: Decimal
+
+
+class ProjectDetailResponse(BaseModel):
+    project: ProjectBudgetResponse
+    change_orders_by_reason: list[ChangeOrderReasonRollup]
+    recent_change_orders: list[ChangeOrderResponse]
+
+
+class SubcontractorSummaryItem(BaseModel):
+    subcontractor_id: str
+    subcontractor_name: str
+    trade: str
+    contract_type: str
+    work_order_count: int
+    subcontractor_cost: Decimal
+    overrun_count: int
+    overrun_rate: Decimal
+    average_cost_variance_pct: Decimal
+
+
+class SubcontractorSummaryResponse(BaseModel):
+    items: list[SubcontractorSummaryItem]
 
 
 class WorkOrderListItem(BaseModel):
@@ -99,6 +211,8 @@ class WorkOrderListItem(BaseModel):
     cost_variance_pct: Decimal
     significant_cost_overrun: bool
     material_shortage_flag: bool
+    job_site_name: str | None = None
+    project_name: str | None = None
 
 
 class PaginationMetadata(BaseModel):

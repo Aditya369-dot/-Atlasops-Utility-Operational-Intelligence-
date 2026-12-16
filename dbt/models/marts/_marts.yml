@@ -36,3 +36,10 @@ models:
         data_tests: [not_null]
       - name: significant_cost_overrun
         data_tests: [not_null]
+  - name: mart_project_budget
+    description: Budget vs actual by construction project (synthetic). revised_budget is the original budget plus approved change orders.
+    columns:
+      - name: project_id
+        data_tests: [not_null, unique]
+      - name: revised_budget
+        data_tests: [not_null]

@@ -7,4 +7,4 @@ select
     trim(condition) as condition,
     trim(criticality) as criticality,
     failure_count
-from {{ source('raw', 'assets') }}
+from {{ source('raw', 'equipment') }}

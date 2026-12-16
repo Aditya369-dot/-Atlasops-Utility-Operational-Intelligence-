@@ -10,10 +10,10 @@ import { colors } from "@/lib/tokens";
 
 // ---------- diagram geometry ----------
 type Pt = [number, number];
-const widePos: Record<string, Pt> = { document: [400, 40], crew: [95, 130], risk: [705, 130], work_order: [400, 270], asset: [95, 300], action: [705, 300], location: [120, 480], material: [345, 505], cost_record: [545, 505], execution: [705, 480] };
-const narrowPos: Record<string, Pt> = { document: [180, 40], crew: [68, 135], risk: [292, 135], work_order: [180, 255], asset: [68, 385], action: [292, 385], location: [68, 515], execution: [292, 515], material: [96, 640], cost_record: [264, 640] };
+const widePos: Record<string, Pt> = { subcontractor: [95, 40], document: [480, 40], risk: [865, 40], crew: [95, 150], execution: [865, 150], asset: [95, 290], work_order: [480, 290], action: [865, 290], location: [95, 470], project: [330, 470], change_order: [680, 470], material: [380, 620], cost_record: [620, 620] };
+const narrowPos: Record<string, Pt> = { document: [180, 40], crew: [68, 135], risk: [292, 135], work_order: [180, 255], asset: [68, 385], action: [292, 385], location: [68, 515], execution: [292, 515], material: [96, 640], cost_record: [264, 640], project: [68, 770], change_order: [292, 770], subcontractor: [180, 890] };
 
-const labelAt: Record<string, number> = { l_doc_asset: 0.3, l_sop_action: 0.32, l_wo_mat: 0.42, l_wo_cost: 0.62, l_doc_wo: 0.45 };
+const labelAt: Record<string, number> = { l_doc_asset: 0.3, l_sop_action: 0.32, l_wo_mat: 0.75, l_wo_cost: 0.75, l_doc_wo: 0.45, l_wo_project: 0.5, l_co_wo: 0.5, l_wo_sub: 0.7, l_co_project: 0.5 };
 
 function useNarrow() {
   const [narrowView, setNarrow] = useState(false);
@@ -36,12 +36,12 @@ function Diagram({ sel, onSelect, narrow }: { sel: Selection; onSelect: (s: Sele
   const w = narrow ? 132 : 164, h = narrow ? 40 : 44;
   const { nodes: hotNodes, links: hotLinks } = touched(sel);
   const focus = sel !== null;
-  const vb = narrow ? "0 0 360 690" : "0 0 800 540";
+  const vb = narrow ? "0 0 360 930" : "0 0 960 660";
   return <svg viewBox={vb} className="h-auto w-full" role="group" aria-label="Ontology diagram: object types and the links between them">
     <defs>
       {([colors.line, colors.cyan] as const).map((c, i) => <marker key={c} id={`arrow-${i}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill={c} /></marker>)}
     </defs>
-    {linkTypes.map(l => {
+    {linkTypes.filter(l => !l.diagramHidden).map(l => {
       const a = pos[l.from], b = pos[l.to]; const p1 = clip(a, b, w / 2 + 3, h / 2 + 3), p2 = clip(b, a, w / 2 + 6, h / 2 + 6);
       const hot = hotLinks.has(l.id); const dim = focus && !hot;
       const t = labelAt[l.id] ?? 0.5; const mid: Pt = [p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t];
@@ -250,7 +250,10 @@ function Instance({ onSelect }: { onSelect: (s: Selection) => void }) {
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <LinkedCard link="is assigned to (Crew → this)" object="crew" onSelect={onSelect}>{kv("crew_name", d.labor.crew_name ?? "Not assigned")}{kv("experience_level", d.labor.experience_level ? humanize(d.labor.experience_level) : "n/a")}</LinkedCard>
         <LinkedCard link="is performed on" object="asset" onSelect={onSelect}>{kv("asset_id", d.asset.asset_id)}{kv("scope (asset_type)", humanize(d.asset.asset_type))}{kv("equipment condition", d.asset.condition)}{kv("schedule criticality", d.asset.criticality)}{kv("breakdowns · site incidents", `${d.asset.failure_count} · ${d.asset.incident_count}`)}</LinkedCard>
-        <LinkedCard link="is located at" object="location" onSelect={onSelect}>{kv("location_id", d.location.location_id)}{kv("region", humanize(d.location.region))}</LinkedCard>
+        <LinkedCard link="is located at" object="location" onSelect={onSelect}>{kv("job site", d.location.job_site_name ?? d.location.location_id)}{kv("location_id", d.location.location_id)}{kv("region", humanize(d.location.region))}</LinkedCard>
+        {d.project && <LinkedCard link="belongs to" object="project" onSelect={onSelect}>{kv("project_id", d.project.project_id)}{kv("project_name", d.project.project_name)}</LinkedCard>}
+        <LinkedCard link="changes (Change Order → this)" object="change_order" onSelect={onSelect}>{d.change_orders && d.change_orders.change_order_count > 0 ? <>{kv("change orders", d.change_orders.change_order_count)}{kv("approved", currency(d.change_orders.approved_change_order_amount))}{kv("pending", currency(d.change_orders.pending_change_order_amount))}{kv("revised budget", currency(d.change_orders.revised_budget))}</> : <p>No change orders on this work order.</p>}</LinkedCard>
+        {d.subcontractor && <LinkedCard link="is subcontracted to" object="subcontractor" onSelect={onSelect}>{kv("subcontractor", d.subcontractor.subcontractor_name.replace(" (synthetic)", ""))}{kv("trade", d.subcontractor.trade)}{kv("contract_type", humanize(d.subcontractor.contract_type))}</LinkedCard>}
         <LinkedCard link="consumes" object="material" onSelect={onSelect}>{kv("material lines", d.materials.material_line_count)}{kv("short lines", d.materials.shortage_line_count)}<p className="text-xs text-faint">The API gives counts, not the lines.</p></LinkedCard>
         <LinkedCard link="incurs" object="cost_record" onSelect={onSelect}>{kv("labor", currency(d.cost.labor_cost))}{kv("material", currency(d.cost.material_cost))}{kv("subcontractor · equipment · other", currency(Number(d.cost.contractor_cost) + Number(d.cost.equipment_cost) + Number(d.cost.other_cost)))}{kv("all records", currency(d.cost.cost_record_total))}</LinkedCard>
         <LinkedCard link="has (latest)" object="risk" onSelect={onSelect}>

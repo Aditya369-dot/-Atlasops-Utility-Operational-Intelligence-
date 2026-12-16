@@ -17,6 +17,7 @@ from app.retrieval import (
 )
 from app.schemas import (
     AssetEvidence,
+    ChangeOrderResponse,
     WorkOrderInvestigationResponse,
     WorkOrderListItem,
     WorkOrderListResponse,
@@ -81,6 +82,12 @@ class WorkOrderService:
                 "total_pages": (total_items + page_size - 1) // page_size,
             },
         )
+
+    def list_change_orders(self, work_order_id: str) -> list[ChangeOrderResponse] | None:
+        records = self.repository.list_change_orders(work_order_id)
+        if records is None:
+            return None
+        return [ChangeOrderResponse(**record) for record in records]
 
     def get_summary(self) -> WorkOrderSummaryResponse:
         return WorkOrderSummaryResponse(**self.repository.get_summary())
@@ -342,7 +349,32 @@ class WorkOrderService:
                 "failure_count", "asset_age_years", "maintenance_event_count",
                 "incident_count",
             )},
-            location={key: record[key] for key in ("location_id", "region")},
+            location={
+                "location_id": record["location_id"],
+                "region": record["region"],
+                "job_site_name": record.get("job_site_name"),
+            },
+            project=(
+                {"project_id": record["project_id"], "project_name": record["project_name"]}
+                if record.get("project_id") else None
+            ),
+            subcontractor=(
+                {
+                    "subcontractor_id": record["subcontractor_id"],
+                    "subcontractor_name": record["subcontractor_name"],
+                    "trade": record["subcontractor_trade"],
+                    "contract_type": record["subcontractor_contract_type"],
+                }
+                if record.get("subcontractor_id") else None
+            ),
+            change_orders=(
+                {key: record[key] for key in (
+                    "change_order_count", "approved_change_order_count",
+                    "approved_change_order_amount", "pending_change_order_count",
+                    "pending_change_order_amount", "revised_budget",
+                )}
+                if record.get("change_order_count") is not None else None
+            ),
         )
 
 

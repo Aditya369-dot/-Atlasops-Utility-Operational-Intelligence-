@@ -31,7 +31,12 @@ from app.schemas import (
     WorkOrderRiskResponse,
     WorkOrderTrackingResponse,
     WorkOrderAIInvestigationResponse,
+    ChangeOrderResponse,
+    ProjectDetailResponse,
+    ProjectListResponse,
+    SubcontractorSummaryResponse,
 )
+from app.repositories.projects import ProjectRepository
 from app.repositories.observability import AIInvestigationEventRepository
 from app.services.actions import (
     ActionProposalNotFoundError,
@@ -399,3 +404,81 @@ def get_work_order_investigation(
         raise HTTPException(status_code=404, detail="Work order not found")
 
     return investigation
+
+
+def get_project_repository() -> ProjectRepository:
+    return ProjectRepository(get_engine())
+
+
+def _unavailable(what: str) -> HTTPException:
+    logger.error("Database request failed while reading %s", what)
+    return HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        detail=f"{what.capitalize()} data is temporarily unavailable",
+    )
+
+
+@app.get(
+    "/api/v1/work-orders/{work_order_id}/change-orders",
+    response_model=list[ChangeOrderResponse],
+)
+def list_work_order_change_orders(
+    work_order_id: str,
+    service: WorkOrderService = Depends(get_work_order_service),
+) -> list[ChangeOrderResponse]:
+    try:
+        change_orders = service.list_change_orders(work_order_id)
+    except (RuntimeError, SQLAlchemyError):
+        raise _unavailable("change order") from None
+    if change_orders is None:
+        raise HTTPException(status_code=404, detail="Work order not found")
+    return change_orders
+
+
+@app.get("/api/v1/projects", response_model=ProjectListResponse)
+def list_projects(
+    repository: ProjectRepository = Depends(get_project_repository),
+) -> ProjectListResponse:
+    try:
+        items = repository.list_projects()
+    except (RuntimeError, SQLAlchemyError):
+        raise _unavailable("project") from None
+    total = lambda key: sum((Decimal(str(item[key])) for item in items), Decimal("0"))  # noqa: E731
+    return ProjectListResponse(
+        items=items,
+        totals={
+            "project_count": len(items),
+            **{key: total(key) for key in (
+                "original_budget", "approved_change_order_amount", "pending_change_order_amount",
+                "revised_budget", "actual_cost_to_date", "forecast_final_cost", "forecast_variance",
+            )},
+        },
+    )
+
+
+@app.get("/api/v1/projects/{project_id}", response_model=ProjectDetailResponse)
+def get_project(
+    project_id: str,
+    repository: ProjectRepository = Depends(get_project_repository),
+) -> ProjectDetailResponse:
+    try:
+        project = repository.get_project(project_id)
+        if project is None:
+            raise HTTPException(status_code=404, detail="Project not found")
+        return ProjectDetailResponse(
+            project=project,
+            change_orders_by_reason=repository.change_orders_by_reason(project_id),
+            recent_change_orders=repository.recent_change_orders(project_id),
+        )
+    except (RuntimeError, SQLAlchemyError):
+        raise _unavailable("project") from None
+
+
+@app.get("/api/v1/subcontractors/summary", response_model=SubcontractorSummaryResponse)
+def get_subcontractor_summary(
+    repository: ProjectRepository = Depends(get_project_repository),
+) -> SubcontractorSummaryResponse:
+    try:
+        return SubcontractorSummaryResponse(items=repository.subcontractor_summary())
+    except (RuntimeError, SQLAlchemyError):
+        raise _unavailable("subcontractor") from None

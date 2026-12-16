@@ -7,9 +7,9 @@ import { ActionCard, ProposeAction } from "@/components/actions";
 import { AIInvestigation } from "@/components/ai-investigation";
 import { Icon, Page, Panel, Pill, Skeleton, SyntheticTag } from "@/components/app-shell";
 import { RiskGauge, StackedBar, TrajectoryChart, earlyWarning } from "@/components/charts";
-import { getActionProposals, getWorkOrderInvestigation, getWorkOrderRisk, getWorkOrderTracking } from "@/lib/api";
-import type { ActionProposal, ActionType, WorkOrderInvestigationResponse, WorkOrderRiskResponse, WorkOrderTrackingResponse } from "@/lib/types";
-import { currency, humanize, lower, shortDate, signedPct } from "@/lib/format";
+import { getActionProposals, getWorkOrderChangeOrders, getWorkOrderInvestigation, getWorkOrderRisk, getWorkOrderTracking } from "@/lib/api";
+import type { ActionProposal, ActionType, ChangeOrder, WorkOrderInvestigationResponse, WorkOrderRiskResponse, WorkOrderTrackingResponse } from "@/lib/types";
+import { currency, currencyShort, humanize, lower, shortDate, signedPct } from "@/lib/format";
 import { rememberWorkOrder } from "@/lib/recent";
 import { colors } from "@/lib/tokens";
 
@@ -31,8 +31,10 @@ function signals(d: WorkOrderInvestigationResponse): Signal[] {
     { name: "Materials", value: d.materials.material_shortage_flag ? `${d.materials.shortage_line_count} of ${d.materials.material_line_count} lines short` : "No shortages", detail: d.materials.material_shortage_flag ? "Short material can stall crews on site and push up labor and equipment rental costs." : `${d.materials.material_line_count} material lines, all supplied.`, tone: d.materials.material_shortage_flag ? "concern" : "ok" },
     { name: "Crew hours", value: laborPct === null ? "No plan" : signedPct(laborPct), detail: `${Number(d.labor.actual_hours).toFixed(0)} hours booked against ${Number(d.labor.estimated_hours).toFixed(0)} planned.`, tone: laborPct !== null && laborPct > 0.15 ? "concern" : laborPct !== null && laborPct > 0.05 ? "watch" : "ok" },
     { name: "Crew experience", value: d.labor.experience_level ? humanize(d.labor.experience_level) : "Unknown", detail: `${d.labor.crew_name ?? "Unassigned crew"}.`, tone: d.labor.experience_level === "developing" ? "watch" : "ok" },
-    { name: "Job site / equipment history", value: `Equipment in ${d.asset.condition} condition`, detail: `${humanize(d.asset.asset_type)} scope. Equipment ${d.asset.asset_age_years ?? "unknown"} years old, ${d.asset.failure_count} past breakdowns, ${d.asset.incident_count} site incidents, ${humanize(d.asset.criticality).toLowerCase()} schedule criticality.`, tone: d.asset.condition === "poor" || d.asset.failure_count > 2 ? "watch" : "ok" },
+    { name: "Job site / equipment history", value: `Equipment in ${d.asset.condition} condition`, detail: `${d.location.job_site_name ? `${d.location.job_site_name}, ` : ""}${lower(d.asset.asset_type)} scope. Equipment ${d.asset.asset_age_years ?? "unknown"} years old, ${d.asset.failure_count} past breakdowns, ${d.asset.incident_count} site incidents, ${humanize(d.asset.criticality).toLowerCase()} schedule criticality.`, tone: d.asset.condition === "poor" || d.asset.failure_count > 2 ? "watch" : "ok" },
   ];
+  if (d.subcontractor) s.push({ name: "Subcontractor", value: humanize(d.subcontractor.contract_type), detail: `${d.subcontractor.subcontractor_name}, ${lower(d.subcontractor.trade)}.`, tone: d.subcontractor.contract_type === "time_and_materials" ? "watch" : "ok" });
+  if (d.change_orders && d.change_orders.change_order_count > 0) s.push({ name: "Change orders", value: `${currency(d.change_orders.approved_change_order_amount)} approved`, detail: `${d.change_orders.change_order_count} on record, ${d.change_orders.pending_change_order_count} pending. Budget revised to ${currency(d.change_orders.revised_budget)}.`, tone: d.change_orders.pending_change_order_count > 0 ? "watch" : "ok" });
   const order: Record<Tone, number> = { concern: 0, watch: 1, ok: 2 };
   return s.sort((a, b) => order[a.tone] - order[b.tone]);
 }
@@ -52,6 +54,7 @@ export default function WorkOrderDetailPage() {
   const [risk, setRisk] = useState<WorkOrderRiskResponse | null>(null);
   const [tracking, setTracking] = useState<WorkOrderTrackingResponse | null>(null);
   const [actions, setActions] = useState<ActionProposal[] | null>(null);
+  const [changeOrders, setChangeOrders] = useState<ChangeOrder[] | null>(null);
   const [missing, setMissing] = useState(false);
   const [riskSettled, setRiskSettled] = useState(false);
 
@@ -61,6 +64,7 @@ export default function WorkOrderDetailPage() {
     getWorkOrderRisk(workOrderId).then(setRisk).catch(() => undefined).finally(() => setRiskSettled(true));
     getWorkOrderTracking(workOrderId).then(setTracking).catch(() => setTracking({ work_order_id: workOrderId, points: [] }));
     getActionProposals(workOrderId).then(setActions).catch(() => setActions([]));
+    getWorkOrderChangeOrders(workOrderId).then(setChangeOrders).catch(() => setChangeOrders([]));
   }, [workOrderId]);
 
   if (missing) return <Page><BackLink /><div className="rounded-2xl border border-line bg-panel p-10 text-center"><p className="wide text-xl font-semibold text-fg">{workOrderId} didn&apos;t load</p><p className="mt-2 text-muted">Check the ID, or open one from the work-order list.</p><Link href="/work-orders" className="mt-4 inline-flex min-h-10 items-center rounded-lg bg-violet px-4 text-sm font-semibold text-ink">Browse work orders</Link></div></Page>;
@@ -84,7 +88,7 @@ export default function WorkOrderDetailPage() {
           <h1 className="wider text-3xl font-semibold tracking-tight text-fg sm:text-4xl">{workOrderId}</h1>
           {detail && <><Pill value={detail.work_order.status} /><Pill value={detail.work_order.priority}>{`${humanize(detail.work_order.priority)} priority`}</Pill></>}
         </div>
-        {detail ? <p className="mt-2 text-[15px] text-muted">{humanize(detail.work_order.work_type)} · {lower(detail.asset.asset_type)} scope · Job site {detail.location.location_id} ({humanize(detail.location.region)}) · {detail.labor.crew_name ?? "No crew"}</p> : <Skeleton className="mt-3 h-5 w-80 max-w-full" />}
+        {detail ? <p className="mt-2 text-[15px] text-muted">{humanize(detail.work_order.work_type)} · {lower(detail.asset.asset_type)} scope · {detail.project ? <Link href="/projects" className="text-fg/90 hover:text-violet">{detail.location.job_site_name ?? detail.project.project_name}</Link> : `Job site ${detail.location.job_site_name ?? detail.location.location_id}`} ({humanize(detail.location.region)}) · {detail.labor.crew_name ?? "No crew"}</p> : <Skeleton className="mt-3 h-5 w-80 max-w-full" />}
       </div>
       <SyntheticTag />
     </header>
@@ -130,6 +134,17 @@ export default function WorkOrderDetailPage() {
             { label: "Material", value: Number(detail.cost.material_cost), color: colors.ember },
             { label: "Other", value: Number(detail.cost.other_cost), color: colors.other },
           ]} /> : <Skeleton className="h-20 w-full" />}
+        </Panel>
+        <Panel title="Change orders" aside={detail?.change_orders ? `Budget ${currencyShort(detail.cost.estimated_cost)} → ${currencyShort(detail.change_orders.revised_budget)}` : undefined}>
+          {changeOrders === null ? <Skeleton className="h-16 w-full" />
+            : changeOrders.length === 0 ? <p className="text-sm text-muted">No change orders on this job.</p>
+            : <ul className="divide-y divide-line/70">{changeOrders.map(c => <li key={c.change_order_id} className="grid grid-cols-[1fr_auto] gap-x-3 py-2.5 text-sm first:pt-0 last:pb-0">
+              <span className="font-medium text-fg">{c.change_order_id} · {humanize(c.reason)}</span>
+              <span className="text-right font-semibold text-fg">{currency(c.amount)}</span>
+              <span className="text-muted">Submitted {shortDate(c.submitted_at)}{c.decided_at ? `, decided ${shortDate(c.decided_at)}` : ""}</span>
+              <span className={`text-right ${c.status === "approved" ? "text-mint" : c.status === "pending" ? "text-amber" : "text-faint"}`}>{humanize(c.status)}</span>
+            </li>)}</ul>}
+          {detail?.project && <p className="mt-3 text-xs text-faint">Part of <Link href="/projects" className="text-violet hover:underline">{detail.project.project_name}</Link> ({detail.project.project_id}).</p>}
         </Panel>
         <Panel title="AI investigation"><AIInvestigation workOrderId={workOrderId} compact /></Panel>
       </div>

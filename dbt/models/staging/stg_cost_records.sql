@@ -4,5 +4,6 @@ select
     trim(cost_type) as cost_type,
     amount,
     recorded_at,
-    nullif(trim(description), '') as description
+    nullif(trim(description), '') as description,
+    nullif(trim(subcontractor_id), '') as subcontractor_id
 from {{ source('raw', 'cost_records') }}

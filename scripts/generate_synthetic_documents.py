@@ -22,10 +22,10 @@ def read_rows(name: str) -> list[dict[str, str]]:
 
 def build_documents() -> list[dict[str, str | None]]:
     work_orders = read_rows("work_orders.csv")
-    assets = {row["asset_id"]: row for row in read_rows("assets.csv")}
-    sites = {row["location_id"]: row["area_code"] for row in read_rows("locations.csv")}
+    assets = {row["asset_id"]: row for row in read_rows("equipment.csv")}
+    sites = {row["location_id"]: row["area_code"] for row in read_rows("job_sites.csv")}
     incidents_by_work_order: dict[str, list[dict[str, str]]] = {}
-    for row in read_rows("incidents.csv"):
+    for row in read_rows("site_incidents.csv"):
         if row["work_order_id"]:
             incidents_by_work_order.setdefault(row["work_order_id"], []).append(row)
     material_rows = read_rows("work_order_materials.csv")

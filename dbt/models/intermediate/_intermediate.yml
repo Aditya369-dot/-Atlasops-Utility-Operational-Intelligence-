@@ -58,7 +58,7 @@ models:
       - name: shortage_line_count
         data_tests: [not_null]
 
-  - name: int_asset_history
+  - name: int_equipment_history
     columns:
       - name: asset_id
         data_tests:
@@ -66,7 +66,7 @@ models:
           - unique
           - relationships:
               arguments:
-                to: ref('stg_assets')
+                to: ref('stg_equipment')
                 field: asset_id
       - name: maintenance_event_count
         data_tests: [not_null]
