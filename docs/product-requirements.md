@@ -2,22 +2,22 @@
 
 ## 1. Customer
 
-Atlas Energy is a fictional industrial and utility operator managing assets, work orders, crews, materials, maintenance events, incidents, and costs. AtlasOps is a clean-room portfolio project; Atlas Energy and all associated operations and data are synthetic.
+The customer is a fictional general contractor running several construction job sites, with scope packages and equipment, work orders, field crews, materials, inspections, site incidents and delays, and job costs. AtlasOps is a clean-room portfolio project; the contractor and all associated job sites and data are synthetic.
 
 ## 2. Users
 
-- Operations analysts who investigate work-order performance and risk.
-- Maintenance supervisors who review findings and corrective actions.
-- Operations managers who monitor cost, labor, schedule, and risk outcomes.
+- Project controls analysts who investigate work-order cost performance and risk.
+- Site superintendents who review findings and rework.
+- Project managers who monitor cost, labor, schedule, and risk outcomes.
 - Authorized approvers who accept or reject simulated high-impact actions.
 
 ## 3. Current Workflow
 
 1. An analyst identifies a potentially high-cost or delayed work order from a report.
-2. The analyst manually gathers asset, labor, material, maintenance, incident, and cost records from disconnected systems.
+2. The analyst manually gathers scope, equipment, labor, material, inspection, site-incident, and cost records from disconnected systems.
 3. The analyst reviews structured records and unstructured notes for likely causes.
 4. The analyst summarizes findings and recommends follow-up work.
-5. A supervisor reviews the recommendation outside the investigation workflow.
+5. A superintendent reviews the recommendation outside the investigation workflow.
 
 ## 4. Pain Points
 
@@ -40,7 +40,7 @@ For synthetic work orders flagged by fictional cost-risk criteria, AtlasOps will
 ## 7. Functional Requirements
 
 - Accept a synthetic work-order identifier or a synthetic cost-risk alert as the investigation trigger.
-- Retrieve only relevant synthetic work-order, asset, labor, crew, material, maintenance, incident, cost, and note data.
+- Retrieve only relevant synthetic work-order, scope, equipment, labor, crew, material, inspection, site-incident, cost, and note data.
 - Select the appropriate retrieval or analysis tools for the investigation.
 - Compare estimated, committed, and actual fictional costs and identify material variances.
 - Identify likely overrun drivers, supporting evidence, conflicting evidence, and missing information.
@@ -77,7 +77,7 @@ Initial targets on a versioned synthetic evaluation set:
 ## 10. Constraints
 
 - All current and future project data must be synthetic.
-- No PG&E or other employer data, schemas, code, screenshots, internal business logic, confidential workflows, or proprietary utility logic may be used.
+- No current or former employer data, schemas, code, screenshots, internal business logic, confidential workflows, or proprietary logic may be used.
 - No real customer information may be used.
 - AtlasOps must be deployable independently of Palantir.
 - Palantir may be added later only as an optional provider or integration.
@@ -89,8 +89,8 @@ Initial targets on a versioned synthetic evaluation set:
 
 - Autonomous execution of operational actions.
 - Investigation of delay, labor, safety, incident, or other risk categories except where they provide evidence for a cost-overrun investigation.
-- Production integrations with utility, employer, customer, ERP, asset-management, scheduling, or field systems.
+- Production integrations with contractor, employer, customer, ERP, asset-management, scheduling, or field systems.
 - Palantir-specific deployment or required Palantir services.
 - Real-time control of assets, dispatch, crew scheduling, purchasing, or inventory.
 - Use of real operational or customer data.
-- Predictive maintenance, broad portfolio optimization, and automated model retraining.
+- Predictive equipment maintenance, broad portfolio optimization, and automated model retraining.

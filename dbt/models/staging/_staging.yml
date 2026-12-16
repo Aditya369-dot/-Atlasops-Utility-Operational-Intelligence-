@@ -30,7 +30,7 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: [operations_area, service_yard, facility]
+                values: [commercial, residential, industrial]
   - name: stg_assets
     columns:
       - name: asset_id
@@ -86,7 +86,7 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: [inspection, preventive, corrective, emergency]
+                values: [punch_list, base_scope, rework, change_order]
       - name: priority
         data_tests:
           - accepted_values:
@@ -120,12 +120,12 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: [component, hardware, conductor, consumable]
+                values: [concrete_masonry, steel_rebar, electrical_plumbing, lumber_drywall]
       - name: unit_of_measure
         data_tests:
           - accepted_values:
               arguments:
-                values: [each, meter, kit]
+                values: [cubic_yard, ton, linear_foot, sheet]
   - name: stg_work_order_materials
     columns:
       - name: work_order_id
@@ -156,7 +156,7 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: [inspection, service, repair]
+                values: [site_inspection, equipment_service, equipment_repair]
   - name: stg_incidents
     columns:
       - name: incident_id
@@ -177,7 +177,7 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: [equipment_issue, service_interruption, work_delay]
+                values: [equipment_breakdown, safety_incident, weather_delay, rfi_delay]
       - name: severity
         data_tests:
           - accepted_values:

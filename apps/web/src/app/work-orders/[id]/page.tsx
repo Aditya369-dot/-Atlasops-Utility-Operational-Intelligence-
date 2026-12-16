@@ -28,10 +28,10 @@ function signals(d: WorkOrderInvestigationResponse): Signal[] {
   const s: Signal[] = [
     { name: "Cost so far vs estimate", value: signedPct(variance), detail: `${currency(d.cost.actual_cost)} spent against a ${currency(d.cost.estimated_cost)} estimate.`, tone: variance > 0.15 ? "concern" : variance > 0 ? "watch" : "ok" },
     { name: "Committed spend", value: committedOver > 0 ? `${currency(committedOver)} over` : "Within estimate", detail: `${currency(d.cost.committed_cost)} committed, including orders not yet invoiced.`, tone: committedOver > 0 ? "concern" : "ok" },
-    { name: "Materials", value: d.materials.material_shortage_flag ? `${d.materials.shortage_line_count} of ${d.materials.material_line_count} lines short` : "No shortages", detail: d.materials.material_shortage_flag ? "Short material can stall crews and push up labor and rental costs." : `${d.materials.material_line_count} material lines, all supplied.`, tone: d.materials.material_shortage_flag ? "concern" : "ok" },
+    { name: "Materials", value: d.materials.material_shortage_flag ? `${d.materials.shortage_line_count} of ${d.materials.material_line_count} lines short` : "No shortages", detail: d.materials.material_shortage_flag ? "Short material can stall crews on site and push up labor and equipment rental costs." : `${d.materials.material_line_count} material lines, all supplied.`, tone: d.materials.material_shortage_flag ? "concern" : "ok" },
     { name: "Crew hours", value: laborPct === null ? "No plan" : signedPct(laborPct), detail: `${Number(d.labor.actual_hours).toFixed(0)} hours booked against ${Number(d.labor.estimated_hours).toFixed(0)} planned.`, tone: laborPct !== null && laborPct > 0.15 ? "concern" : laborPct !== null && laborPct > 0.05 ? "watch" : "ok" },
     { name: "Crew experience", value: d.labor.experience_level ? humanize(d.labor.experience_level) : "Unknown", detail: `${d.labor.crew_name ?? "Unassigned crew"}.`, tone: d.labor.experience_level === "developing" ? "watch" : "ok" },
-    { name: "Asset history", value: `${humanize(d.asset.condition)} condition`, detail: `${d.asset.asset_age_years ?? "Unknown"} years old, ${d.asset.failure_count} past failures, ${d.asset.incident_count} incidents, ${humanize(d.asset.criticality).toLowerCase()} criticality.`, tone: d.asset.condition === "poor" || d.asset.failure_count > 2 ? "watch" : "ok" },
+    { name: "Job site / equipment history", value: `Equipment in ${d.asset.condition} condition`, detail: `${humanize(d.asset.asset_type)} scope. Equipment ${d.asset.asset_age_years ?? "unknown"} years old, ${d.asset.failure_count} past breakdowns, ${d.asset.incident_count} site incidents, ${humanize(d.asset.criticality).toLowerCase()} schedule criticality.`, tone: d.asset.condition === "poor" || d.asset.failure_count > 2 ? "watch" : "ok" },
   ];
   const order: Record<Tone, number> = { concern: 0, watch: 1, ok: 2 };
   return s.sort((a, b) => order[a.tone] - order[b.tone]);
@@ -84,7 +84,7 @@ export default function WorkOrderDetailPage() {
           <h1 className="wider text-3xl font-semibold tracking-tight text-fg sm:text-4xl">{workOrderId}</h1>
           {detail && <><Pill value={detail.work_order.status} /><Pill value={detail.work_order.priority}>{`${humanize(detail.work_order.priority)} priority`}</Pill></>}
         </div>
-        {detail ? <p className="mt-2 text-[15px] text-muted">{humanize(detail.work_order.work_type)} work on {lower(detail.asset.asset_type)} {detail.asset.asset_id} · {humanize(detail.location.region)} region · {detail.labor.crew_name ?? "No crew"}</p> : <Skeleton className="mt-3 h-5 w-80 max-w-full" />}
+        {detail ? <p className="mt-2 text-[15px] text-muted">{humanize(detail.work_order.work_type)} · {lower(detail.asset.asset_type)} scope · Job site {detail.location.location_id} ({humanize(detail.location.region)}) · {detail.labor.crew_name ?? "No crew"}</p> : <Skeleton className="mt-3 h-5 w-80 max-w-full" />}
       </div>
       <SyntheticTag />
     </header>
@@ -125,7 +125,7 @@ export default function WorkOrderDetailPage() {
         <Panel title="Where the money went">
           {detail ? <StackedBar parts={[
             { label: "Labor", value: Number(detail.cost.labor_cost), color: colors.violet },
-            { label: "Contractor", value: Number(detail.cost.contractor_cost), color: colors.cyan },
+            { label: "Subcontractor", value: Number(detail.cost.contractor_cost), color: colors.cyan },
             { label: "Equipment", value: Number(detail.cost.equipment_cost), color: colors.amber },
             { label: "Material", value: Number(detail.cost.material_cost), color: colors.ember },
             { label: "Other", value: Number(detail.cost.other_cost), color: colors.other },

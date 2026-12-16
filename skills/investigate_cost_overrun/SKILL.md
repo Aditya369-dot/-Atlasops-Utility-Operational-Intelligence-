@@ -14,7 +14,7 @@ Collect the minimum necessary AtlasOps evidence and produce a concise, analyst-o
 3. Call `get_asset_history(asset_id)` only when asset context could explain the evidence. Inspect condition, age, failures, maintenance events, and incidents.
 4. Call `search_documents(query, work_order_id?, asset_id?)` once with a focused query derived from prior evidence. Filter by the work order and/or asset when practical. Use no more than three returned documents.
 
-Examples of focused queries include `material shortage delay`, `labor overrun emergency repair`, and `asset failure maintenance`.
+Examples of focused queries include `material shortage delay`, `labor overrun change-order rework`, and `equipment breakdown inspection`.
 
 ## Tool discipline
 

@@ -2,13 +2,13 @@
 
 Work-order tracking uses reproducible synthetic snapshots. Generate and load the data, run `python ml/score_work_order_snapshots.py`, then build dbt to populate `mart_work_order_tracking` for the read-only tracking API and charts.
 
-AtlasOps is a fictional industrial operations AI platform.
+AtlasOps is a cost-overrun early-warning demo for construction jobs: it tracks job costs, crew labor, materials and equipment on synthetic work orders across fictional job sites, flags work orders likely to run over budget, and keeps any follow-up action behind a human approval.
 
-All data will be synthetic, and no employer or proprietary data is used.
+All data is synthetic, and no employer or proprietary data is used.
 
 AtlasOps includes a REST API, governed read-only MCP tools, and reusable AI investigation skills.
 
-AtlasOps uses entirely synthetic operational data and does not contain employer or customer data.
+AtlasOps uses entirely synthetic construction job data and does not contain employer or customer data.
 
 ## Frontend
 

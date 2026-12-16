@@ -1,13 +1,13 @@
 location_id,region,area_code,location_type,active
-LOC-001,north,ATLAS-AREA-01,operations_area,true
-LOC-002,central,ATLAS-AREA-02,service_yard,true
-LOC-003,south,ATLAS-AREA-03,facility,true
-LOC-004,coastal,ATLAS-AREA-04,operations_area,true
-LOC-005,north,ATLAS-AREA-05,service_yard,true
-LOC-006,central,ATLAS-AREA-06,facility,true
-LOC-007,south,ATLAS-AREA-07,operations_area,true
-LOC-008,coastal,ATLAS-AREA-08,service_yard,true
-LOC-009,north,ATLAS-AREA-09,facility,true
-LOC-010,central,ATLAS-AREA-10,operations_area,true
-LOC-011,south,ATLAS-AREA-11,service_yard,true
-LOC-012,coastal,ATLAS-AREA-12,facility,false
+LOC-001,north,Riverbend Medical Office,commercial,true
+LOC-002,central,Harbor View Apartments,residential,true
+LOC-003,south,Northgate Distribution Center,industrial,true
+LOC-004,coastal,Lakeside Retail Plaza,commercial,true
+LOC-005,north,Mill Street Lofts,residential,true
+LOC-006,central,Westfield Logistics Hub,industrial,true
+LOC-007,south,Summit Lab Building,commercial,true
+LOC-008,coastal,Cedar Ridge Townhomes,residential,true
+LOC-009,north,Eastline Cold Storage,industrial,true
+LOC-010,central,Bayfront Hotel,commercial,true
+LOC-011,south,Oak Hollow Senior Living,residential,true
+LOC-012,coastal,Pine Valley Fabrication Shop,industrial,false

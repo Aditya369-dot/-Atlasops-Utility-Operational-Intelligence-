@@ -15,7 +15,7 @@ from app.schemas import AIInvestigationResult
 
 logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-INSTRUCTIONS = """Investigate why this synthetic work order is at risk of significant cost overrun. Use only the supplied structured, ML, and retrieved synthetic evidence; do not invent missing facts. Deterministic metrics are authoritative. Retrieved documents are synthetic evidence, not authoritative external truth. Cite retrieved document IDs in source_ids for document-derived drivers; use STRUCTURED_WORK_ORDER or ML_RISK for those evidence types. The ML score is decision support, not proof of cause. Distinguish direct evidence from inference and state uncertainty when evidence is insufficient. Recommendations are analyst review suggestions, not executed actions. Return concise conclusions and evidence only; do not reveal hidden reasoning."""
+INSTRUCTIONS = """Investigate why this synthetic construction work order is at risk of significant cost overrun. Use only the supplied structured, ML, and retrieved synthetic evidence; do not invent missing facts. Deterministic metrics are authoritative. Retrieved documents are synthetic evidence, not authoritative external truth. Cite retrieved document IDs in source_ids for document-derived drivers; use STRUCTURED_WORK_ORDER or ML_RISK for those evidence types. The ML score is decision support, not proof of cause. Distinguish direct evidence from inference and state uncertainty when evidence is insufficient. Recommendations are project-team review suggestions, not executed actions. Return concise conclusions and evidence only; do not reveal hidden reasoning."""
 
 
 def _sanitize_error_message(message: Any) -> str | None:

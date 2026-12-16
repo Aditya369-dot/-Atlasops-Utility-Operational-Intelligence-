@@ -10,7 +10,7 @@ import type { WorkOrderListResponse, WorkOrderQuery } from "@/lib/types";
 import { currency, humanize, lower, normalizeWorkOrderId, signedPct } from "@/lib/format";
 
 const statuses = ["in_progress", "scheduled", "planned", "completed", "cancelled"];
-const types = ["emergency", "corrective", "preventive", "inspection"];
+const types = ["change_order", "rework", "base_scope", "punch_list"];
 const sorts: [NonNullable<WorkOrderQuery["sortBy"]>, string][] = [["cost_variance_pct", "Most over budget"], ["actual_cost", "Highest spend"], ["estimated_cost", "Largest estimate"], ["work_order_id", "Work order ID"]];
 
 export default function WorkOrdersPage() {
@@ -44,7 +44,7 @@ export default function WorkOrdersPage() {
       <form onSubmit={onJump} className="flex min-w-0 items-center gap-2 rounded-lg border border-line bg-ink px-3 focus-within:border-violet lg:w-64">
         <Icon name="search" className="h-4 w-4 shrink-0 text-faint" />
         <label htmlFor="jump" className="sr-only">Go to work order</label>
-        <input id="jump" value={jump} onChange={e => { setJump(e.target.value); setJumpError(false); }} placeholder="Go to work order, e.g. 727" className="min-h-10 w-full bg-transparent text-sm text-fg placeholder:text-faint focus:outline-none" />
+        <input id="jump" value={jump} onChange={e => { setJump(e.target.value); setJumpError(false); }} placeholder="Go to work order, e.g. 1776" className="min-h-10 w-full bg-transparent text-sm text-fg placeholder:text-faint focus:outline-none" />
       </form>
       <div className="scrollbar-none -mx-1 flex gap-2 overflow-x-auto px-1">
         <Select label="Status" value={query.status} onChange={v => update({ status: v })} options={statuses} all="Any status" />
@@ -57,7 +57,7 @@ export default function WorkOrdersPage() {
         <select id="sort" value={query.sortBy} onChange={e => update({ sortBy: e.target.value as WorkOrderQuery["sortBy"], sortOrder: e.target.value === "work_order_id" ? "asc" : "desc" })} className="min-h-10 rounded-lg border border-line bg-ink px-3 text-sm text-fg">{sorts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
       </div>
     </div>
-    {jumpError && <p role="alert" className="-mt-2 mb-3 text-sm text-ember">Enter a work-order number like 727 or WO-000727.</p>}
+    {jumpError && <p role="alert" className="-mt-2 mb-3 text-sm text-ember">Enter a work-order number like 1776 or WO-001776.</p>}
 
     <div className="mb-3 flex items-center justify-between text-sm text-muted">
       <p>{data ? <><span className="font-semibold text-fg">{data.pagination.total_items.toLocaleString()}</span> work orders{filtersOn ? " match" : ""}</> : "Loading…"}</p>
@@ -75,7 +75,7 @@ export default function WorkOrdersPage() {
           <Link href={`/work-orders/${r.work_order_id}`} className="group grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 px-5 py-3.5 hover:bg-raised/60 md:grid-cols-[150px_minmax(0,1.3fr)_minmax(0,1.4fr)_110px_100px_24px] md:items-center md:gap-5">
             <div className="flex items-center gap-2"><span className="font-semibold text-fg">{r.work_order_id}</span>{r.significant_cost_overrun && <span className="h-1.5 w-1.5 rounded-full bg-ember" title="Flagged overrun" />}</div>
             <span className={`text-right font-semibold md:hidden ${Number(r.cost_variance_pct) > 0 ? "text-ember" : "text-mint"}`}>{signedPct(r.cost_variance_pct, 0)}</span>
-            <div className="col-span-2 min-w-0 text-sm md:col-span-1"><p className="truncate text-fg">{humanize(r.work_type)} · {lower(r.asset_type)}</p><p className="truncate text-xs text-faint">{r.crew_name ?? "No crew"}{r.material_shortage_flag ? " · material short" : ""}</p></div>
+            <div className="col-span-2 min-w-0 text-sm md:col-span-1"><p className="truncate text-fg">{humanize(r.work_type)} · {lower(r.asset_type)} scope</p><p className="truncate text-xs text-faint">{r.crew_name ?? "No crew"}{r.material_shortage_flag ? " · material short" : ""}</p></div>
             <div className="col-span-2 md:col-span-1"><VarianceBar estimate={Number(r.estimated_cost)} actual={Number(r.actual_cost)} scale={scale} /><p className="mt-1.5 text-xs text-faint">{currency(r.actual_cost)} of {currency(r.estimated_cost)}</p></div>
             <div className="hidden md:block"><Pill value={r.status} /></div>
             <span className={`hidden text-right font-semibold md:block ${Number(r.cost_variance_pct) > 0 ? "text-ember" : "text-mint"}`}>{signedPct(r.cost_variance_pct)}</span>

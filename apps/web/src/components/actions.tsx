@@ -8,7 +8,7 @@ import { dateTime } from "@/lib/format";
 import { Pill } from "./app-shell";
 
 export const actionPresets: Record<ActionType, { title: string; description: string; executable: boolean }> = {
-  supervisor_review: { title: "Escalate to field supervisor", description: "Ask the field supervisor to review scope and spend before more cost is committed.", executable: true },
+  supervisor_review: { title: "Escalate to superintendent", description: "Ask the site superintendent to review scope and spend before more cost is committed.", executable: true },
   review_material_shortage: { title: "Resolve material shortage", description: "Confirm the short material lines and source them before the crew is held up again.", executable: false },
   review_labor_booking: { title: "Check labor bookings", description: "Compare booked crew hours against the plan and correct any mis-booked time.", executable: false },
   validate_estimate: { title: "Re-validate the estimate", description: "Re-check the original estimate against actual scope and update the forecast.", executable: false },

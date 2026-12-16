@@ -8,7 +8,7 @@ export function AIDisabled({ compact = false }: { compact?: boolean }) {
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-cyan/30 bg-cyan/10 text-cyan"><Icon name="lock" /></span>
       <div>
         <p className="font-semibold text-fg">AI investigation is off in this public demo</p>
-        <p className="mt-1 text-sm leading-6 text-muted">In a full deployment, this reads the work order, its cost records and related maintenance documents, then writes a short summary of likely causes with a citation for every claim. It never acts on its own.</p>
+        <p className="mt-1 text-sm leading-6 text-muted">In a full deployment, this reads the work order, its cost records and related site notes and procedures, then writes a short summary of likely causes with a citation for every claim. It never acts on its own.</p>
       </div>
     </div>
     {!compact && <ol className="mt-4 grid gap-2 text-sm sm:grid-cols-3">

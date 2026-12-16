@@ -248,7 +248,7 @@ def list_work_orders(
         Query(alias="status"),
     ] = None,
     priority: Literal["low", "normal", "high", "urgent"] | None = None,
-    work_type: Literal["inspection", "preventive", "corrective", "emergency"] | None = None,
+    work_type: Literal["punch_list", "base_scope", "rework", "change_order"] | None = None,
     significant_cost_overrun: bool | None = None,
     material_shortage_flag: bool | None = None,
     asset_condition: Literal["good", "fair", "poor"] | None = None,

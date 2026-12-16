@@ -61,7 +61,7 @@ def test_retrieval_filters_metadata_and_caps_top_k() -> None:
 
     chunks = retriever.retrieve(
         work_order_id="WO-000004",
-        asset_id="AST-0001",
+        asset_id="EQP-0001",
         query="cost overrun labor",
         top_k=20,
     )
@@ -70,7 +70,7 @@ def test_retrieval_filters_metadata_and_caps_top_k() -> None:
     assert chunks[0].document_id == "DOC-0001"
     assert chunks[0].title == "Synthetic labor note"
     assert engine.captured["work_order_id"] == "WO-000004"
-    assert engine.captured["asset_id"] == "AST-0001"
+    assert engine.captured["asset_id"] == "EQP-0001"
     assert engine.captured["limit"] == MAX_TOP_K == 3
     assert "work_order_id = :work_order_id" in engine.captured["sql"]
     assert "asset_id = :asset_id" in engine.captured["sql"]
@@ -84,7 +84,7 @@ def test_retrieval_no_document_case() -> None:
 
     assert retriever.retrieve(
         work_order_id="WO-NONE",
-        asset_id="AST-NONE",
+        asset_id="EQP-NONE",
         query="no matching evidence",
     ) == []
 
@@ -115,7 +115,7 @@ def test_document_ingestion_builds_one_chunk_per_document(tmp_path: Path) -> Non
     corpus = tmp_path / "documents.jsonl"
     corpus.write_text(
         '{"document_id":"DOC-TEST","document_type":"work_order_note",'
-        '"work_order_id":"WO-TEST","asset_id":"AST-TEST",'
+        '"work_order_id":"WO-TEST","asset_id":"EQP-TEST",'
         '"title":"Synthetic test","text":"Short synthetic evidence."}\n',
         encoding="utf-8",
     )

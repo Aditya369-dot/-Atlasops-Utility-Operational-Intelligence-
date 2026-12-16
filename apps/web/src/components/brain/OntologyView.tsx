@@ -204,7 +204,7 @@ function LinkedCard({ link, object, children, onSelect, fade }: { link: string; 
 const kv = (k: string, v: ReactNode) => <p key={k} className="flex justify-between gap-3"><span>{k}</span><span className="text-right font-medium text-fg">{v}</span></p>;
 
 function Instance({ onSelect }: { onSelect: (s: Selection) => void }) {
-  const [id, setId] = useState("WO-000727"); const [draft, setDraft] = useState("WO-000727");
+  const [id, setId] = useState("WO-001776"); const [draft, setDraft] = useState("WO-001776");
   const [live, setLive] = useState<Live | null>(null); const [state, setState] = useState<"loading" | "ready" | "missing" | "error">("loading");
   useEffect(() => {
     let off = false;
@@ -227,10 +227,10 @@ function Instance({ onSelect }: { onSelect: (s: Selection) => void }) {
         <button className="min-h-10 rounded-lg border border-line px-3 text-sm font-medium text-fg hover:border-violet/60">Load</button>
       </form>
     </div>
-    <div className="mt-2 flex flex-wrap gap-2">{["WO-000727", "WO-003904", "WO-001776"].map(x => <button key={x} type="button" onClick={() => submit(x)} className={`min-h-8 rounded-full border px-3 font-mono text-xs ${id === x ? "border-violet text-fg" : "border-line text-muted hover:text-fg"}`}>{x}</button>)}</div>
+    <div className="mt-2 flex flex-wrap gap-2">{["WO-001776", "WO-003904", "WO-000727"].map(x => <button key={x} type="button" onClick={() => submit(x)} className={`min-h-8 rounded-full border px-3 font-mono text-xs ${id === x ? "border-violet text-fg" : "border-line text-muted hover:text-fg"}`}>{x}</button>)}</div>
 
     {state === "loading" && <div className="mt-5 grid gap-3 md:grid-cols-3" aria-busy><div className="skeleton h-40 md:col-span-3" /><div className="skeleton h-28" /><div className="skeleton h-28" /><div className="skeleton h-28" /></div>}
-    {state === "missing" && <p className="mt-5 text-sm text-muted">No work order with that id. Try a number like 727.</p>}
+    {state === "missing" && <p className="mt-5 text-sm text-muted">No work order with that id. Try a number like 1776.</p>}
     {state === "error" && <p role="alert" className="mt-5 rounded-xl border border-amber/30 bg-amber/10 px-4 py-3 text-sm text-fg">Couldn&apos;t reach the AtlasOps API just now, so there&apos;s no live object to show. The ontology above doesn&apos;t depend on it.</p>}
 
     {state === "ready" && live && d && <div className="mt-5">
@@ -249,10 +249,10 @@ function Instance({ onSelect }: { onSelect: (s: Selection) => void }) {
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <LinkedCard link="is assigned to (Crew → this)" object="crew" onSelect={onSelect}>{kv("crew_name", d.labor.crew_name ?? "Not assigned")}{kv("experience_level", d.labor.experience_level ? humanize(d.labor.experience_level) : "n/a")}</LinkedCard>
-        <LinkedCard link="is performed on" object="asset" onSelect={onSelect}>{kv("asset_id", d.asset.asset_id)}{kv("asset_type · condition", `${humanize(d.asset.asset_type)} · ${d.asset.condition}`)}{kv("criticality", d.asset.criticality)}{kv("failures · incidents", `${d.asset.failure_count} · ${d.asset.incident_count}`)}</LinkedCard>
+        <LinkedCard link="is performed on" object="asset" onSelect={onSelect}>{kv("asset_id", d.asset.asset_id)}{kv("scope (asset_type)", humanize(d.asset.asset_type))}{kv("equipment condition", d.asset.condition)}{kv("schedule criticality", d.asset.criticality)}{kv("breakdowns · site incidents", `${d.asset.failure_count} · ${d.asset.incident_count}`)}</LinkedCard>
         <LinkedCard link="is located at" object="location" onSelect={onSelect}>{kv("location_id", d.location.location_id)}{kv("region", humanize(d.location.region))}</LinkedCard>
         <LinkedCard link="consumes" object="material" onSelect={onSelect}>{kv("material lines", d.materials.material_line_count)}{kv("short lines", d.materials.shortage_line_count)}<p className="text-xs text-faint">The API gives counts, not the lines.</p></LinkedCard>
-        <LinkedCard link="incurs" object="cost_record" onSelect={onSelect}>{kv("labor", currency(d.cost.labor_cost))}{kv("material", currency(d.cost.material_cost))}{kv("contractor · equipment · other", currency(Number(d.cost.contractor_cost) + Number(d.cost.equipment_cost) + Number(d.cost.other_cost)))}{kv("all records", currency(d.cost.cost_record_total))}</LinkedCard>
+        <LinkedCard link="incurs" object="cost_record" onSelect={onSelect}>{kv("labor", currency(d.cost.labor_cost))}{kv("material", currency(d.cost.material_cost))}{kv("subcontractor · equipment · other", currency(Number(d.cost.contractor_cost) + Number(d.cost.equipment_cost) + Number(d.cost.other_cost)))}{kv("all records", currency(d.cost.cost_record_total))}</LinkedCard>
         <LinkedCard link="has (latest)" object="risk" onSelect={onSelect}>
           {live.risk ? <>{kv("predicted_overrun_probability", `${(live.risk.cost_overrun_probability * 100).toFixed(1)}%`)}{kv("predicted_risk_band", <span style={{ color: bandColor[live.risk.risk_band] }}>{live.risk.risk_band}</span>)}{kv("model", `${live.risk.model.model_type} ${live.risk.model.model_version}`)}</> : <p>No risk score available.</p>}
         </LinkedCard>
