@@ -1,4 +1,4 @@
-"""Generate the reproducible AtlasOps V1 synthetic document corpus."""
+"""Generate the reproducible AtlasOps V1 synthetic document corpus (fictional construction notes)."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ DATA_DIR = PROJECT_ROOT / "data" / "synthetic" / "v1"
 OUTPUT_DIR = PROJECT_ROOT / "data" / "documents" / "v1"
 OUTPUT_FILE = OUTPUT_DIR / "documents.jsonl"
 TARGET_WORK_ORDERS = {"WO-002176"}
+SCOPE_LABEL = {"sitework": "sitework", "concrete": "concrete", "structural_steel": "structural steel", "mep": "MEP", "finishes": "finishes"}
 
 
 def read_rows(name: str) -> list[dict[str, str]]:
@@ -22,6 +23,11 @@ def read_rows(name: str) -> list[dict[str, str]]:
 def build_documents() -> list[dict[str, str | None]]:
     work_orders = read_rows("work_orders.csv")
     assets = {row["asset_id"]: row for row in read_rows("assets.csv")}
+    sites = {row["location_id"]: row["area_code"] for row in read_rows("locations.csv")}
+    incidents_by_work_order: dict[str, list[dict[str, str]]] = {}
+    for row in read_rows("incidents.csv"):
+        if row["work_order_id"]:
+            incidents_by_work_order.setdefault(row["work_order_id"], []).append(row)
     material_rows = read_rows("work_order_materials.csv")
     shortages = {
         row["work_order_id"]
@@ -42,31 +48,40 @@ def build_documents() -> list[dict[str, str | None]]:
         asset = assets[work_order["asset_id"]]
         work_order_id = work_order["work_order_id"]
         asset_id = work_order["asset_id"]
+        site = sites.get(work_order["location_id"], "the job site")
+        scope = SCOPE_LABEL.get(asset["asset_type"], asset["asset_type"].replace("_", " "))
         labor_note = (
-            "Field closeout noted additional labor beyond the original estimate."
+            "The superintendent's closeout noted crew hours beyond the original estimate."
             if float(work_order["actual_hours"]) > float(work_order["estimated_hours"])
-            else "Field closeout noted labor remained within the original estimate."
+            else "The superintendent's closeout noted crew hours stayed within the original estimate."
         )
         material_note = (
-            "At assignment, at least one required material line had insufficient availability."
+            "When the crew was assigned, at least one material line was short on site."
             if work_order_id in shortages
-            else "No assignment-time material shortage was recorded for this work order."
+            else "No material shortage was recorded on site when the crew was assigned."
+        )
+        related = incidents_by_work_order.get(work_order_id, [])
+        incident_text = (
+            f"A {related[0]['incident_type'].replace('_', ' ')} was logged during this work. "
+            "The review did not establish it as the direct cause of the cost variance; further review is required."
+            if related
+            else "No site incident was logged against this work order. The review did not identify an incident-related cause of the cost variance."
         )
         entries = (
             (
                 "work_order_note",
-                f"Synthetic closeout note for {work_order_id}",
+                f"Synthetic closeout note for {work_order_id} at {site}",
                 f"{labor_note} {material_note}",
             ),
             (
                 "maintenance_note",
-                f"Synthetic asset condition note for {asset_id}",
-                f"Inspection context described the {asset['asset_type']} as {asset['condition']} condition with {asset['failure_count']} prior recorded failures.",
+                f"Synthetic equipment condition note for {asset_id}",
+                f"The equipment log for the {scope} scope at {site} recorded the assigned equipment in {asset['condition']} condition with {asset['failure_count']} prior breakdowns.",
             ),
             (
                 "incident_note",
-                f"Synthetic incident review for {work_order_id}",
-                "The review did not establish an incident as the direct cause of the recorded cost variance; further analyst review is required.",
+                f"Synthetic site incident review for {work_order_id}",
+                incident_text,
             ),
         )
         for document_type, title, text in entries:
@@ -83,13 +98,13 @@ def build_documents() -> list[dict[str, str | None]]:
         "Compare authoritative estimated and actual cost before attributing a cost overrun.",
         "Treat an ML probability as decision support and never as proof of a cause.",
         "Check labor variance when actual hours exceed the original estimate.",
-        "Check assignment-time material availability before inferring a material delay.",
-        "Distinguish an observed asset condition from an inferred execution difficulty.",
-        "Do not infer safety events when no incident evidence is supplied.",
-        "Recommendations are review suggestions and require analyst approval.",
-        "Use only evidence associated with the selected work order or asset.",
+        "Check on-site material availability at crew assignment before inferring a material delay.",
+        "Distinguish an observed equipment condition from an inferred execution difficulty.",
+        "Do not infer safety incidents when no incident evidence is supplied.",
+        "Recommendations are review suggestions and require project manager approval.",
+        "Use only evidence associated with the selected work order, job site or equipment.",
         "State uncertainty when records do not establish a direct operational cause.",
-        "Prefer concise evidence summaries over copying full operational notes.",
+        "Prefer concise evidence summaries over copying full site notes.",
         "Verify that cited synthetic document identifiers were retrieved for the investigation.",
         "Escalate missing evidence for human review instead of inventing an explanation.",
     )

@@ -38,7 +38,7 @@ export default function ApprovalsPage() {
   const onLookup = async (e: FormEvent) => {
     e.preventDefault();
     const id = normalizeWorkOrderId(lookup);
-    if (!id) { setLookupNote("Enter a work-order number like 727 or WO-000727."); return; }
+    if (!id) { setLookupNote("Enter a work-order number like 1776 or WO-001776."); return; }
     try {
       const found = await getActionProposals(id);
       setActions(cur => { const known = new Set((cur ?? []).map(a => a.action_id)); return [...found.filter(a => !known.has(a.action_id)), ...(cur ?? [])]; });

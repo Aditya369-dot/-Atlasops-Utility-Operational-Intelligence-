@@ -1,101 +1,101 @@
 material_id,material_name,material_category,unit_of_measure,active
-MAT-001,Synthetic Component 001,component,each,true
-MAT-002,Synthetic Hardware 002,hardware,kit,true
-MAT-003,Synthetic Conductor 003,conductor,meter,true
-MAT-004,Synthetic Consumable 004,consumable,each,true
-MAT-005,Synthetic Component 005,component,each,true
-MAT-006,Synthetic Hardware 006,hardware,kit,true
-MAT-007,Synthetic Conductor 007,conductor,meter,true
-MAT-008,Synthetic Consumable 008,consumable,each,true
-MAT-009,Synthetic Component 009,component,each,true
-MAT-010,Synthetic Hardware 010,hardware,kit,true
-MAT-011,Synthetic Conductor 011,conductor,meter,true
-MAT-012,Synthetic Consumable 012,consumable,each,true
-MAT-013,Synthetic Component 013,component,each,true
-MAT-014,Synthetic Hardware 014,hardware,kit,true
-MAT-015,Synthetic Conductor 015,conductor,meter,true
-MAT-016,Synthetic Consumable 016,consumable,each,true
-MAT-017,Synthetic Component 017,component,each,true
-MAT-018,Synthetic Hardware 018,hardware,kit,true
-MAT-019,Synthetic Conductor 019,conductor,meter,true
-MAT-020,Synthetic Consumable 020,consumable,each,true
-MAT-021,Synthetic Component 021,component,each,true
-MAT-022,Synthetic Hardware 022,hardware,kit,true
-MAT-023,Synthetic Conductor 023,conductor,meter,true
-MAT-024,Synthetic Consumable 024,consumable,each,true
-MAT-025,Synthetic Component 025,component,each,true
-MAT-026,Synthetic Hardware 026,hardware,kit,true
-MAT-027,Synthetic Conductor 027,conductor,meter,true
-MAT-028,Synthetic Consumable 028,consumable,each,true
-MAT-029,Synthetic Component 029,component,each,true
-MAT-030,Synthetic Hardware 030,hardware,kit,true
-MAT-031,Synthetic Conductor 031,conductor,meter,true
-MAT-032,Synthetic Consumable 032,consumable,each,true
-MAT-033,Synthetic Component 033,component,each,true
-MAT-034,Synthetic Hardware 034,hardware,kit,true
-MAT-035,Synthetic Conductor 035,conductor,meter,true
-MAT-036,Synthetic Consumable 036,consumable,each,true
-MAT-037,Synthetic Component 037,component,each,true
-MAT-038,Synthetic Hardware 038,hardware,kit,true
-MAT-039,Synthetic Conductor 039,conductor,meter,true
-MAT-040,Synthetic Consumable 040,consumable,each,true
-MAT-041,Synthetic Component 041,component,each,true
-MAT-042,Synthetic Hardware 042,hardware,kit,true
-MAT-043,Synthetic Conductor 043,conductor,meter,true
-MAT-044,Synthetic Consumable 044,consumable,each,true
-MAT-045,Synthetic Component 045,component,each,true
-MAT-046,Synthetic Hardware 046,hardware,kit,true
-MAT-047,Synthetic Conductor 047,conductor,meter,true
-MAT-048,Synthetic Consumable 048,consumable,each,true
-MAT-049,Synthetic Component 049,component,each,true
-MAT-050,Synthetic Hardware 050,hardware,kit,true
-MAT-051,Synthetic Conductor 051,conductor,meter,true
-MAT-052,Synthetic Consumable 052,consumable,each,true
-MAT-053,Synthetic Component 053,component,each,true
-MAT-054,Synthetic Hardware 054,hardware,kit,true
-MAT-055,Synthetic Conductor 055,conductor,meter,true
-MAT-056,Synthetic Consumable 056,consumable,each,true
-MAT-057,Synthetic Component 057,component,each,true
-MAT-058,Synthetic Hardware 058,hardware,kit,true
-MAT-059,Synthetic Conductor 059,conductor,meter,true
-MAT-060,Synthetic Consumable 060,consumable,each,true
-MAT-061,Synthetic Component 061,component,each,true
-MAT-062,Synthetic Hardware 062,hardware,kit,true
-MAT-063,Synthetic Conductor 063,conductor,meter,true
-MAT-064,Synthetic Consumable 064,consumable,each,true
-MAT-065,Synthetic Component 065,component,each,true
-MAT-066,Synthetic Hardware 066,hardware,kit,true
-MAT-067,Synthetic Conductor 067,conductor,meter,true
-MAT-068,Synthetic Consumable 068,consumable,each,true
-MAT-069,Synthetic Component 069,component,each,true
-MAT-070,Synthetic Hardware 070,hardware,kit,true
-MAT-071,Synthetic Conductor 071,conductor,meter,true
-MAT-072,Synthetic Consumable 072,consumable,each,true
-MAT-073,Synthetic Component 073,component,each,true
-MAT-074,Synthetic Hardware 074,hardware,kit,true
-MAT-075,Synthetic Conductor 075,conductor,meter,true
-MAT-076,Synthetic Consumable 076,consumable,each,true
-MAT-077,Synthetic Component 077,component,each,true
-MAT-078,Synthetic Hardware 078,hardware,kit,true
-MAT-079,Synthetic Conductor 079,conductor,meter,true
-MAT-080,Synthetic Consumable 080,consumable,each,true
-MAT-081,Synthetic Component 081,component,each,true
-MAT-082,Synthetic Hardware 082,hardware,kit,true
-MAT-083,Synthetic Conductor 083,conductor,meter,true
-MAT-084,Synthetic Consumable 084,consumable,each,true
-MAT-085,Synthetic Component 085,component,each,true
-MAT-086,Synthetic Hardware 086,hardware,kit,true
-MAT-087,Synthetic Conductor 087,conductor,meter,true
-MAT-088,Synthetic Consumable 088,consumable,each,true
-MAT-089,Synthetic Component 089,component,each,true
-MAT-090,Synthetic Hardware 090,hardware,kit,true
-MAT-091,Synthetic Conductor 091,conductor,meter,true
-MAT-092,Synthetic Consumable 092,consumable,each,true
-MAT-093,Synthetic Component 093,component,each,true
-MAT-094,Synthetic Hardware 094,hardware,kit,true
-MAT-095,Synthetic Conductor 095,conductor,meter,true
-MAT-096,Synthetic Consumable 096,consumable,each,true
-MAT-097,Synthetic Component 097,component,each,false
-MAT-098,Synthetic Hardware 098,hardware,kit,false
-MAT-099,Synthetic Conductor 099,conductor,meter,false
-MAT-100,Synthetic Consumable 100,consumable,each,false
+MAT-001,Ready-mix concrete 4000 psi (synthetic 001),concrete_masonry,cubic_yard,true
+MAT-002,Rebar #4 (synthetic 002),steel_rebar,ton,true
+MAT-003,EMT conduit 3/4 in (synthetic 003),electrical_plumbing,linear_foot,true
+MAT-004,Drywall 5/8 in Type X (synthetic 004),lumber_drywall,sheet,true
+MAT-005,Ready-mix concrete 5000 psi (synthetic 005),concrete_masonry,cubic_yard,true
+MAT-006,Rebar #5 (synthetic 006),steel_rebar,ton,true
+MAT-007,PVC conduit 2 in (synthetic 007),electrical_plumbing,linear_foot,true
+MAT-008,Plywood sheathing 3/4 in (synthetic 008),lumber_drywall,sheet,true
+MAT-009,CMU block 8 in (synthetic 009),concrete_masonry,cubic_yard,true
+MAT-010,Wide-flange beam W12 (synthetic 010),steel_rebar,ton,true
+MAT-011,Copper pipe 1 in (synthetic 011),electrical_plumbing,linear_foot,true
+MAT-012,OSB subfloor (synthetic 012),lumber_drywall,sheet,true
+MAT-013,Masonry grout (synthetic 013),concrete_masonry,cubic_yard,true
+MAT-014,HSS column 6x6 (synthetic 014),steel_rebar,ton,true
+MAT-015,PEX tubing 3/4 in (synthetic 015),electrical_plumbing,linear_foot,true
+MAT-016,Cement board 1/2 in (synthetic 016),lumber_drywall,sheet,true
+MAT-017,Precast curb section (synthetic 017),concrete_masonry,cubic_yard,true
+MAT-018,Steel deck 1.5 in (synthetic 018),steel_rebar,ton,true
+MAT-019,Cast iron drain 4 in (synthetic 019),electrical_plumbing,linear_foot,true
+MAT-020,Acoustic ceiling panel (synthetic 020),lumber_drywall,sheet,true
+MAT-021,Shotcrete mix (synthetic 021),concrete_masonry,cubic_yard,true
+MAT-022,Anchor bolt set (synthetic 022),steel_rebar,ton,true
+MAT-023,Fire sprinkler pipe 1 in (synthetic 023),electrical_plumbing,linear_foot,true
+MAT-024,Fiberglass insulation batt (synthetic 024),lumber_drywall,sheet,true
+MAT-025,Ready-mix concrete 4000 psi (synthetic 025),concrete_masonry,cubic_yard,true
+MAT-026,Rebar #4 (synthetic 026),steel_rebar,ton,true
+MAT-027,EMT conduit 3/4 in (synthetic 027),electrical_plumbing,linear_foot,true
+MAT-028,Drywall 5/8 in Type X (synthetic 028),lumber_drywall,sheet,true
+MAT-029,Ready-mix concrete 5000 psi (synthetic 029),concrete_masonry,cubic_yard,true
+MAT-030,Rebar #5 (synthetic 030),steel_rebar,ton,true
+MAT-031,PVC conduit 2 in (synthetic 031),electrical_plumbing,linear_foot,true
+MAT-032,Plywood sheathing 3/4 in (synthetic 032),lumber_drywall,sheet,true
+MAT-033,CMU block 8 in (synthetic 033),concrete_masonry,cubic_yard,true
+MAT-034,Wide-flange beam W12 (synthetic 034),steel_rebar,ton,true
+MAT-035,Copper pipe 1 in (synthetic 035),electrical_plumbing,linear_foot,true
+MAT-036,OSB subfloor (synthetic 036),lumber_drywall,sheet,true
+MAT-037,Masonry grout (synthetic 037),concrete_masonry,cubic_yard,true
+MAT-038,HSS column 6x6 (synthetic 038),steel_rebar,ton,true
+MAT-039,PEX tubing 3/4 in (synthetic 039),electrical_plumbing,linear_foot,true
+MAT-040,Cement board 1/2 in (synthetic 040),lumber_drywall,sheet,true
+MAT-041,Precast curb section (synthetic 041),concrete_masonry,cubic_yard,true
+MAT-042,Steel deck 1.5 in (synthetic 042),steel_rebar,ton,true
+MAT-043,Cast iron drain 4 in (synthetic 043),electrical_plumbing,linear_foot,true
+MAT-044,Acoustic ceiling panel (synthetic 044),lumber_drywall,sheet,true
+MAT-045,Shotcrete mix (synthetic 045),concrete_masonry,cubic_yard,true
+MAT-046,Anchor bolt set (synthetic 046),steel_rebar,ton,true
+MAT-047,Fire sprinkler pipe 1 in (synthetic 047),electrical_plumbing,linear_foot,true
+MAT-048,Fiberglass insulation batt (synthetic 048),lumber_drywall,sheet,true
+MAT-049,Ready-mix concrete 4000 psi (synthetic 049),concrete_masonry,cubic_yard,true
+MAT-050,Rebar #4 (synthetic 050),steel_rebar,ton,true
+MAT-051,EMT conduit 3/4 in (synthetic 051),electrical_plumbing,linear_foot,true
+MAT-052,Drywall 5/8 in Type X (synthetic 052),lumber_drywall,sheet,true
+MAT-053,Ready-mix concrete 5000 psi (synthetic 053),concrete_masonry,cubic_yard,true
+MAT-054,Rebar #5 (synthetic 054),steel_rebar,ton,true
+MAT-055,PVC conduit 2 in (synthetic 055),electrical_plumbing,linear_foot,true
+MAT-056,Plywood sheathing 3/4 in (synthetic 056),lumber_drywall,sheet,true
+MAT-057,CMU block 8 in (synthetic 057),concrete_masonry,cubic_yard,true
+MAT-058,Wide-flange beam W12 (synthetic 058),steel_rebar,ton,true
+MAT-059,Copper pipe 1 in (synthetic 059),electrical_plumbing,linear_foot,true
+MAT-060,OSB subfloor (synthetic 060),lumber_drywall,sheet,true
+MAT-061,Masonry grout (synthetic 061),concrete_masonry,cubic_yard,true
+MAT-062,HSS column 6x6 (synthetic 062),steel_rebar,ton,true
+MAT-063,PEX tubing 3/4 in (synthetic 063),electrical_plumbing,linear_foot,true
+MAT-064,Cement board 1/2 in (synthetic 064),lumber_drywall,sheet,true
+MAT-065,Precast curb section (synthetic 065),concrete_masonry,cubic_yard,true
+MAT-066,Steel deck 1.5 in (synthetic 066),steel_rebar,ton,true
+MAT-067,Cast iron drain 4 in (synthetic 067),electrical_plumbing,linear_foot,true
+MAT-068,Acoustic ceiling panel (synthetic 068),lumber_drywall,sheet,true
+MAT-069,Shotcrete mix (synthetic 069),concrete_masonry,cubic_yard,true
+MAT-070,Anchor bolt set (synthetic 070),steel_rebar,ton,true
+MAT-071,Fire sprinkler pipe 1 in (synthetic 071),electrical_plumbing,linear_foot,true
+MAT-072,Fiberglass insulation batt (synthetic 072),lumber_drywall,sheet,true
+MAT-073,Ready-mix concrete 4000 psi (synthetic 073),concrete_masonry,cubic_yard,true
+MAT-074,Rebar #4 (synthetic 074),steel_rebar,ton,true
+MAT-075,EMT conduit 3/4 in (synthetic 075),electrical_plumbing,linear_foot,true
+MAT-076,Drywall 5/8 in Type X (synthetic 076),lumber_drywall,sheet,true
+MAT-077,Ready-mix concrete 5000 psi (synthetic 077),concrete_masonry,cubic_yard,true
+MAT-078,Rebar #5 (synthetic 078),steel_rebar,ton,true
+MAT-079,PVC conduit 2 in (synthetic 079),electrical_plumbing,linear_foot,true
+MAT-080,Plywood sheathing 3/4 in (synthetic 080),lumber_drywall,sheet,true
+MAT-081,CMU block 8 in (synthetic 081),concrete_masonry,cubic_yard,true
+MAT-082,Wide-flange beam W12 (synthetic 082),steel_rebar,ton,true
+MAT-083,Copper pipe 1 in (synthetic 083),electrical_plumbing,linear_foot,true
+MAT-084,OSB subfloor (synthetic 084),lumber_drywall,sheet,true
+MAT-085,Masonry grout (synthetic 085),concrete_masonry,cubic_yard,true
+MAT-086,HSS column 6x6 (synthetic 086),steel_rebar,ton,true
+MAT-087,PEX tubing 3/4 in (synthetic 087),electrical_plumbing,linear_foot,true
+MAT-088,Cement board 1/2 in (synthetic 088),lumber_drywall,sheet,true
+MAT-089,Precast curb section (synthetic 089),concrete_masonry,cubic_yard,true
+MAT-090,Steel deck 1.5 in (synthetic 090),steel_rebar,ton,true
+MAT-091,Cast iron drain 4 in (synthetic 091),electrical_plumbing,linear_foot,true
+MAT-092,Acoustic ceiling panel (synthetic 092),lumber_drywall,sheet,true
+MAT-093,Shotcrete mix (synthetic 093),concrete_masonry,cubic_yard,true
+MAT-094,Anchor bolt set (synthetic 094),steel_rebar,ton,true
+MAT-095,Fire sprinkler pipe 1 in (synthetic 095),electrical_plumbing,linear_foot,true
+MAT-096,Fiberglass insulation batt (synthetic 096),lumber_drywall,sheet,true
+MAT-097,Ready-mix concrete 4000 psi (synthetic 097),concrete_masonry,cubic_yard,false
+MAT-098,Rebar #4 (synthetic 098),steel_rebar,ton,false
+MAT-099,EMT conduit 3/4 in (synthetic 099),electrical_plumbing,linear_foot,false
+MAT-100,Drywall 5/8 in Type X (synthetic 100),lumber_drywall,sheet,false

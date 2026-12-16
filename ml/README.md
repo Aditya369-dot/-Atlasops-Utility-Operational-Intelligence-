@@ -3,7 +3,7 @@
 This offline training pipeline predicts the synthetic `significant_cost_overrun`
 target from `staging.mart_work_order_investigation` in PostgreSQL.
 
-Features are limited to pre-outcome work, asset, crew, estimate, and assignment-time
+Features are limited to pre-outcome work, scope/equipment (asset), crew, estimate, and assignment-time
 material context: work type, priority, asset type, condition, criticality, failure
 and history counts, asset age, crew experience, estimated hours and cost, and
 material line/shortage indicators. `committed_cost` is excluded because the
@@ -30,9 +30,10 @@ evaluation and selected model; recorded results are generated from synthetic dat
 ## V1 evaluation
 
 The majority-class baseline accuracy is 0.7290. On the same 1,000-row test set,
-logistic regression achieved accuracy 0.6910, precision 0.4520, recall 0.6605,
-F1 0.5367, and ROC-AUC 0.7446. Random forest achieved accuracy 0.6760,
-precision 0.4339, recall 0.6421, F1 0.5179, and ROC-AUC 0.7314.
+logistic regression achieved accuracy 0.6940, precision 0.4555, recall 0.6605,
+F1 0.5392, and ROC-AUC 0.7455. Random forest achieved accuracy 0.6890,
+precision 0.4492, recall 0.6531, F1 0.5323, and ROC-AUC 0.7376. (Retrained on
+the construction version of the synthetic data; same features, same seed.)
 
 Logistic regression is the selected V1 model because it provides better ROC-AUC,
 positive-class recall, and precision here while remaining simpler to interpret.

@@ -1,4 +1,9 @@
-"""Generate the reproducible, entirely fictional AtlasOps V1 source dataset."""
+"""Generate the reproducible, entirely fictional AtlasOps V1 source dataset.
+
+AtlasOps models a fictional general contractor: job sites, scope packages with the
+equipment assigned to them, field crews, construction materials, inspections and
+site incidents. Every record is synthetic.
+"""
 
 from __future__ import annotations
 
@@ -17,6 +22,27 @@ REFERENCE_DATE = datetime(2026, 1, 1, 12, 0, 0)
 
 COUNTS = {"locations": 12, "assets": 500, "crews": 40, "work_orders": 5_000, "materials": 100}
 REGIONS = ("north", "central", "south", "coastal")
+# Fictional job sites. Order matters: index i gets location type (i - 1) % 3 of
+# (commercial, residential, industrial).
+JOB_SITES = (
+    "Riverbend Medical Office", "Harbor View Apartments", "Northgate Distribution Center",
+    "Lakeside Retail Plaza", "Mill Street Lofts", "Westfield Logistics Hub",
+    "Summit Lab Building", "Cedar Ridge Townhomes", "Eastline Cold Storage",
+    "Bayfront Hotel", "Oak Hollow Senior Living", "Pine Valley Fabrication Shop",
+)
+# Scope packages on a job site. Each "asset" row is a scope package with the
+# equipment assigned to it; condition, age and breakdowns describe that equipment.
+SCOPES = ("sitework", "concrete", "structural_steel", "mep", "finishes")
+SCOPE_LABEL = {"sitework": "sitework", "concrete": "concrete", "structural_steel": "structural steel", "mep": "MEP", "finishes": "finishes"}
+EQUIPMENT_AGE_SCALE = 0.5  # equipment ages land between 0 and ~20 years
+WORK_TYPES = ("punch_list", "base_scope", "rework", "change_order")
+WORK_TYPE_PHRASE = {"punch_list": "punch-list work", "base_scope": "base-scope work", "rework": "rework", "change_order": "change-order work"}
+MATERIAL_CATALOG = {
+    "concrete_masonry": ("cubic_yard", ("Ready-mix concrete 4000 psi", "Ready-mix concrete 5000 psi", "CMU block 8 in", "Masonry grout", "Precast curb section", "Shotcrete mix")),
+    "steel_rebar": ("ton", ("Rebar #4", "Rebar #5", "Wide-flange beam W12", "HSS column 6x6", "Steel deck 1.5 in", "Anchor bolt set")),
+    "electrical_plumbing": ("linear_foot", ("EMT conduit 3/4 in", "PVC conduit 2 in", "Copper pipe 1 in", "PEX tubing 3/4 in", "Cast iron drain 4 in", "Fire sprinkler pipe 1 in")),
+    "lumber_drywall": ("sheet", ("Drywall 5/8 in Type X", "Plywood sheathing 3/4 in", "OSB subfloor", "Cement board 1/2 in", "Acoustic ceiling panel", "Fiberglass insulation batt")),
+}
 
 
 def weighted_choice(rng: random.Random, choices: tuple[str, ...], weights: tuple[float, ...]) -> str:
@@ -39,12 +65,12 @@ def money(value: float) -> str:
 
 
 def generate_locations() -> list[dict[str, object]]:
-    location_types = ("operations_area", "service_yard", "facility")
+    location_types = ("commercial", "residential", "industrial")
     return [
         {
             "location_id": f"LOC-{index:03d}",
             "region": REGIONS[(index - 1) % len(REGIONS)],
-            "area_code": f"ATLAS-AREA-{index:02d}",
+            "area_code": JOB_SITES[index - 1],
             "location_type": location_types[(index - 1) % len(location_types)],
             "active": "true" if index != 12 else "false",
         }
@@ -52,11 +78,19 @@ def generate_locations() -> list[dict[str, object]]:
     ]
 
 
+def to_equipment_timeline(moment: datetime) -> datetime:
+    """Map a moment on the original draw range onto the compressed equipment timeline."""
+    return REFERENCE_DATE - (REFERENCE_DATE - moment) * EQUIPMENT_AGE_SCALE
+
+
 def generate_assets(rng: random.Random, locations: list[dict[str, object]]) -> list[dict[str, object]]:
     assets = []
     for index in range(1, COUNTS["assets"] + 1):
         install_date = date(1985, 1, 1) + timedelta(days=rng.randint(0, 37 * 365))
         age = (REFERENCE_DATE.date() - install_date).days / 365.25
+        # Same random draws as before; the published in-service date is compressed so
+        # equipment ages read like a contractor fleet (0-20 years).
+        in_service = REFERENCE_DATE.date() - timedelta(days=round((REFERENCE_DATE.date() - install_date).days * EQUIPMENT_AGE_SCALE))
         poor_probability = min(0.08 + age * 0.012, 0.48)
         fair_probability = min(0.25 + age * 0.006, 0.48)
         roll = rng.random()
@@ -65,15 +99,12 @@ def generate_assets(rng: random.Random, locations: list[dict[str, object]]) -> l
         failure_count = max(0, round(rng.gauss(failure_rate, 1.2)))
         assets.append(
             {
-                "asset_id": f"AST-{index:06d}",
+                "asset_id": f"EQP-{index:06d}",
                 "location_id": rng.choice(locations)["location_id"],
-                "asset_type": weighted_choice(
-                    rng,
-                    ("transformer", "switch", "pole", "substation_equipment"),
-                    (25, 25, 35, 15),
-                ),
-                "manufacturer": rng.choice(("Atlas Fabrication", "Northstar Works", "Meridian Industrial", "")),
-                "install_date": iso(install_date),
+                "asset_type": weighted_choice(rng, SCOPES, (20, 25, 15, 25, 15)),
+                "manufacturer": rng.choice(("Keystone Equipment Rental", "Summit Fleet Services", "Company-owned fleet", "")),
+                "install_date": iso(in_service),
+                "_install_date": iso(install_date),
                 "condition": condition,
                 "criticality": weighted_choice(rng, ("low", "medium", "high"), (25, 50, 25)),
                 "failure_count": failure_count,
@@ -87,7 +118,7 @@ def generate_crews() -> list[dict[str, object]]:
     return [
         {
             "crew_id": f"CRW-{index:03d}",
-            "crew_name": f"Atlas Team {index:02d}",
+            "crew_name": f"Field Crew {index:02d}",
             "region": REGIONS[(index - 1) % len(REGIONS)],
             "experience_level": levels[(index - 1) % len(levels)],
             "active": "false" if index in (39, 40) else "true",
@@ -97,17 +128,18 @@ def generate_crews() -> list[dict[str, object]]:
 
 
 def generate_materials(rng: random.Random) -> list[dict[str, object]]:
-    categories = ("component", "hardware", "conductor", "consumable")
-    units = {"component": "each", "hardware": "kit", "conductor": "meter", "consumable": "each"}
+    categories = tuple(MATERIAL_CATALOG)
     materials = []
     for index in range(1, COUNTS["materials"] + 1):
         category = categories[(index - 1) % len(categories)]
+        unit, names = MATERIAL_CATALOG[category]
+        name = names[((index - 1) // len(categories)) % len(names)]
         materials.append(
             {
                 "material_id": f"MAT-{index:03d}",
-                "material_name": f"Synthetic {category.title()} {index:03d}",
+                "material_name": f"{name} (synthetic {index:03d})",
                 "material_category": category,
-                "unit_of_measure": units[category],
+                "unit_of_measure": unit,
                 "active": "false" if index > 96 else "true",
                 "_base_cost": round(rng.uniform(8, 950), 2),
             }
@@ -128,13 +160,13 @@ def cost_records_for_work_order(
         return [], next_id
 
     categories = ["labor", "material", "other"]
-    if work_type in ("corrective", "emergency") or rng.random() < 0.20:
+    if work_type in ("rework", "change_order") or rng.random() < 0.20:
         categories.append("contractor")
-    if work_type == "emergency" or rng.random() < 0.16:
+    if work_type == "change_order" or rng.random() < 0.16:
         categories.append("equipment")
 
     base_weights = {"labor": 0.42, "material": 0.30, "contractor": 0.13, "equipment": 0.10, "other": 0.05}
-    if work_type == "emergency":
+    if work_type == "change_order":
         base_weights.update({"labor": 0.31, "material": 0.22, "contractor": 0.25, "equipment": 0.17})
     weights = [max(0.01, base_weights[category] * rng.uniform(0.7, 1.3)) for category in categories]
     total_weight = sum(weights)
@@ -167,14 +199,14 @@ def generate_work_orders(
     cost_records = []
     work_order_materials = []
     next_cost_id = 1
-    work_type_cost = {"inspection": 0.65, "preventive": 0.9, "corrective": 1.25, "emergency": 1.75}
-    hour_base = {"inspection": 10, "preventive": 22, "corrective": 38, "emergency": 52}
+    work_type_cost = {"punch_list": 0.65, "base_scope": 0.9, "rework": 1.25, "change_order": 1.75}
+    hour_base = {"punch_list": 10, "base_scope": 22, "rework": 38, "change_order": 52}
 
     for index in range(1, COUNTS["work_orders"] + 1):
         work_order_id = f"WO-{index:06d}"
         asset = rng.choice(assets)
         crew = rng.choice(crews)
-        work_type = weighted_choice(rng, ("inspection", "preventive", "corrective", "emergency"), (24, 31, 35, 10))
+        work_type = weighted_choice(rng, ("punch_list", "base_scope", "rework", "change_order"), (24, 31, 35, 10))
         status = weighted_choice(rng, ("planned", "scheduled", "in_progress", "completed", "cancelled"), (6, 7, 10, 72, 5))
         priority = weighted_choice(rng, ("low", "normal", "high", "urgent"), (12, 50, 28, 10))
         created_at = random_datetime(rng, datetime(2023, 1, 1), datetime(2025, 10, 15))
@@ -187,7 +219,7 @@ def generate_work_orders(
         labor_factor = 1.0
         labor_factor += {"developing": 0.10, "experienced": 0.02, "expert": -0.04}[crew["experience_level"]]
         labor_factor += {"good": -0.02, "fair": 0.05, "poor": 0.13}[asset["condition"]]
-        labor_factor += {"inspection": -0.02, "preventive": 0.0, "corrective": 0.08, "emergency": 0.17}[work_type]
+        labor_factor += {"punch_list": -0.02, "base_scope": 0.0, "rework": 0.08, "change_order": 0.17}[work_type]
         labor_factor += rng.gauss(0, 0.18)
         full_actual_hours = max(0.5, estimated_hours * labor_factor)
         progress = {"planned": 0.0, "scheduled": rng.uniform(0.0, 0.12), "in_progress": rng.uniform(0.25, 0.8), "completed": 1.0, "cancelled": rng.uniform(0.0, 0.18)}[status]
@@ -197,8 +229,8 @@ def generate_work_orders(
         material_estimate = 0.0
         shortage = False
         for material in selected_materials:
-            required = rng.randint(1, 12) if material["unit_of_measure"] != "meter" else rng.randint(10, 150)
-            has_shortage = rng.random() < (0.24 if work_type == "emergency" else 0.14)
+            required = rng.randint(1, 12) if material["unit_of_measure"] != "linear_foot" else rng.randint(10, 150)
+            has_shortage = rng.random() < (0.24 if work_type == "change_order" else 0.14)
             available = rng.randint(0, required - 1) if has_shortage else rng.randint(required, max(required, round(required * 1.5)))
             shortage = shortage or has_shortage
             used = round(required * (progress if status != "completed" else rng.uniform(0.85, 1.15)), 2)
@@ -218,7 +250,7 @@ def generate_work_orders(
         criticality_factor = {"low": 0.85, "medium": 1.0, "high": 1.28}[asset["criticality"]]
         estimated_cost = max(250.0, (estimated_hours * rng.uniform(75, 125) + material_estimate) * work_type_cost[work_type] * criticality_factor)
         cost_factor = 1.0
-        cost_factor += {"inspection": -0.06, "preventive": 0.0, "corrective": 0.12, "emergency": 0.28}[work_type]
+        cost_factor += {"punch_list": -0.06, "base_scope": 0.0, "rework": 0.12, "change_order": 0.28}[work_type]
         cost_factor += {"developing": 0.07, "experienced": 0.01, "expert": -0.03}[crew["experience_level"]]
         cost_factor += {"good": -0.02, "fair": 0.04, "poor": 0.11}[asset["condition"]]
         cost_factor += 0.13 if shortage else 0.0
@@ -251,7 +283,7 @@ def generate_work_orders(
                 "estimated_cost": money(estimated_cost),
                 "committed_cost": money(committed_cost),
                 "actual_cost": money(actual_cost),
-                "description": f"Synthetic {work_type} work on {asset['asset_type']}",
+                "description": f"Synthetic {WORK_TYPE_PHRASE[work_type]} · {SCOPE_LABEL[str(asset['asset_type'])]} scope",
             }
         )
     return work_orders, cost_records, work_order_materials
@@ -262,17 +294,17 @@ def generate_maintenance_events(rng: random.Random, assets: list[dict[str, objec
     for asset in assets:
         base = {"good": 1.2, "fair": 2.5, "poor": 4.2}[asset["condition"]]
         count = max(0, round(rng.gauss(base + int(asset["failure_count"]) * 0.25, 1.2)))
-        start = datetime.fromisoformat(str(asset["install_date"]))
+        start = datetime.fromisoformat(str(asset["_install_date"]))
         for _ in range(count):
-            occurred_at = random_datetime(rng, start, REFERENCE_DATE)
+            occurred_at = to_equipment_timeline(random_datetime(rng, start, REFERENCE_DATE))
             records.append(
                 {
                     "maintenance_event_id": f"MNT-{len(records) + 1:06d}",
                     "asset_id": asset["asset_id"],
-                    "event_type": weighted_choice(rng, ("inspection", "service", "repair"), (35, 35, 30)),
+                    "event_type": (event_type := weighted_choice(rng, ("site_inspection", "equipment_service", "equipment_repair"), (35, 35, 30))),
                     "occurred_at": iso(occurred_at),
                     "duration_hours": f"{max(0.5, rng.gauss(7, 4)):.2f}",
-                    "description": "Synthetic prior maintenance activity",
+                    "description": {"site_inspection": "Synthetic site safety and quality inspection", "equipment_service": "Synthetic scheduled equipment service", "equipment_repair": "Synthetic equipment repair after a breakdown"}[event_type],
                 }
             )
     return records
@@ -291,25 +323,27 @@ def generate_incidents(
         count = rng.randint(1, 3) if rng.random() < probability else 0
         for _ in range(count):
             related = rng.choice(work_orders_by_asset[str(asset["asset_id"])]) if rng.random() < 0.60 else None
-            start = datetime.fromisoformat(str(asset["install_date"]))
+            start = datetime.fromisoformat(str(asset["_install_date"]))
             end = REFERENCE_DATE
             if related:
                 start = datetime.fromisoformat(str(related["created_at"]))
                 end = datetime.fromisoformat(str(related["completed_at"])) if related["completed_at"] else REFERENCE_DATE
             occurred_at = random_datetime(rng, start, end)
+            if not related:
+                occurred_at = to_equipment_timeline(occurred_at)
             resolved_at = None if rng.random() < 0.12 else min(REFERENCE_DATE, occurred_at + timedelta(hours=rng.randint(2, 240)))
             records.append(
                 {
                     "incident_id": f"INC-{len(records) + 1:06d}",
                     "asset_id": asset["asset_id"],
                     "work_order_id": related["work_order_id"] if related else "",
-                    "incident_type": weighted_choice(
-                        rng, ("equipment_issue", "service_interruption", "work_delay"), (45, 20, 35)
-                    ),
+                    "incident_type": (incident_type := weighted_choice(
+                        rng, ("equipment_breakdown", "safety_incident", "weather_delay", "rfi_delay"), (35, 20, 20, 25)
+                    )),
                     "severity": weighted_choice(rng, ("low", "medium", "high"), (50, 38, 12)),
                     "occurred_at": iso(occurred_at),
                     "resolved_at": iso(resolved_at),
-                    "description": "Fictional non-sensitive operational incident",
+                    "description": {"equipment_breakdown": "Synthetic equipment breakdown on site", "safety_incident": "Synthetic minor safety incident, reported and reviewed", "weather_delay": "Synthetic weather delay on site work", "rfi_delay": "Synthetic delay while waiting on an RFI answer"}[incident_type],
                 }
             )
     return records
@@ -353,7 +387,7 @@ def generate_work_order_snapshots(
         final_committed = float(work_order["committed_cost"])
         estimate_cost = float(work_order["estimated_cost"])
         estimate_hours = float(work_order["estimated_hours"])
-        emergency = work_order["work_type"] == "emergency"
+        emergency = work_order["work_type"] == "change_order"
         prior_progress = prior_cost = prior_hours = prior_committed = 0.0
         shortage_start = rng.uniform(0.2, 0.75) if work_order_id in shortages else 2.0
         for index, snapshot_at in enumerate(dates):
@@ -526,7 +560,7 @@ def write_csv(name: str, rows: list[dict[str, object]]) -> None:
     if not public_rows:
         raise ValueError(f"Cannot write empty dataset: {name}")
     with (OUTPUT_DIR / f"{name}.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(public_rows[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(public_rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(public_rows)
 

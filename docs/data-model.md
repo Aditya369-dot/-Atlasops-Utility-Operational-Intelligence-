@@ -15,7 +15,7 @@ This model supports the synthetic V1 use case: investigating work orders at risk
 | `asset_id` | identifier | Yes | References an existing `Asset` |
 | `crew_id` | identifier | No | References an existing `Crew` when assigned |
 | `location_id` | identifier | Yes | References an existing `Location` |
-| `work_type` | controlled text | Yes | `inspection`, `preventive`, `corrective`, or `emergency` |
+| `work_type` | controlled text | Yes | `punch_list`, `base_scope`, `rework`, or `change_order` |
 | `priority` | controlled text | Yes | `low`, `normal`, `high`, or `urgent` |
 | `status` | controlled text | Yes | `planned`, `scheduled`, `in_progress`, `completed`, or `cancelled` |
 | `created_at` | timestamp | Yes | Not after `completed_at` |
@@ -39,15 +39,15 @@ Snapshots store status, completion percentage, the fixed estimate, cumulative co
 
 ### Asset
 
-**Purpose:** Represents a generic synthetic operational asset.  
+**Purpose:** Represents a synthetic scope package on a construction job, with the equipment assigned to it (the table keeps its original `asset` name).  
 **Primary key:** `asset_id`
 
 | Field | Type | Required | Constraints |
 |---|---|---:|---|
 | `asset_id` | identifier | Yes | Unique and immutable |
 | `location_id` | identifier | Yes | References an existing `Location` |
-| `asset_type` | controlled text | Yes | `transformer`, `switch`, `pole`, or `substation_equipment` |
-| `manufacturer` | text | No | Fictional manufacturer only |
+| `asset_type` | controlled text | Yes | `sitework`, `concrete`, `structural_steel`, `mep`, or `finishes` |
+| `manufacturer` | text | No | Fictional equipment rental company or company-owned fleet |
 | `install_date` | date | No | Not in the future |
 | `condition` | controlled text | Yes | `good`, `fair`, or `poor` |
 | `criticality` | controlled text | Yes | `low`, `medium`, or `high` |
@@ -95,8 +95,8 @@ A cost record belongs to exactly one work order. Cost records provide investigat
 |---|---|---:|---|
 | `material_id` | identifier | Yes | Unique and immutable |
 | `material_name` | text | Yes | Fictional generic name |
-| `material_category` | controlled text | Yes | `component`, `hardware`, `conductor`, or `consumable` |
-| `unit_of_measure` | controlled text | Yes | `each`, `meter`, or `kit` |
+| `material_category` | controlled text | Yes | `concrete_masonry`, `steel_rebar`, `electrical_plumbing`, or `lumber_drywall` |
+| `unit_of_measure` | controlled text | Yes | `cubic_yard`, `ton`, `linear_foot`, or `sheet` |
 | `active` | boolean | Yes | Indicates availability for new requirements |
 
 A material may relate to many work orders through `WorkOrderMaterial`.
@@ -119,23 +119,23 @@ Each work-order/material pair is unique. This entity resolves the many-to-many r
 
 ### MaintenanceEvent
 
-**Purpose:** Represents prior synthetic maintenance activity for an asset.  
+**Purpose:** Represents prior synthetic site inspections and equipment service for a scope package.  
 **Primary key:** `maintenance_event_id`
 
 | Field | Type | Required | Constraints |
 |---|---|---:|---|
 | `maintenance_event_id` | identifier | Yes | Unique and immutable |
 | `asset_id` | identifier | Yes | References an existing `Asset` |
-| `event_type` | controlled text | Yes | `inspection`, `service`, or `repair` |
+| `event_type` | controlled text | Yes | `site_inspection`, `equipment_service`, or `equipment_repair` |
 | `occurred_at` | timestamp | Yes | Not in the future |
 | `duration_hours` | decimal | No | Greater than or equal to zero |
-| `description` | text | Yes | Synthetic maintenance summary |
+| `description` | text | Yes | Synthetic inspection or service summary |
 
 A maintenance event belongs to exactly one asset. V1 does not model maintenance tasks or parts separately.
 
 ### Incident
 
-**Purpose:** Represents a non-sensitive synthetic operational incident related to an asset and optionally a work order.  
+**Purpose:** Represents a non-sensitive synthetic site incident or delay related to an asset and optionally a work order.  
 **Primary key:** `incident_id`
 
 | Field | Type | Required | Constraints |
@@ -143,7 +143,7 @@ A maintenance event belongs to exactly one asset. V1 does not model maintenance 
 | `incident_id` | identifier | Yes | Unique and immutable |
 | `asset_id` | identifier | Yes | References an existing `Asset` |
 | `work_order_id` | identifier | No | References an existing `WorkOrder` when related |
-| `incident_type` | controlled text | Yes | `equipment_issue`, `service_interruption`, or `work_delay` |
+| `incident_type` | controlled text | Yes | `equipment_breakdown`, `safety_incident`, `weather_delay`, or `rfi_delay` |
 | `severity` | controlled text | Yes | `low`, `medium`, or `high` |
 | `occurred_at` | timestamp | Yes | Valid synthetic event time |
 | `resolved_at` | timestamp | No | Not before `occurred_at` |
@@ -153,15 +153,15 @@ An incident belongs to one asset and may relate to one work order. An asset and 
 
 ### Location
 
-**Purpose:** Represents a fictional operating area or facility identifier without real addresses, coordinates, facilities, or customer locations.  
+**Purpose:** Represents a fictional construction job site without real addresses, coordinates, facilities, or customer locations.  
 **Primary key:** `location_id`
 
 | Field | Type | Required | Constraints |
 |---|---|---:|---|
 | `location_id` | identifier | Yes | Unique and immutable |
 | `region` | controlled text | Yes | `north`, `central`, `south`, or `coastal` |
-| `area_code` | text | Yes | Unique fictional area identifier |
-| `location_type` | controlled text | Yes | `operations_area`, `service_yard`, or `facility` |
+| `area_code` | text | Yes | Unique fictional job-site name |
+| `location_type` | controlled text | Yes | `commercial`, `residential`, or `industrial` |
 | `active` | boolean | Yes | Indicates current fictional use |
 
 A location has many assets and work orders.

@@ -8,7 +8,7 @@ import { countWorkOrders, getWorkOrderRisk, getWorkOrders, getWorkOrderSummary }
 import type { WorkOrderListItem, WorkOrderRiskResponse, WorkOrderSummaryResponse } from "@/lib/types";
 import { currency, humanize, lower, pct, signedPct } from "@/lib/format";
 
-const workTypes = ["emergency", "corrective", "preventive", "inspection"] as const;
+const workTypes = ["change_order", "rework", "base_scope", "punch_list"] as const;
 
 export default function OverviewPage() {
   const [summary, setSummary] = useState<WorkOrderSummaryResponse | null>(null);
@@ -39,7 +39,7 @@ export default function OverviewPage() {
   return <Page>
     {error && <ErrorNote>Some numbers didn&apos;t load from the AtlasOps API. Refresh the page to try again.</ErrorNote>}
     <section className="mb-8">
-      <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted"><span>Utility field work · cost-overrun early warning</span><SyntheticTag /></div>
+      <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted"><span>Construction job costs · cost-overrun early warning</span><SyntheticTag /></div>
       {triage
         ? <h1 className="wider max-w-5xl text-balance text-[32px] font-semibold leading-[1.05] tracking-tight text-fg sm:text-5xl">{triage.length} active {triage.length === 1 ? "job is" : "jobs are"} running over budget</h1>
         : <Skeleton className="h-12 w-full max-w-2xl" />}
@@ -59,7 +59,7 @@ export default function OverviewPage() {
             <Link href={`/work-orders/${item.work_order_id}`} className="group grid gap-3 px-5 py-4 transition-colors hover:bg-raised/60 md:grid-cols-[1.3fr_1.6fr_90px_120px_28px] md:items-center md:gap-6">
               <div className="min-w-0">
                 <div className="flex items-center gap-2"><span className="font-semibold text-fg">{item.work_order_id}</span>{(item.priority === "urgent" || item.priority === "high") && <Pill value={item.priority} />}{i === 0 && <span className="text-xs text-violet">Start here</span>}</div>
-                <p className="mt-0.5 truncate text-sm text-muted">{humanize(item.work_type)} work on {lower(item.asset_type)} · {item.crew_name}</p>
+                <p className="mt-0.5 truncate text-sm text-muted">{humanize(item.work_type)} · {lower(item.asset_type)} scope · {item.crew_name}</p>
               </div>
               <div>
                 <VarianceBar estimate={Number(item.estimated_cost)} actual={Number(item.actual_cost)} scale={scale} />
@@ -76,7 +76,7 @@ export default function OverviewPage() {
 
     <section aria-label="Portfolio at a glance" className="mb-6 grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-panel sm:grid-cols-3 lg:grid-cols-5">
       {[
-        ["Work orders tracked", summary?.total_work_orders.toLocaleString(), "Across all regions"],
+        ["Work orders tracked", summary?.total_work_orders.toLocaleString(), "Across all job sites"],
         ["In progress", active?.toLocaleString(), "Being worked now"],
         ["Jobs flagged for overrun", summary?.significant_overrun_count.toLocaleString(), summary ? `${pct(summary.significant_overrun_pct)} of all jobs, all time` : undefined],
         ["Average cost variance", summary ? signedPct(summary.average_cost_variance_pct) : undefined, "Negative means under estimate"],
@@ -96,9 +96,9 @@ export default function OverviewPage() {
       <Panel title="How a flagged job gets handled">
         <ol className="space-y-4">
           {[
-            ["Detect", "The risk model scores every open job from its cost, crew, asset and material history.", "text-cyan"],
+            ["Detect", "The risk model scores every open job from its cost, crew, equipment and material history.", "text-cyan"],
             ["Explain", "The work-order page shows the cost curve, when the model raised the flag, and the facts behind it.", "text-cyan"],
-            ["Propose", "An operator proposes one of four actions, like escalating to the field supervisor.", "text-violet"],
+            ["Propose", "A project manager proposes one of four actions, like escalating to the superintendent.", "text-violet"],
             ["Approve", "A second person approves or rejects it. Every step lands in an audit trail, and execution is simulated.", "text-mint"],
           ].map(([step, text, tone], i) => <li key={step} className="grid grid-cols-[28px_1fr] gap-3">
             <span className={`wide grid h-7 w-7 place-items-center rounded-full border border-line text-sm font-semibold ${tone}`}>{i + 1}</span>

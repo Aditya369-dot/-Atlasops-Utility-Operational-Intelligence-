@@ -13,7 +13,7 @@ export default function SettingsPage() {
     ["Application", "Serves the API and this interface.", ready.core_app === "available", ready.core_app === "available" ? "Running" : "Unavailable"],
     ["Database", "Postgres with 5,000 synthetic work orders and their snapshots.", ready.database === "ok", ready.database === "ok" ? "Connected" : "Unavailable"],
     ["Risk model", "Scores each job's chance of a significant overrun.", ready.ml === "ok", ready.ml === "ok" ? "Loaded" : "Unavailable"],
-    ["Document search", "Finds maintenance documents for the AI investigator.", ready.rag === "ok", ready.rag === "ok" ? "Ready" : "Off in demo"],
+    ["Document search", "Finds site notes and procedures for the AI investigator.", ready.rag === "ok", ready.rag === "ok" ? "Ready" : "Off in demo"],
     ["AI investigator", "Writes cited explanations on request.", ready.ai_configured, ready.ai_configured ? "Configured" : "Off in demo"],
   ] : [];
   return <Page>

@@ -84,12 +84,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       </nav>
       <div className="hidden space-y-3 p-4 lg:block">
         <SystemStatus ready={ready} />
-        <p className="px-1 text-[11px] leading-4 text-faint">All work orders, crews and costs here are synthetic. No customer or employer data.</p>
+        <p className="px-1 text-[11px] leading-4 text-faint">All job sites, work orders, crews and costs here are synthetic. No customer or employer data.</p>
       </div>
     </aside>
     <div id="main" className="min-w-0">
       {children}
-      <footer className="mx-auto max-w-[1240px] px-4 pb-8 pt-4 text-xs text-faint sm:px-6 lg:px-8">AtlasOps demo · synthetic utility work-order data · actions are simulated and never write to an outside system.</footer>
+      <footer className="mx-auto max-w-[1240px] px-4 pb-8 pt-4 text-xs text-faint sm:px-6 lg:px-8">AtlasOps demo · synthetic construction job data · actions are simulated and never write to an outside system.</footer>
     </div>
   </div>;
 }

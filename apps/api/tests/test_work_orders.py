@@ -18,10 +18,10 @@ from app.services.work_orders import get_work_order_service
 RECORD = WorkOrderInvestigationResponse(
     work_order={
         "work_order_id": "WO-000004",
-        "work_type": "emergency",
+        "work_type": "change_order",
         "priority": "urgent",
         "status": "completed",
-        "description": "Synthetic emergency repair",
+        "description": "Synthetic change-order rework",
     },
     cost={
         "estimated_cost": Decimal("100.00"),
@@ -45,8 +45,8 @@ RECORD = WorkOrderInvestigationResponse(
         "shortage_line_count": 1,
     },
     asset={
-        "asset_id": "AST-0001",
-        "asset_type": "transformer",
+        "asset_id": "EQP-0001",
+        "asset_type": "structural_steel",
         "condition": "fair",
         "criticality": "high",
         "failure_count": 1,
@@ -67,7 +67,7 @@ class FakeWorkOrderService:
         return RECORD if work_order_id == "WO-000004" else None
 
     def get_asset_history(self, asset_id: str) -> AssetEvidence | None:
-        return RECORD.asset if asset_id == "AST-0001" else None
+        return RECORD.asset if asset_id == "EQP-0001" else None
 
     def list_work_orders(self, **kwargs) -> WorkOrderListResponse:
         self.last_list_call = kwargs
@@ -76,11 +76,11 @@ class FakeWorkOrderService:
         return WorkOrderListResponse(
             items=[{
                 "work_order_id": "WO-000004",
-                "work_type": "emergency",
+                "work_type": "change_order",
                 "priority": "urgent",
                 "status": "completed",
-                "asset_id": "AST-0001",
-                "asset_type": "transformer",
+                "asset_id": "EQP-0001",
+                "asset_type": "structural_steel",
                 "condition": "fair",
                 "crew_name": "Atlas Crew 01",
                 "experience_level": "experienced",

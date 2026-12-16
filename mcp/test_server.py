@@ -37,11 +37,11 @@ class FakeService:
         })
 
     def get_asset_history(self, asset_id):
-        if asset_id != "AST-TEST":
+        if asset_id != "EQP-TEST":
             return None
         return Dumpable({
             "asset_id": asset_id,
-            "asset_type": "transformer",
+            "asset_type": "structural_steel",
             "condition": "fair",
             "criticality": "high",
             "asset_age_years": 12,
@@ -91,24 +91,24 @@ def test_get_work_order_risk_contract() -> None:
 
 
 def test_get_asset_history_is_compact() -> None:
-    result = MODULE.get_asset_history("AST-TEST")
-    assert result["asset_id"] == "AST-TEST"
+    result = MODULE.get_asset_history("EQP-TEST")
+    assert result["asset_id"] == "EQP-TEST"
     assert set(result) == {
         "asset_id", "asset_type", "condition", "criticality",
         "asset_age_years", "failure_count", "maintenance_event_count",
         "incident_count",
     }
     with pytest.raises(MODULE.AtlasOpsToolError, match="Asset not found"):
-        MODULE.get_asset_history("AST-MISSING")
+        MODULE.get_asset_history("EQP-MISSING")
 
 
 def test_search_documents_caps_results_and_filters_metadata(services) -> None:
     results = MODULE.search_documents(
-        "labor variance", work_order_id="WO-TEST", asset_id="AST-TEST"
+        "labor variance", work_order_id="WO-TEST", asset_id="EQP-TEST"
     )
     assert len(results) == 3
     assert services.parameters["work_order_id"] == "WO-TEST"
-    assert services.parameters["asset_id"] == "AST-TEST"
+    assert services.parameters["asset_id"] == "EQP-TEST"
     assert services.parameters["top_k"] == 3
     assert all(len(result["excerpt"]) <= 240 for result in results)
 

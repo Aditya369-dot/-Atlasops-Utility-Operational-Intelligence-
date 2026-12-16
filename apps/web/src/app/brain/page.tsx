@@ -11,7 +11,7 @@ import { clusters, type BrainEdge, type BrainNode, type Cluster } from "@/lib/br
 import { parseWorkbook, readFileText, samplePath, type ParsedSheet } from "@/lib/brain/importers";
 
 const repo = "https://github.com/Aditya369-dot/-Atlasops-Utility-Operational-Intelligence-/blob/main/";
-const examples = ["What counts as an overrun?", "Where does the risk score come from?", "Who approves a crew change?", "What is a material shortage?"];
+const examples = ["What counts as an overrun?", "Where does the risk score come from?", "Who approves a supervisor review?", "What is a material shortage?"];
 const SAMPLE_BOOK = "crew_timesheets.xlsx";
 const SAMPLE_SOP = "sop-material-shortage-escalation.md";
 const baseBoost = new Map(baseNodes.map(n => [n.id, n]));
@@ -185,7 +185,7 @@ export default function BrainPage() {
   return <Page>
     <PageHeader title="Business brain" description={view === "model"
       ? "Everything AtlasOps knows, in one map: the tables, the rules that define a bad job, the risk model and the notes behind them. Drag it, click anything, or add your own spreadsheet and see where it plugs in."
-      : "The same system seen as a business would describe it: work orders, crews and assets, how they relate, and the actions people are allowed to take."}>
+      : "The same system seen as a business would describe it: job sites, work orders, crews and scope packages, how they relate, and the actions people are allowed to take."}>
       <SyntheticTag />
     </PageHeader>
     <div role="tablist" aria-label="Business brain views" className="mb-4 inline-flex rounded-xl border border-line bg-panel p-1">

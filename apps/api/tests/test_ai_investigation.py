@@ -62,7 +62,7 @@ def test_ai_observability_logs_safe_metadata(caplog) -> None:
     logged = caplog.text.lower()
     assert "database_url" not in logged
     assert "api_key" not in logged
-    assert "synthetic emergency repair" not in logged
+    assert "synthetic change-order rework" not in logged
 
 
 def test_ai_observability_logs_safe_failure_category(caplog) -> None:
@@ -146,7 +146,7 @@ def test_service_passes_at_most_three_retrieved_chunks() -> None:
     response = service.get_ai_investigation("WO-000004")
 
     assert retriever.parameters["work_order_id"] == "WO-000004"
-    assert retriever.parameters["asset_id"] == "AST-0001"
+    assert retriever.parameters["asset_id"] == "EQP-0001"
     assert retriever.parameters["top_k"] == 3
     assert provider.evidence["retrieved_documents"] == [{
         "id": "DOC-TEST",

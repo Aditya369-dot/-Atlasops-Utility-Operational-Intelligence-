@@ -8,15 +8,15 @@ import type { WorkOrderListItem, WorkOrderQuery, WorkOrderSummaryResponse } from
 import { currencyShort, humanize, lower, pct, signedPct } from "@/lib/format";
 
 const metrics = [
-  ["ROC-AUC", "0.742", "How well the model ranks jobs that overran above jobs that didn't. 0.5 is a coin flip, 1.0 is perfect.", 0.7416],
-  ["Precision", "0.582", "Of the jobs it flagged, the share that really overran.", 0.582],
-  ["Recall", "0.599", "Of the jobs that really overran, the share it caught.", 0.5986],
-  ["Brier score", "0.200", "Average error of its probabilities. Lower is better.", 1 - 0.2003],
+  ["ROC-AUC", "0.742", "How well the model ranks jobs that overran above jobs that didn't. 0.5 is a coin flip, 1.0 is perfect.", 0.7421],
+  ["Precision", "0.578", "Of the jobs it flagged, the share that really overran.", 0.5784],
+  ["Recall", "0.605", "Of the jobs that really overran, the share it caught.", 0.6048],
+  ["Brier score", "0.201", "Average error of its probabilities. Lower is better.", 1 - 0.2008],
 ] as const;
 type Factor = { name: string; withLabel: string; withoutLabel: string; with: Omit<WorkOrderQuery, "page" | "pageSize">; without: Omit<WorkOrderQuery, "page" | "pageSize"> };
 const factors: Factor[] = [
   { name: "Material shortage", withLabel: "Short on material", withoutLabel: "Fully supplied", with: { materialShortageFlag: "true" }, without: { materialShortageFlag: "false" } },
-  { name: "Asset condition", withLabel: "Poor condition", withoutLabel: "Good condition", with: { assetCondition: "poor" }, without: { assetCondition: "good" } },
+  { name: "Equipment condition", withLabel: "Poor equipment", withoutLabel: "Good equipment", with: { assetCondition: "poor" }, without: { assetCondition: "good" } },
   { name: "Crew experience", withLabel: "Developing crew", withoutLabel: "Expert crew", with: { crewExperience: "developing" }, without: { crewExperience: "expert" } },
 ];
 type FactorRow = { name: string; withLabel: string; withoutLabel: string; a: number; b: number; aNote: string; bNote: string };
@@ -66,7 +66,7 @@ export default function AnalyticsPage() {
     <Panel title="Largest overruns on record" bodyClass="p-0">
       <ul className="divide-y divide-line/70">{top ? top.map(r => <li key={r.work_order_id}><Link href={`/work-orders/${r.work_order_id}`} className="grid grid-cols-[110px_1fr_70px] items-center gap-4 px-5 py-3 text-sm hover:bg-raised/60 sm:grid-cols-[120px_1fr_1.2fr_80px]">
         <span className="font-semibold text-fg">{r.work_order_id}</span>
-        <span className="hidden truncate text-muted sm:block">{humanize(r.work_type)} · {lower(r.asset_type)} · {humanize(r.status)}</span>
+        <span className="hidden truncate text-muted sm:block">{humanize(r.work_type)} · {lower(r.asset_type)} scope · {humanize(r.status)}</span>
         <span className="h-2 rounded-full bg-raised"><span className="block h-full rounded-full bg-ember" style={{ width: `${Math.min(100, Number(r.cost_variance_pct) * 100)}%` }} /></span>
         <span className="text-right font-semibold text-ember">{signedPct(r.cost_variance_pct, 0)}</span>
       </Link></li>) : <li className="p-5"><Skeleton className="h-40 w-full" /></li>}</ul>

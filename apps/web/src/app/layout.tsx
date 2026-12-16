@@ -6,8 +6,8 @@ import { AppShell } from "@/components/app-shell";
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "AtlasOps · Cost-overrun early warning for utility field work",
-  description: "Find active utility work orders that are running over budget, see why, and approve a governed action. Synthetic data demo.",
+  title: "AtlasOps · Cost-overrun early warning for construction jobs",
+  description: "Find active construction work orders that are running over budget, see why, and approve a governed action. Demo on synthetic data.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
