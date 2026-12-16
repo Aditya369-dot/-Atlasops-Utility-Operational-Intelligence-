@@ -59,7 +59,7 @@ export default function OverviewPage() {
             <Link href={`/work-orders/${item.work_order_id}`} className="group grid gap-3 px-5 py-4 transition-colors hover:bg-raised/60 md:grid-cols-[1.3fr_1.6fr_90px_120px_28px] md:items-center md:gap-6">
               <div className="min-w-0">
                 <div className="flex items-center gap-2"><span className="font-semibold text-fg">{item.work_order_id}</span>{(item.priority === "urgent" || item.priority === "high") && <Pill value={item.priority} />}{i === 0 && <span className="text-xs text-violet">Start here</span>}</div>
-                <p className="mt-0.5 truncate text-sm text-muted">{humanize(item.work_type)} · {lower(item.asset_type)} scope · {item.crew_name}</p>
+                <p className="mt-0.5 truncate text-sm text-muted">{humanize(item.work_type)} · {item.job_site_name ?? `${lower(item.asset_type)} scope`} · {item.crew_name}</p>
               </div>
               <div>
                 <VarianceBar estimate={Number(item.estimated_cost)} actual={Number(item.actual_cost)} scale={scale} />
@@ -80,7 +80,7 @@ export default function OverviewPage() {
         ["In progress", active?.toLocaleString(), "Being worked now"],
         ["Jobs flagged for overrun", summary?.significant_overrun_count.toLocaleString(), summary ? `${pct(summary.significant_overrun_pct)} of all jobs, all time` : undefined],
         ["Average cost variance", summary ? signedPct(summary.average_cost_variance_pct) : undefined, "Negative means under estimate"],
-        ["Model ranking quality", "0.742", "ROC-AUC on completed jobs"],
+        ["Model ranking quality", "0.748", "ROC-AUC on completed jobs"],
       ].map(([label, value, note]) => <div key={label} className="border-b border-r border-line p-4 sm:p-5">
         <p className="text-xs text-muted">{label}</p>
         {value ? <p className="wide mt-1.5 text-2xl font-semibold tracking-tight text-fg">{value}</p> : <Skeleton className="mt-2 h-7 w-20" />}

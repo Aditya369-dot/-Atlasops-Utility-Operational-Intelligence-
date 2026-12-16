@@ -439,6 +439,170 @@ def generate_work_order_snapshots(
     return snapshots
 
 
+
+# ---------------------------------------------------------------------------
+# Construction layer (projects, subcontractors, change orders).
+# Uses its own random stream so every number generated above stays identical.
+# ---------------------------------------------------------------------------
+CONSTRUCTION_SEED = RANDOM_SEED + 1000
+FILE_NAMES = {"locations": "job_sites", "assets": "equipment", "maintenance_events": "site_inspections", "incidents": "site_incidents"}
+PROJECT_CLIENTS = (
+    "Riverbend Health Partners", "Harbor View Living LLC", "Northgate Industrial REIT", "Lakeside Retail Group",
+    "Mill Street Development", "Westfield Logistics Partners", "Summit Research Campus", "Cedar Ridge Homes",
+    "Eastline Food Logistics", "Bayfront Hospitality", "Oak Hollow Care Communities", "Pine Valley Manufacturing",
+)
+PROJECT_CONTRACT_TYPES = ("gmp", "lump_sum", "cost_plus_fee")
+SUBCONTRACTOR_TRADES = {
+    "sitework": (("Excavation & grading", "Granite Peak Excavation"), ("Paving & site drainage", "Blacktop Bros Paving"), ("Excavation & grading", "Redline Earthworks")),
+    "concrete": (("Concrete formwork", "Solid Form Concrete"), ("Concrete finishing", "Smoothline Flatwork"), ("Concrete formwork", "Keystone Concrete Co")),
+    "structural_steel": (("Steel erection", "Ironclad Erectors"), ("Miscellaneous metals", "Brightbeam Metals"), ("Steel erection", "Tall Timber & Steel")),
+    "mep": (("Electrical", "Voltline Electric"), ("Plumbing", "Clearflow Plumbing"), ("HVAC", "Northwind Mechanical"), ("Fire protection", "Sentinel Fire Sprinkler")),
+    "finishes": (("Drywall & framing", "Straightwall Interiors"), ("Painting", "Fresh Coat Painters"), ("Flooring", "Groundwork Flooring")),
+}
+CONTRACT_TYPES = ("lump_sum", "unit_price", "time_and_materials")
+CHANGE_ORDER_REASONS_PRE = ("owner_request", "design_change")
+CHANGE_ORDER_REASONS_POST = ("unforeseen_condition", "rfi_clarification", "owner_request", "design_change", "scope_gap")
+
+
+def generate_subcontractors(rng: random.Random) -> list[dict[str, object]]:
+    rows = []
+    index = 1
+    for scope in SCOPES:
+        for trade, name in SUBCONTRACTOR_TRADES[scope]:
+            rows.append({
+                "subcontractor_id": f"SUB-{index:03d}",
+                "subcontractor_name": f"{name} (synthetic)",
+                "trade": trade,
+                "scope": scope,
+                "contract_type": weighted_choice(rng, CONTRACT_TYPES, (50, 25, 25)),
+                "active": "true",
+            })
+            index += 1
+    return rows
+
+
+def assign_subcontractors(
+    rng: random.Random,
+    work_orders: list[dict[str, object]],
+    cost_records: list[dict[str, object]],
+    assets: list[dict[str, object]],
+    subcontractors: list[dict[str, object]],
+) -> None:
+    """Give each work order at most one subcontractor and tag its subcontractor cost records."""
+    scope_by_asset = {str(a["asset_id"]): str(a["asset_type"]) for a in assets}
+    subs_by_scope: dict[str, list[str]] = defaultdict(list)
+    for sub in subcontractors:
+        subs_by_scope[str(sub["scope"])].append(str(sub["subcontractor_id"]))
+    has_contractor = {str(r["work_order_id"]) for r in cost_records if r["cost_type"] == "contractor"}
+    has_costs = {str(r["work_order_id"]) for r in cost_records}
+    # Work orders with no costs yet (planned) get a subcontractor at the same rate as
+    # costed work orders of the same type, so the field doesn't reveal status.
+    rate: dict[str, list[int]] = defaultdict(lambda: [0, 0])
+    for wo in work_orders:
+        if str(wo["work_order_id"]) in has_costs:
+            rate[str(wo["work_type"])][0] += str(wo["work_order_id"]) in has_contractor
+            rate[str(wo["work_type"])][1] += 1
+    for wo in work_orders:
+        wo_id = str(wo["work_order_id"])
+        scope = scope_by_asset[str(wo["asset_id"])]
+        hits, total = rate[str(wo["work_type"])]
+        gets_sub = wo_id in has_contractor or (wo_id not in has_costs and rng.random() < hits / max(1, total))
+        wo["subcontractor_id"] = rng.choice(subs_by_scope[scope]) if gets_sub else ""
+    sub_by_wo = {str(wo["work_order_id"]): wo["subcontractor_id"] for wo in work_orders}
+    for record in cost_records:
+        record["subcontractor_id"] = sub_by_wo[str(record["work_order_id"])] if record["cost_type"] == "contractor" else ""
+
+
+def generate_change_orders(rng: random.Random, work_orders: list[dict[str, object]]) -> list[dict[str, object]]:
+    """Synthetic change orders. Pre-start ones (design changes and owner requests made
+    before the crew starts) are known at assignment time; the rest arrive during the work.
+    The generator deliberately makes change orders more likely on jobs that overrun."""
+    base_rate = {"change_order": 0.85, "rework": 0.30, "base_scope": 0.12, "punch_list": 0.04}
+    rows = []
+    index = 1
+    for wo in work_orders:
+        estimated = float(wo["estimated_cost"])
+        actual = float(wo["actual_cost"])
+        status = str(wo["status"])
+        overrun = actual > estimated * 1.25
+        created = datetime.fromisoformat(str(wo["created_at"]))
+        start = datetime.fromisoformat(str(wo["scheduled_start"])) if wo["scheduled_start"] else created + timedelta(days=7)
+        end = datetime.fromisoformat(str(wo["completed_at"])) if wo["completed_at"] else min(REFERENCE_DATE, start + timedelta(days=60))
+        plans = []
+        if rng.random() < base_rate[str(wo["work_type"])] * 0.45 + (0.12 if overrun else 0.0):
+            plans.append("pre")
+        if status != "planned" and rng.random() < base_rate[str(wo["work_type"])] * 0.7 + (0.30 if overrun else 0.0):
+            plans.append("post")
+            if rng.random() < 0.25:
+                plans.append("post")
+        for timing in plans:
+            if timing == "pre":
+                submitted = random_datetime(rng, created, max(created, start))
+                reason = rng.choice(CHANGE_ORDER_REASONS_PRE)
+                amount = estimated * rng.uniform(0.03, 0.14)
+            else:
+                submitted = random_datetime(rng, min(start, end), max(start, end))
+                reason = rng.choice(CHANGE_ORDER_REASONS_POST)
+                amount = (actual - estimated) * rng.uniform(0.25, 0.7) if overrun else estimated * rng.uniform(0.02, 0.10)
+            if status == "completed" or (timing == "pre" and status != "planned"):
+                co_status = weighted_choice(rng, ("approved", "rejected"), (80, 20))
+            elif status == "planned":
+                co_status = "pending"
+            else:
+                co_status = weighted_choice(rng, ("pending", "approved", "rejected"), (45, 45, 10))
+            decided = "" if co_status == "pending" else iso(min(REFERENCE_DATE, submitted + timedelta(days=rng.randint(2, 21))))
+            rows.append({
+                "change_order_id": f"CO-{index:05d}",
+                "work_order_id": wo["work_order_id"],
+                "project_id": wo["project_id"],
+                "amount": money(amount),
+                "status": co_status,
+                "reason": reason,
+                "submitted_at": iso(submitted),
+                "decided_at": decided,
+                "description": f"Synthetic change order · {reason.replace('_', ' ')}",
+            })
+            index += 1
+    return rows
+
+
+def generate_projects(rng: random.Random, locations: list[dict[str, object]], work_orders: list[dict[str, object]]) -> list[dict[str, object]]:
+    by_location: dict[str, list[dict[str, object]]] = defaultdict(list)
+    for wo in work_orders:
+        by_location[str(wo["location_id"])].append(wo)
+    rows = []
+    for index, location in enumerate(locations, start=1):
+        orders = by_location[str(location["location_id"])]
+        estimate_total = sum(float(wo["estimated_cost"]) for wo in orders)
+        budget = round(estimate_total * rng.uniform(1.01, 1.05), -3)
+        starts = [datetime.fromisoformat(str(wo["created_at"])) for wo in orders]
+        finishes = [datetime.fromisoformat(str(wo["scheduled_start"] or wo["created_at"])) for wo in orders]
+        rows.append({
+            "project_id": f"PRJ-{index:03d}",
+            "project_name": str(location["area_code"]),
+            "location_id": location["location_id"],
+            "client_name": f"{PROJECT_CLIENTS[index - 1]} (synthetic)",
+            "contract_type": PROJECT_CONTRACT_TYPES[(index - 1) % len(PROJECT_CONTRACT_TYPES)],
+            "original_budget": money(budget),
+            "contract_value": money(round(budget * rng.uniform(1.08, 1.14), -3)),
+            "start_date": iso(min(starts).date()),
+            "planned_finish_date": iso((max(finishes) + timedelta(days=rng.randint(60, 120))).date()),
+            "project_status": "closeout" if location["active"] == "false" else "active",
+        })
+    return rows
+
+
+def add_construction_layer(data: dict[str, list[dict[str, object]]]) -> None:
+    rng = random.Random(CONSTRUCTION_SEED)
+    project_by_location = {str(loc["location_id"]): f"PRJ-{i:03d}" for i, loc in enumerate(data["locations"], start=1)}
+    for wo in data["work_orders"]:
+        wo["project_id"] = project_by_location[str(wo["location_id"])]
+    data["subcontractors"] = generate_subcontractors(rng)
+    assign_subcontractors(rng, data["work_orders"], data["cost_records"], data["assets"], data["subcontractors"])
+    data["projects"] = generate_projects(rng, data["locations"], data["work_orders"])
+    data["change_orders"] = generate_change_orders(rng, data["work_orders"])
+
+
 def validate(data: dict[str, list[dict[str, object]]]) -> None:
     errors: list[str] = []
 
@@ -457,6 +621,19 @@ def validate(data: dict[str, list[dict[str, object]]]) -> None:
     keys("maintenance_events", "maintenance_event_id")
     keys("incidents", "incident_id")
     keys("work_order_snapshots", "snapshot_id")
+    project_ids = keys("projects", "project_id")
+    subcontractor_ids = keys("subcontractors", "subcontractor_id")
+    keys("change_orders", "change_order_id")
+    for row in data["work_orders"]:
+        if row["project_id"] not in project_ids:
+            errors.append(f"Work order {row['work_order_id']} has an unknown project")
+        if row["subcontractor_id"] and row["subcontractor_id"] not in subcontractor_ids:
+            errors.append(f"Work order {row['work_order_id']} has an unknown subcontractor")
+    for row in data["change_orders"]:
+        if row["work_order_id"] not in work_order_ids or row["project_id"] not in project_ids:
+            errors.append(f"Change order {row['change_order_id']} has a broken reference")
+        if float(row["amount"]) <= 0:
+            errors.append(f"Change order {row['change_order_id']} has a non-positive amount")
 
     pairs = [(str(row["work_order_id"]), str(row["material_id"])) for row in data["work_order_materials"]]
     if len(pairs) != len(set(pairs)):
@@ -559,7 +736,7 @@ def write_csv(name: str, rows: list[dict[str, object]]) -> None:
     public_rows = [{key: value for key, value in row.items() if not key.startswith("_")} for row in rows]
     if not public_rows:
         raise ValueError(f"Cannot write empty dataset: {name}")
-    with (OUTPUT_DIR / f"{name}.csv").open("w", newline="", encoding="utf-8") as handle:
+    with (OUTPUT_DIR / f"{FILE_NAMES.get(name, name)}.csv").open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=list(public_rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(public_rows)
@@ -578,7 +755,7 @@ def print_summary(data: dict[str, list[dict[str, object]]]) -> None:
 
     print(f"Generated AtlasOps synthetic dataset {DATASET_VERSION} with seed {RANDOM_SEED}")
     for name, rows in data.items():
-        print(f"  {name}.csv: {len(rows):,} rows")
+        print(f"  {FILE_NAMES.get(name, name)}.csv: {len(rows):,} rows")
     print("Validation: passed")
     print(f"Completed work orders significantly over budget: {overrun_count / len(completed) * 100:.2f}%")
 
@@ -616,6 +793,7 @@ def main() -> None:
         "incidents": generate_incidents(rng, assets, work_orders),
     }
     data["work_order_snapshots"] = generate_work_order_snapshots(rng, work_orders, work_order_materials)
+    add_construction_layer(data)
     validate(data)
     for name, rows in data.items():
         write_csv(name, rows)

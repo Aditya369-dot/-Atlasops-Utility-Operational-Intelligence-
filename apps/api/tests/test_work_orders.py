@@ -145,7 +145,10 @@ def test_get_work_order_investigation() -> None:
 
     assert response.status_code == 200
     body = response.json()
-    assert set(body) == {"work_order", "cost", "labor", "materials", "asset", "location"}
+    assert set(body) == {
+        "work_order", "cost", "labor", "materials", "asset", "location",
+        "project", "subcontractor", "change_orders",
+    }
     assert body["work_order"]["work_order_id"] == "WO-000004"
     assert body["cost"]["significant_cost_overrun"] is True
 
@@ -287,9 +290,11 @@ def test_saved_model_feature_contract() -> None:
     leakage_fields = {
         "actual_cost", "cost_variance", "cost_variance_pct",
         "significant_cost_overrun", "committed_cost", "actual_hours",
+        "change_order_count", "approved_change_order_amount", "revised_budget",
     }
 
-    assert len(predictor.feature_names) == 15
+    assert len(predictor.feature_names) == 18
+    assert {"subcontractor_contract_type", "pre_start_change_order_count"} <= set(predictor.feature_names)
     assert not (set(predictor.feature_names) & leakage_fields)
     try:
         predictor.predict({})

@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS raw.locations (
+CREATE TABLE IF NOT EXISTS raw.job_sites (
     location_id VARCHAR(20) PRIMARY KEY,
     region VARCHAR(30) NOT NULL,
     area_code VARCHAR(50) NOT NULL,
@@ -22,9 +22,9 @@ CREATE TABLE IF NOT EXISTS raw.materials (
     active BOOLEAN NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS raw.assets (
+CREATE TABLE IF NOT EXISTS raw.equipment (
     asset_id VARCHAR(20) PRIMARY KEY,
-    location_id VARCHAR(20) NOT NULL REFERENCES raw.locations (location_id),
+    location_id VARCHAR(20) NOT NULL REFERENCES raw.job_sites (location_id),
     asset_type VARCHAR(40) NOT NULL,
     manufacturer VARCHAR(100),
     install_date DATE,
@@ -33,11 +33,33 @@ CREATE TABLE IF NOT EXISTS raw.assets (
     failure_count INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS raw.subcontractors (
+    subcontractor_id VARCHAR(20) PRIMARY KEY,
+    subcontractor_name VARCHAR(150) NOT NULL,
+    trade VARCHAR(60) NOT NULL,
+    scope VARCHAR(40) NOT NULL,
+    contract_type VARCHAR(30) NOT NULL,
+    active BOOLEAN NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS raw.projects (
+    project_id VARCHAR(20) PRIMARY KEY,
+    project_name VARCHAR(150) NOT NULL,
+    location_id VARCHAR(20) NOT NULL REFERENCES raw.job_sites (location_id),
+    client_name VARCHAR(150) NOT NULL,
+    contract_type VARCHAR(30) NOT NULL,
+    original_budget NUMERIC(16, 2) NOT NULL CHECK (original_budget >= 0),
+    contract_value NUMERIC(16, 2) NOT NULL CHECK (contract_value >= 0),
+    start_date DATE NOT NULL,
+    planned_finish_date DATE NOT NULL,
+    project_status VARCHAR(20) NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS raw.work_orders (
     work_order_id VARCHAR(20) PRIMARY KEY,
-    asset_id VARCHAR(20) NOT NULL REFERENCES raw.assets (asset_id),
+    asset_id VARCHAR(20) NOT NULL REFERENCES raw.equipment (asset_id),
     crew_id VARCHAR(20) REFERENCES raw.crews (crew_id),
-    location_id VARCHAR(20) NOT NULL REFERENCES raw.locations (location_id),
+    location_id VARCHAR(20) NOT NULL REFERENCES raw.job_sites (location_id),
     work_type VARCHAR(30) NOT NULL,
     priority VARCHAR(20) NOT NULL,
     status VARCHAR(30) NOT NULL,
@@ -49,7 +71,9 @@ CREATE TABLE IF NOT EXISTS raw.work_orders (
     estimated_cost NUMERIC(14, 2) NOT NULL,
     committed_cost NUMERIC(14, 2) NOT NULL,
     actual_cost NUMERIC(14, 2) NOT NULL,
-    description TEXT NOT NULL
+    description TEXT NOT NULL,
+    project_id VARCHAR(20) NOT NULL REFERENCES raw.projects (project_id),
+    subcontractor_id VARCHAR(20) REFERENCES raw.subcontractors (subcontractor_id)
 );
 
 CREATE TABLE IF NOT EXISTS raw.work_order_snapshots (
@@ -82,7 +106,8 @@ CREATE TABLE IF NOT EXISTS raw.cost_records (
     cost_type VARCHAR(30) NOT NULL,
     amount NUMERIC(14, 2) NOT NULL,
     recorded_at TIMESTAMP NOT NULL,
-    description TEXT
+    description TEXT,
+    subcontractor_id VARCHAR(20) REFERENCES raw.subcontractors (subcontractor_id)
 );
 
 CREATE TABLE IF NOT EXISTS raw.work_order_materials (
@@ -95,22 +120,34 @@ CREATE TABLE IF NOT EXISTS raw.work_order_materials (
     PRIMARY KEY (work_order_id, material_id)
 );
 
-CREATE TABLE IF NOT EXISTS raw.maintenance_events (
+CREATE TABLE IF NOT EXISTS raw.site_inspections (
     maintenance_event_id VARCHAR(20) PRIMARY KEY,
-    asset_id VARCHAR(20) NOT NULL REFERENCES raw.assets (asset_id),
+    asset_id VARCHAR(20) NOT NULL REFERENCES raw.equipment (asset_id),
     event_type VARCHAR(30) NOT NULL,
     occurred_at TIMESTAMP NOT NULL,
     duration_hours NUMERIC(12, 2),
     description TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS raw.incidents (
+CREATE TABLE IF NOT EXISTS raw.site_incidents (
     incident_id VARCHAR(20) PRIMARY KEY,
-    asset_id VARCHAR(20) NOT NULL REFERENCES raw.assets (asset_id),
+    asset_id VARCHAR(20) NOT NULL REFERENCES raw.equipment (asset_id),
     work_order_id VARCHAR(20) REFERENCES raw.work_orders (work_order_id),
     incident_type VARCHAR(40) NOT NULL,
     severity VARCHAR(20) NOT NULL,
     occurred_at TIMESTAMP NOT NULL,
     resolved_at TIMESTAMP,
+    description TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS raw.change_orders (
+    change_order_id VARCHAR(20) PRIMARY KEY,
+    work_order_id VARCHAR(20) NOT NULL REFERENCES raw.work_orders (work_order_id),
+    project_id VARCHAR(20) NOT NULL REFERENCES raw.projects (project_id),
+    amount NUMERIC(14, 2) NOT NULL CHECK (amount > 0),
+    status VARCHAR(20) NOT NULL CHECK (status IN ('pending', 'approved', 'rejected')),
+    reason VARCHAR(40) NOT NULL,
+    submitted_at TIMESTAMP NOT NULL,
+    decided_at TIMESTAMP,
     description TEXT NOT NULL
 );

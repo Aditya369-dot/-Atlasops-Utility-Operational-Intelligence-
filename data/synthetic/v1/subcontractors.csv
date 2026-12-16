@@ -1,0 +1,17 @@
+subcontractor_id,subcontractor_name,trade,scope,contract_type,active
+SUB-001,Granite Peak Excavation (synthetic),Excavation & grading,sitework,lump_sum,true
+SUB-002,Blacktop Bros Paving (synthetic),Paving & site drainage,sitework,lump_sum,true
+SUB-003,Redline Earthworks (synthetic),Excavation & grading,sitework,time_and_materials,true
+SUB-004,Solid Form Concrete (synthetic),Concrete formwork,concrete,time_and_materials,true
+SUB-005,Smoothline Flatwork (synthetic),Concrete finishing,concrete,lump_sum,true
+SUB-006,Keystone Concrete Co (synthetic),Concrete formwork,concrete,time_and_materials,true
+SUB-007,Ironclad Erectors (synthetic),Steel erection,structural_steel,time_and_materials,true
+SUB-008,Brightbeam Metals (synthetic),Miscellaneous metals,structural_steel,lump_sum,true
+SUB-009,Tall Timber & Steel (synthetic),Steel erection,structural_steel,lump_sum,true
+SUB-010,Voltline Electric (synthetic),Electrical,mep,unit_price,true
+SUB-011,Clearflow Plumbing (synthetic),Plumbing,mep,unit_price,true
+SUB-012,Northwind Mechanical (synthetic),HVAC,mep,time_and_materials,true
+SUB-013,Sentinel Fire Sprinkler (synthetic),Fire protection,mep,lump_sum,true
+SUB-014,Straightwall Interiors (synthetic),Drywall & framing,finishes,time_and_materials,true
+SUB-015,Fresh Coat Painters (synthetic),Painting,finishes,lump_sum,true
+SUB-016,Groundwork Flooring (synthetic),Flooring,finishes,time_and_materials,true

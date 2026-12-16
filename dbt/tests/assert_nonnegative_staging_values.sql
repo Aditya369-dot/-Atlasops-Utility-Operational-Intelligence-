@@ -1,5 +1,5 @@
-select 'stg_assets' as model_name
-from {{ ref('stg_assets') }}
+select 'stg_equipment' as model_name
+from {{ ref('stg_equipment') }}
 where failure_count < 0
 
 union all

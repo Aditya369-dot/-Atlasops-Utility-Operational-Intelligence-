@@ -37,7 +37,7 @@ export default function InvestigationsPage() {
         {state === "loading" && <Skeleton className="mt-4 h-32 w-full" />}
         {detail && <div className="mt-5 space-y-4">
           <div className="flex items-center justify-between gap-2"><Link href={`/work-orders/${detail.work_order.work_order_id}`} className="wide text-xl font-semibold text-fg hover:text-violet">{detail.work_order.work_order_id}</Link><Pill value={detail.work_order.status} /></div>
-          <p className="text-sm text-muted">{humanize(detail.work_order.work_type)} · {lower(detail.asset.asset_type)} scope · Job site {detail.location.location_id} ({humanize(detail.location.region)})</p>
+          <p className="text-sm text-muted">{humanize(detail.work_order.work_type)} · {lower(detail.asset.asset_type)} scope · {detail.location.job_site_name ?? `Job site ${detail.location.location_id}`} ({humanize(detail.location.region)})</p>
           <dl className="grid grid-cols-3 gap-3 border-t border-line/70 pt-4 text-sm">
             <div><dt className="text-xs text-faint">Spent</dt><dd className="font-semibold text-fg">{currency(detail.cost.actual_cost)}</dd></div>
             <div><dt className="text-xs text-faint">Over by</dt><dd className={`font-semibold ${Number(detail.cost.cost_variance_pct) > 0 ? "text-ember" : "text-mint"}`}>{signedPct(detail.cost.cost_variance_pct)}</dd></div>

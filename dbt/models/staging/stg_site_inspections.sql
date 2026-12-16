@@ -5,4 +5,4 @@ select
     occurred_at,
     duration_hours,
     trim(description) as description
-from {{ source('raw', 'maintenance_events') }}
+from {{ source('raw', 'site_inspections') }}

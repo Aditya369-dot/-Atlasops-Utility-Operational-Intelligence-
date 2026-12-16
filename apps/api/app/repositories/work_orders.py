@@ -10,7 +10,8 @@ class WorkOrderRepository:
         "experience_level", "failure_count", "asset_age_years",
         "maintenance_event_count", "incident_count", "estimated_hours",
         "estimated_cost", "material_shortage_flag", "shortage_line_count",
-        "material_line_count",
+        "material_line_count", "subcontractor_contract_type",
+        "pre_start_change_order_count", "pre_start_change_order_value_pct",
     }
     SORT_COLUMNS = {
         "cost_variance_pct": "cost_variance_pct",
@@ -37,7 +38,13 @@ class WorkOrderRepository:
                 material_line_count, material_shortage_flag, shortage_line_count,
                 asset_id, asset_type, condition, criticality, failure_count,
                 asset_age_years, maintenance_event_count, incident_count,
-                location_id, region
+                location_id, region, job_site_name,
+                project_id, project_name,
+                subcontractor_id, subcontractor_name, subcontractor_trade,
+                subcontractor_contract_type,
+                change_order_count, approved_change_order_count,
+                approved_change_order_amount, pending_change_order_count,
+                pending_change_order_amount, revised_budget
             from staging.mart_work_order_investigation
             where work_order_id = :work_order_id
             """
@@ -54,7 +61,7 @@ class WorkOrderRepository:
             select
                 asset_id, asset_type, condition, criticality, failure_count,
                 asset_age_years, maintenance_event_count, incident_count
-            from staging.int_asset_history
+            from staging.int_equipment_history
             where asset_id = :asset_id
             """
         )
@@ -144,7 +151,8 @@ class WorkOrderRepository:
                 work_order_id, work_type, priority, status, asset_id,
                 asset_type, condition, crew_name, experience_level,
                 estimated_cost, actual_cost, cost_variance, cost_variance_pct,
-                significant_cost_overrun, material_shortage_flag
+                significant_cost_overrun, material_shortage_flag,
+                job_site_name, project_name
             from staging.mart_work_order_investigation
             {where_clause}
             order by {order_column} {order_direction}, work_order_id asc
@@ -167,6 +175,23 @@ class WorkOrderRepository:
                 count_statement, parameters
             ).scalar_one()
         return [dict(record) for record in records], total_items
+
+    def list_change_orders(self, work_order_id: str) -> list[dict[str, Any]] | None:
+        with self.engine.connect() as connection:
+            exists = connection.execute(
+                text("select 1 from staging.stg_work_orders where work_order_id = :work_order_id"),
+                {"work_order_id": work_order_id},
+            ).scalar_one_or_none()
+            if exists is None:
+                return None
+            records = connection.execute(text("""
+                select change_order_id, work_order_id, project_id, amount, status,
+                    reason, submitted_at, decided_at, description
+                from staging.stg_change_orders
+                where work_order_id = :work_order_id
+                order by submitted_at asc, change_order_id asc
+            """), {"work_order_id": work_order_id}).mappings().all()
+        return [dict(record) for record in records]
 
     def get_summary(self) -> dict[str, Any]:
         statement = text(

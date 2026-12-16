@@ -4,11 +4,11 @@ sources:
   - name: raw
     schema: raw
     tables:
-      - name: locations
+      - name: job_sites
         columns:
           - name: location_id
             data_tests: [not_null, unique]
-      - name: assets
+      - name: equipment
         columns:
           - name: asset_id
             data_tests: [not_null, unique]
@@ -16,7 +16,7 @@ sources:
             data_tests:
               - relationships:
                   arguments:
-                    to: source('raw', 'locations')
+                    to: source('raw', 'job_sites')
                     field: location_id
       - name: crews
         columns:
@@ -30,7 +30,7 @@ sources:
             data_tests:
               - relationships:
                   arguments:
-                    to: source('raw', 'assets')
+                    to: source('raw', 'equipment')
                     field: asset_id
           - name: crew_id
             data_tests:
@@ -42,7 +42,7 @@ sources:
             data_tests:
               - relationships:
                   arguments:
-                    to: source('raw', 'locations')
+                    to: source('raw', 'job_sites')
                     field: location_id
       - name: work_order_snapshots
         columns:
@@ -96,7 +96,7 @@ sources:
                   arguments:
                     to: source('raw', 'materials')
                     field: material_id
-      - name: maintenance_events
+      - name: site_inspections
         columns:
           - name: maintenance_event_id
             data_tests: [not_null, unique]
@@ -104,9 +104,9 @@ sources:
             data_tests:
               - relationships:
                   arguments:
-                    to: source('raw', 'assets')
+                    to: source('raw', 'equipment')
                     field: asset_id
-      - name: incidents
+      - name: site_incidents
         columns:
           - name: incident_id
             data_tests: [not_null, unique]
@@ -114,7 +114,7 @@ sources:
             data_tests:
               - relationships:
                   arguments:
-                    to: source('raw', 'assets')
+                    to: source('raw', 'equipment')
                     field: asset_id
           - name: work_order_id
             data_tests:
@@ -122,3 +122,33 @@ sources:
                   arguments:
                     to: source('raw', 'work_orders')
                     field: work_order_id
+      - name: subcontractors
+        columns:
+          - name: subcontractor_id
+            data_tests: [not_null, unique]
+      - name: projects
+        columns:
+          - name: project_id
+            data_tests: [not_null, unique]
+          - name: location_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'job_sites')
+                    field: location_id
+      - name: change_orders
+        columns:
+          - name: change_order_id
+            data_tests: [not_null, unique]
+          - name: work_order_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'work_orders')
+                    field: work_order_id
+          - name: project_id
+            data_tests:
+              - relationships:
+                  arguments:
+                    to: source('raw', 'projects')
+                    field: project_id

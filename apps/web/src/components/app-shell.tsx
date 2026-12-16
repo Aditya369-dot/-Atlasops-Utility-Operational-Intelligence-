@@ -9,6 +9,7 @@ import { colors } from "@/lib/tokens";
 
 const nav = [
   ["Overview", "/", "pulse"],
+  ["Projects", "/projects", "sheet"],
   ["Work orders", "/work-orders", "list"],
   ["Approvals", "/approvals", "check"],
   ["Analytics", "/analytics", "chart"],

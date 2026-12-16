@@ -17,7 +17,7 @@ models:
     columns:
       - name: snapshot_id
         data_tests: [not_null, unique]
-  - name: stg_locations
+  - name: stg_job_sites
     columns:
       - name: location_id
         data_tests: [not_null, unique]
@@ -31,7 +31,7 @@ models:
           - accepted_values:
               arguments:
                 values: [commercial, residential, industrial]
-  - name: stg_assets
+  - name: stg_equipment
     columns:
       - name: asset_id
         data_tests: [not_null, unique]
@@ -39,7 +39,7 @@ models:
         data_tests:
           - relationships:
               arguments:
-                to: ref('stg_locations')
+                to: ref('stg_job_sites')
                 field: location_id
       - name: condition
         data_tests:
@@ -68,7 +68,7 @@ models:
         data_tests:
           - relationships:
               arguments:
-                to: ref('stg_assets')
+                to: ref('stg_equipment')
                 field: asset_id
       - name: crew_id
         data_tests:
@@ -80,7 +80,7 @@ models:
         data_tests:
           - relationships:
               arguments:
-                to: ref('stg_locations')
+                to: ref('stg_job_sites')
                 field: location_id
       - name: work_type
         data_tests:
@@ -142,7 +142,7 @@ models:
               arguments:
                 to: ref('stg_materials')
                 field: material_id
-  - name: stg_maintenance_events
+  - name: stg_site_inspections
     columns:
       - name: maintenance_event_id
         data_tests: [not_null, unique]
@@ -150,14 +150,14 @@ models:
         data_tests:
           - relationships:
               arguments:
-                to: ref('stg_assets')
+                to: ref('stg_equipment')
                 field: asset_id
       - name: event_type
         data_tests:
           - accepted_values:
               arguments:
                 values: [site_inspection, equipment_service, equipment_repair]
-  - name: stg_incidents
+  - name: stg_site_incidents
     columns:
       - name: incident_id
         data_tests: [not_null, unique]
@@ -165,7 +165,7 @@ models:
         data_tests:
           - relationships:
               arguments:
-                to: ref('stg_assets')
+                to: ref('stg_equipment')
                 field: asset_id
       - name: work_order_id
         data_tests:
@@ -183,3 +183,31 @@ models:
           - accepted_values:
               arguments:
                 values: [low, medium, high]
+  - name: stg_projects
+    columns:
+      - name: project_id
+        data_tests: [not_null, unique]
+  - name: stg_subcontractors
+    columns:
+      - name: subcontractor_id
+        data_tests: [not_null, unique]
+      - name: contract_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [lump_sum, unit_price, time_and_materials]
+  - name: stg_change_orders
+    columns:
+      - name: change_order_id
+        data_tests: [not_null, unique]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [pending, approved, rejected]
+      - name: work_order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_work_orders')
+                field: work_order_id

@@ -35,16 +35,23 @@ def main() -> None:
         select s.snapshot_id, s.snapshot_date, w.work_type, w.priority, w.status,
             case when w.status = 'completed' then (w.actual_cost > w.estimated_cost * 1.25)::integer end as final_overrun_outcome,
             a.asset_type, a.condition, a.criticality, c.experience_level,
-            (select count(*) from raw.incidents fi where fi.asset_id = w.asset_id and fi.occurred_at <= s.snapshot_date) as failure_count,
+            (select count(*) from raw.site_incidents fi where fi.asset_id = w.asset_id and fi.occurred_at <= s.snapshot_date) as failure_count,
             extract(epoch from (s.snapshot_date - a.install_date::timestamp)) / 31557600.0 as asset_age_years,
-            (select count(*) from raw.maintenance_events me where me.asset_id = w.asset_id and me.occurred_at <= s.snapshot_date) as maintenance_event_count,
-            (select count(*) from raw.incidents i where i.asset_id = w.asset_id and i.occurred_at <= s.snapshot_date) as incident_count,
+            (select count(*) from raw.site_inspections me where me.asset_id = w.asset_id and me.occurred_at <= s.snapshot_date) as maintenance_event_count,
+            (select count(*) from raw.site_incidents i where i.asset_id = w.asset_id and i.occurred_at <= s.snapshot_date) as incident_count,
             s.estimated_hours, s.estimated_cost, s.material_shortage_flag,
             case when s.material_shortage_flag then 1 else 0 end as shortage_line_count,
-            (select count(*) from raw.work_order_materials wm where wm.work_order_id = s.work_order_id) as material_line_count
+            (select count(*) from raw.work_order_materials wm where wm.work_order_id = s.work_order_id) as material_line_count,
+            coalesce(sub.contract_type, 'none') as subcontractor_contract_type,
+            (select count(*) from raw.change_orders co where co.work_order_id = w.work_order_id
+                and co.submitted_at <= least(s.snapshot_date, coalesce(w.scheduled_start, w.created_at))) as pre_start_change_order_count,
+            coalesce((select sum(co.amount) from raw.change_orders co where co.work_order_id = w.work_order_id
+                and co.submitted_at <= least(s.snapshot_date, coalesce(w.scheduled_start, w.created_at))), 0)
+                / nullif(w.estimated_cost, 0) as pre_start_change_order_value_pct
         from raw.work_order_snapshots s
         join raw.work_orders w using (work_order_id)
-        join raw.assets a using (asset_id)
+        join raw.equipment a using (asset_id)
+        left join raw.subcontractors sub on sub.subcontractor_id = w.subcontractor_id
         left join raw.crews c using (crew_id)
         order by s.snapshot_id
     """)

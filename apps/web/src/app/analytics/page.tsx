@@ -3,15 +3,15 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Page, PageHeader, Panel, Skeleton, SyntheticTag } from "@/components/app-shell";
-import { countWorkOrders, getWorkOrders, getWorkOrderSummary } from "@/lib/api";
-import type { WorkOrderListItem, WorkOrderQuery, WorkOrderSummaryResponse } from "@/lib/types";
+import { countWorkOrders, getSubcontractorSummary, getWorkOrders, getWorkOrderSummary } from "@/lib/api";
+import type { SubcontractorSummaryItem, WorkOrderListItem, WorkOrderQuery, WorkOrderSummaryResponse } from "@/lib/types";
 import { currencyShort, humanize, lower, pct, signedPct } from "@/lib/format";
 
 const metrics = [
-  ["ROC-AUC", "0.742", "How well the model ranks jobs that overran above jobs that didn't. 0.5 is a coin flip, 1.0 is perfect.", 0.7421],
-  ["Precision", "0.578", "Of the jobs it flagged, the share that really overran.", 0.5784],
-  ["Recall", "0.605", "Of the jobs that really overran, the share it caught.", 0.6048],
-  ["Brier score", "0.201", "Average error of its probabilities. Lower is better.", 1 - 0.2008],
+  ["ROC-AUC", "0.748", "How well the model ranks jobs that overran above jobs that didn't. 0.5 is a coin flip, 1.0 is perfect.", 0.7479],
+  ["Precision", "0.605", "Of the jobs it flagged, the share that really overran.", 0.605],
+  ["Recall", "0.574", "Of the jobs that really overran, the share it caught.", 0.5737],
+  ["Brier score", "0.197", "Average error of its probabilities. Lower is better.", 1 - 0.1969],
 ] as const;
 type Factor = { name: string; withLabel: string; withoutLabel: string; with: Omit<WorkOrderQuery, "page" | "pageSize">; without: Omit<WorkOrderQuery, "page" | "pageSize"> };
 const factors: Factor[] = [
@@ -26,7 +26,9 @@ export default function AnalyticsPage() {
   const [summary, setSummary] = useState<WorkOrderSummaryResponse | null>(null);
   const [rows, setRows] = useState<FactorRow[] | null>(null);
   const [top, setTop] = useState<WorkOrderListItem[] | null>(null);
+  const [subs, setSubs] = useState<SubcontractorSummaryItem[] | null>(null);
   useEffect(() => {
+    getSubcontractorSummary().then(setSubs).catch(() => setSubs([]));
     getWorkOrderSummary().then(setSummary).catch(() => undefined);
     getWorkOrders({ page: 1, pageSize: 8, sortBy: "cost_variance_pct", sortOrder: "desc" }).then(r => setTop(r.items)).catch(() => undefined);
     Promise.all(factors.map(async f => { const [a, b] = await Promise.all([rate(f.with), rate(f.without)]); return { name: f.name, withLabel: f.withLabel, withoutLabel: f.withoutLabel, a: a.r, b: b.r, aNote: a.note, bNote: b.note }; }))
@@ -63,10 +65,25 @@ export default function AnalyticsPage() {
       </Panel>
     </div>
 
+    <Panel title="Subcontractors" aside="Cost and overrun rate by trade partner" bodyClass="p-0" className="mb-6">
+      {subs ? <div className="overflow-x-auto"><table className="w-full min-w-[640px] text-sm">
+        <thead><tr className="border-b border-line/70 text-left text-xs text-faint">{["Subcontractor", "Contract", "Jobs", "Cost", "Overrun rate", "Avg variance"].map((h, i) => <th key={h} scope="col" className={`px-5 py-2.5 font-medium ${i > 1 ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
+        <tbody className="divide-y divide-line/70">{subs.map(s => <tr key={s.subcontractor_id}>
+          <td className="px-5 py-2.5"><span className="block font-medium text-fg">{s.subcontractor_name.replace(" (synthetic)", "")}</span><span className="text-xs text-muted">{s.trade}</span></td>
+          <td className="px-5 py-2.5 text-muted">{humanize(s.contract_type)}</td>
+          <td className="px-5 py-2.5 text-right text-fg">{s.work_order_count.toLocaleString()}</td>
+          <td className="px-5 py-2.5 text-right text-fg">{currencyShort(s.subcontractor_cost)}</td>
+          <td className="px-5 py-2.5 text-right"><span className="inline-flex items-center gap-2"><span className="h-1.5 w-16 rounded-full bg-raised"><span className="block h-full rounded-full bg-ember" style={{ width: `${Math.min(100, Number(s.overrun_rate) * 200)}%` }} /></span><span className={Number(s.overrun_rate) > 0.3 ? "text-ember" : "text-fg"}>{pct(s.overrun_rate, 0)}</span></span></td>
+          <td className={`px-5 py-2.5 text-right ${Number(s.average_cost_variance_pct) > 0 ? "text-ember" : "text-mint"}`}>{signedPct(s.average_cost_variance_pct)}</td>
+        </tr>)}</tbody>
+      </table></div> : <div className="p-5"><Skeleton className="h-64 w-full" /></div>}
+      <p className="px-5 py-3 text-xs leading-5 text-faint">Overrun bars run 0 to 50%. Counts jobs with subcontractor cost on record; names are synthetic.</p>
+    </Panel>
+
     <Panel title="Largest overruns on record" bodyClass="p-0">
       <ul className="divide-y divide-line/70">{top ? top.map(r => <li key={r.work_order_id}><Link href={`/work-orders/${r.work_order_id}`} className="grid grid-cols-[110px_1fr_70px] items-center gap-4 px-5 py-3 text-sm hover:bg-raised/60 sm:grid-cols-[120px_1fr_1.2fr_80px]">
         <span className="font-semibold text-fg">{r.work_order_id}</span>
-        <span className="hidden truncate text-muted sm:block">{humanize(r.work_type)} · {lower(r.asset_type)} scope · {humanize(r.status)}</span>
+        <span className="hidden truncate text-muted sm:block">{humanize(r.work_type)} · {r.job_site_name ?? `${lower(r.asset_type)} scope`} · {humanize(r.status)}</span>
         <span className="h-2 rounded-full bg-raised"><span className="block h-full rounded-full bg-ember" style={{ width: `${Math.min(100, Number(r.cost_variance_pct) * 100)}%` }} /></span>
         <span className="text-right font-semibold text-ember">{signedPct(r.cost_variance_pct, 0)}</span>
       </Link></li>) : <li className="p-5"><Skeleton className="h-40 w-full" /></li>}</ul>

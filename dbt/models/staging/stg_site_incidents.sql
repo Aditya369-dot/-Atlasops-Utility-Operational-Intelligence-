@@ -7,4 +7,4 @@ select
     occurred_at,
     resolved_at,
     trim(description) as description
-from {{ source('raw', 'incidents') }}
+from {{ source('raw', 'site_incidents') }}

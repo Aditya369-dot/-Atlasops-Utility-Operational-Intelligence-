@@ -38,6 +38,7 @@ SCRIPTS = PROJECT_ROOT / "scripts"
 DATA_DIR = PROJECT_ROOT / "data" / "synthetic" / "v1"
 SQL_ORDER = (
     "db/raw/create_raw_schema.sql",
+    "db/raw/drop_legacy_raw_tables.sql",
     "db/raw/create_raw_tables.sql",
     "db/actions/create_actions_schema.sql",
     "db/actions/create_action_proposals.sql",
@@ -49,9 +50,9 @@ RAG_SQL = (
     "db/rag/create_document_chunks.sql",
 )
 EXPECTED_RAW_TABLES = (
-    "locations", "crews", "materials", "assets", "work_orders", "work_order_snapshots",
-    "work_order_snapshot_predictions", "cost_records", "work_order_materials",
-    "maintenance_events", "incidents",
+    "job_sites", "crews", "materials", "equipment", "subcontractors", "projects", "work_orders",
+    "work_order_snapshots", "work_order_snapshot_predictions", "cost_records", "work_order_materials",
+    "site_inspections", "site_incidents", "change_orders",
 )
 
 
@@ -76,7 +77,7 @@ def verify(connection: psycopg.Connection) -> None:
         for table in EXPECTED_RAW_TABLES:
             cursor.execute(f"select count(*) from raw.{table}")
             print(f"  raw.{table}: {cursor.fetchone()[0]:,}")
-        for table in ("mart_work_order_investigation", "mart_work_order_tracking"):
+        for table in ("mart_work_order_investigation", "mart_work_order_tracking", "mart_project_budget"):
             cursor.execute(f"select count(*) from staging.{table}")
             count = cursor.fetchone()[0]
             print(f"  staging.{table}: {count:,}")

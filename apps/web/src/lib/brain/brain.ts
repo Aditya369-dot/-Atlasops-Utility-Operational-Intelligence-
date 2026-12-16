@@ -78,6 +78,9 @@ const keyColumns: [RegExp, string, string][] = [
   [/^cost_?record(_?id)?$/, "cost_records", "cost_record_id"],
   [/^incident(_?id)?$/, "incidents", "incident_id"],
   [/^maintenance_?event(_?id)?$/, "maintenance_events", "maintenance_event_id"],
+  [/^project(_?id)?$|^job(_?id)?$/, "projects", "project_id"],
+  [/^change_?order(_?id)?$|^co(_?id)?$/, "change_orders", "change_order_id"],
+  [/^sub(contractor)?(_?id)?$/, "subcontractors", "subcontractor_id"],
 ];
 const softColumns: [RegExp, string, string][] = [
   [/hours|overtime/, "rule_labor", "looks like hours worked"],

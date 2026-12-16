@@ -1,5 +1,12 @@
 # AtlasOps V1 Data Model
 
+> **Phase 2 table names.** The raw tables were renamed to construction terms: `raw.job_sites` (Location),
+> `raw.equipment` (Asset), `raw.site_inspections` (MaintenanceEvent) and `raw.site_incidents` (Incident),
+> with matching dbt models `stg_job_sites`, `stg_equipment`, `stg_site_inspections`, `stg_site_incidents`
+> and `int_equipment_history`. Column names (`location_id`, `asset_id`, `maintenance_event_id`,
+> `incident_id`) are unchanged so the API, model and MCP tools keep working. Phase 2 also adds
+> `Project`, `ChangeOrder` and `Subcontractor` (sections below). All data is synthetic.
+
 This model supports the synthetic V1 use case: investigating work orders at risk of significant cost overrun. All names, values, relationships, and rules are fictional and vendor-neutral.
 
 ## 1. Entity Definitions
@@ -166,6 +173,60 @@ An incident belongs to one asset and may relate to one work order. An asset and 
 
 A location has many assets and work orders.
 
+### Project
+
+**Purpose:** A synthetic construction contract on one job site (`raw.projects`). One project per job site in dataset v1.  
+**Primary key:** `project_id`
+
+| Field | Type | Required | Constraints |
+|---|---|---:|---|
+| `project_id` | identifier | Yes | `PRJ-001` … `PRJ-012` |
+| `project_name` | text | Yes | The job-site name |
+| `location_id` | identifier | Yes | References an existing `Location` |
+| `client_name` | text | Yes | Fictional, labeled "(synthetic)" |
+| `contract_type` | controlled text | Yes | `gmp`, `lump_sum`, or `cost_plus_fee` |
+| `original_budget` | decimal | Yes | Sum of work-order estimates × 1.01–1.05 |
+| `contract_value` | decimal | Yes | Original budget × 1.08–1.14 |
+| `start_date`, `planned_finish_date` | date | Yes | Start on or before planned finish |
+| `project_status` | controlled text | Yes | `active` or `closeout` |
+
+A project has many work orders and change orders. Every work order carries `project_id`.
+
+### ChangeOrder
+
+**Purpose:** A synthetic request to change a work order's scope and price (`raw.change_orders`).  
+**Primary key:** `change_order_id`
+
+| Field | Type | Required | Constraints |
+|---|---|---:|---|
+| `change_order_id` | identifier | Yes | `CO-00001` … |
+| `work_order_id` | identifier | Yes | References an existing `WorkOrder` |
+| `project_id` | identifier | Yes | The work order's project |
+| `amount` | decimal | Yes | Greater than zero |
+| `status` | controlled text | Yes | `pending`, `approved`, or `rejected` |
+| `reason` | controlled text | Yes | e.g. `owner_request`, `design_change`, `unforeseen_conditions` |
+| `submitted_at` | timestamp | Yes | |
+| `decided_at` | timestamp | No | Empty while pending |
+| `description` | text | Yes | Fictional summary |
+
+Dataset v1 has 2,135 change orders (1,638 approved, 379 rejected, 118 pending). "Pre-start" change orders are those submitted on or before the work order's scheduled start; only these may be used by the risk model.
+
+### Subcontractor
+
+**Purpose:** A synthetic trade partner (`raw.subcontractors`).  
+**Primary key:** `subcontractor_id`
+
+| Field | Type | Required | Constraints |
+|---|---|---:|---|
+| `subcontractor_id` | identifier | Yes | `SUB-001` … `SUB-016` |
+| `subcontractor_name` | text | Yes | Fictional, labeled "(synthetic)" |
+| `trade` | text | Yes | e.g. Steel erection, Electrical |
+| `scope` | controlled text | Yes | The scope package type it works on |
+| `contract_type` | controlled text | Yes | `lump_sum`, `unit_price`, or `time_and_materials` |
+| `active` | boolean | Yes | |
+
+`raw.work_orders.subcontractor_id` (optional) and `raw.cost_records.subcontractor_id` (optional, on subcontractor cost lines) reference it.
+
 ## 2. Relationship Diagram
 
 ```text
@@ -185,6 +246,8 @@ Location 1 --------< Asset 1 --------< MaintenanceEvent
 - `Crew` 1 to many `WorkOrder`; assignment is optional on the work-order side.
 - `WorkOrder` 1 to many `CostRecord` and zero to many `Incident`.
 - `WorkOrder` many to many `Material` through `WorkOrderMaterial`.
+- `Project` 1 to many `WorkOrder` and `ChangeOrder`; `Project` belongs to one `Location`.
+- `WorkOrder` 1 to many `ChangeOrder`; `WorkOrder` 0..1 `Subcontractor`.
 
 ## 3. Business Rules
 
@@ -206,8 +269,12 @@ These values are not authoritative stored columns in V1. Backend services should
 | `labor_variance_hours` | `actual_hours - estimated_hours` |
 | `labor_variance_pct` | `(actual_hours - estimated_hours) / estimated_hours`; return unavailable when `estimated_hours` is zero |
 | `significant_cost_overrun` | `actual_cost > estimated_cost * 1.25` |
+| `revised_budget` (project) | `original_budget` + approved change-order amounts |
+| `forecast_final_cost` (project) | Completed work orders at actual cost; open ones at the largest of committed, actual and estimate |
+| `percent_complete` (project) | Estimate-weighted latest snapshot completion |
+| `forecast_variance` (project) | `forecast_final_cost - revised_budget` (`mart_project_budget`) |
 
-Historical scoring reuses the existing cost-overrun model. Static fields are work type, priority, asset type/condition/criticality, crew experience, estimate, and asset age as of the snapshot. Dynamic counts include only maintenance and incidents dated on or before the snapshot; shortage state/count comes from the snapshot. Final actual cost/hours, final outcome, future events, and future cost records are excluded. `final_overrun_outcome` in the tracking mart is retrospective evaluation-only and never supplied to the model.
+Historical scoring reuses the existing cost-overrun model. Static fields are work type, priority, asset type/condition/criticality, crew experience, subcontractor contract type, estimate, and asset age as of the snapshot. Change-order features count only change orders submitted on or before the earlier of the snapshot date and the scheduled start. Dynamic counts include only maintenance and incidents dated on or before the snapshot; shortage state/count comes from the snapshot. Final actual cost/hours, final outcome, future events, and future cost records are excluded. `final_overrun_outcome` in the tracking mart is retrospective evaluation-only and never supplied to the model.
 
 `Current Cost Variance %` is `(actual_cost_to_date - estimated_cost) / estimated_cost`. It compares cumulative spend with the full approved estimate; it is not earned value and does not imply a planned cost curve. `Cost Burn %` is `actual_cost_to_date / estimated_cost`.
 
@@ -217,6 +284,7 @@ Historical scoring reuses the existing cost-overrun model. Static fields are wor
 - Create meaningful probabilistic patterns rather than independent randomness: older assets may have more maintenance events, and poor-condition assets may have higher failure counts.
 - Allow material shortages to correlate with overruns and inexperienced crews to have modestly higher labor variance.
 - Allow emergency work to have higher contractor or equipment costs.
+- Change orders are deliberately more likely on jobs that overran. This makes pre-start change orders a planted signal, so model gains from them are illustrative, not evidence about real projects.
 - Include noise, counterexamples, missing optional values, and overlapping causes so no risk outcome has one deterministic explanation.
 - Document generation assumptions and preserve the seed and dataset version for repeatable evaluation.
 

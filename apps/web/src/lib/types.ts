@@ -14,6 +14,8 @@ export type WorkOrderListItem = {
   cost_variance_pct: string;
   significant_cost_overrun: boolean;
   material_shortage_flag: boolean;
+  job_site_name?: string | null;
+  project_name?: string | null;
 };
 
 export type PaginationMetadata = {
@@ -54,7 +56,13 @@ export type MaterialEvidence = {
 export type AssetEvidence = {
   asset_id: string; asset_type: string; condition: string; criticality: string; failure_count: number; asset_age_years: number | null; maintenance_event_count: number; incident_count: number;
 };
-export type LocationContext = { location_id: string; region: string };
+export type LocationContext = { location_id: string; region: string; job_site_name?: string | null };
+export type ProjectContext = { project_id: string; project_name: string };
+export type SubcontractorContext = { subcontractor_id: string; subcontractor_name: string; trade: string; contract_type: string };
+export type ChangeOrderSummary = {
+  change_order_count: number; approved_change_order_count: number; approved_change_order_amount: string;
+  pending_change_order_count: number; pending_change_order_amount: string; revised_budget: string;
+};
 
 export type WorkOrderInvestigationResponse = {
   work_order: WorkOrderSummary;
@@ -63,6 +71,38 @@ export type WorkOrderInvestigationResponse = {
   materials: MaterialEvidence;
   asset: AssetEvidence;
   location: LocationContext;
+  project?: ProjectContext | null;
+  subcontractor?: SubcontractorContext | null;
+  change_orders?: ChangeOrderSummary | null;
+};
+
+export type ChangeOrder = {
+  change_order_id: string; work_order_id: string; project_id: string; amount: string;
+  status: "pending" | "approved" | "rejected"; reason: string; submitted_at: string; decided_at: string | null; description: string;
+};
+
+export type ProjectBudget = {
+  project_id: string; project_name: string; location_id: string; region: string; client_name: string;
+  contract_type: string; project_status: string; start_date: string; planned_finish_date: string;
+  contract_value: string; original_budget: string;
+  approved_change_order_count: number; approved_change_order_amount: string;
+  pending_change_order_count: number; pending_change_order_amount: string; rejected_change_order_count: number;
+  revised_budget: string; work_order_count: number; open_work_order_count: number; overrun_work_order_count: number;
+  estimated_cost_total: string; committed_cost: string; actual_cost_to_date: string; forecast_final_cost: string;
+  percent_complete: string; forecast_variance: string; forecast_variance_pct: string;
+};
+export type ProjectListResponse = {
+  items: ProjectBudget[];
+  totals: { project_count: number; original_budget: string; approved_change_order_amount: string; pending_change_order_amount: string; revised_budget: string; actual_cost_to_date: string; forecast_final_cost: string; forecast_variance: string };
+};
+export type ProjectDetailResponse = {
+  project: ProjectBudget;
+  change_orders_by_reason: { reason: string; change_order_count: number; approved_amount: string; pending_amount: string }[];
+  recent_change_orders: ChangeOrder[];
+};
+export type SubcontractorSummaryItem = {
+  subcontractor_id: string; subcontractor_name: string; trade: string; contract_type: string;
+  work_order_count: number; subcontractor_cost: string; overrun_count: number; overrun_rate: string; average_cost_variance_pct: string;
 };
 
 export type WorkOrderRiskResponse = {

@@ -1,4 +1,4 @@
-import type { ActionProposal, ActionProposalCreate, AIInvestigationResponse, EvalSummaryResponse, ReadinessResponse, WorkOrderInvestigationResponse, WorkOrderListResponse, WorkOrderQuery, WorkOrderRiskResponse, WorkOrderSummaryResponse, WorkOrderTrackingResponse } from "./types";
+import type { ChangeOrder, ProjectDetailResponse, ProjectListResponse, SubcontractorSummaryItem, ActionProposal, ActionProposalCreate, AIInvestigationResponse, EvalSummaryResponse, ReadinessResponse, WorkOrderInvestigationResponse, WorkOrderListResponse, WorkOrderQuery, WorkOrderRiskResponse, WorkOrderSummaryResponse, WorkOrderTrackingResponse } from "./types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
@@ -87,4 +87,13 @@ export function executeActionProposal(actionId: string) {
 export async function countWorkOrders(query: Omit<WorkOrderQuery, "page" | "pageSize">) {
   const result = await getWorkOrders({ ...query, page: 1, pageSize: 1 });
   return result.pagination.total_items;
+}
+
+export function getProjects() { return getJson<ProjectListResponse>("/api/v1/projects"); }
+export function getProject(projectId: string) { return getJson<ProjectDetailResponse>(`/api/v1/projects/${encodeURIComponent(projectId)}`); }
+export function getWorkOrderChangeOrders(workOrderId: string) {
+  return getJson<ChangeOrder[]>(`/api/v1/work-orders/${encodeURIComponent(workOrderId)}/change-orders`);
+}
+export async function getSubcontractorSummary() {
+  return (await getJson<{ items: SubcontractorSummaryItem[] }>("/api/v1/subcontractors/summary")).items;
 }
