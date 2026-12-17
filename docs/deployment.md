@@ -56,7 +56,7 @@ Environment variables (Production and Preview):
 | Name | Value |
 | --- | --- |
 | `DATABASE_URL` | Supabase **transaction pooler** string (port 6543) for the dedicated `atlasops_api` login, e.g. `postgresql://atlasops_api.<ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?sslmode=require` (copy the exact host from Supabase → Connect; it is `aws-0-` or `aws-1-` depending on the project) |
-| `CORS_ALLOWED_ORIGINS` | `https://atlasops-utility-operational-intell.vercel.app,https://snapbiz.ai` (comma separated) |
+| `CORS_ALLOWED_ORIGINS` | `https://atlasops-construction.vercel.app,https://atlasops-utility-operational-intell.vercel.app,https://snapbiz.ai,https://www.snapbiz.ai` (comma separated). The site is served at `https://atlasops-construction.vercel.app`; the old `atlasops-utility-operational-intell.vercel.app` address 308-redirects there. |
 | `OPENAI_API_KEY`, `OPENAI_MODEL` (`gpt-5.4-mini`), `OPENAI_EMBEDDING_MODEL` (`text-embedding-3-small`) | optional; only for AI investigations and RAG |
 | `AI_INVESTIGATION_RATE_LIMIT_PER_HOUR` | `3` (note: the counter is in memory, so on serverless it is per running instance, not a hard global cap) |
 
